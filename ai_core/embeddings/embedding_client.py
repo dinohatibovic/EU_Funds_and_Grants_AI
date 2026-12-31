@@ -3,6 +3,8 @@ import time
 from google import genai
 from dotenv import load_dotenv
 
+# gemini-embedding-001 ostaje podržan do 14.05.2028. Prelazak na
+# gemini-embedding-2 zahtijeva ponovno embeddanje cijele kolekcije.
 DEFAULT_EMBEDDING_MODEL = "models/gemini-embedding-001"
 
 load_dotenv()

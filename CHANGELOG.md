@@ -9,6 +9,18 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Security
 
+- Restricted `POST /ingest` to admin accounts listed in `ADMIN_EMAILS`.
+- Replaced single-round salted SHA-256 password hashes with Argon2id.
+  Existing SHA-256 hashes remain valid and are upgraded on the next
+  successful login.
+- Stopped silent SQLite fallback in production. Missing or unreachable
+  PostgreSQL now aborts startup; SQLite remains for local development
+  and tests.
+- Escaped quotes in frontend `escapeHtml`, including values inserted
+  into HTML attributes.
+- Set the default Gemini generation model to `gemini-3.5-flash-lite`
+  after `gemini-2.5-flash` shutdown. `GEMINI_MODEL` remains an override.
+  Embedding model stays `gemini-embedding-001` (supported until 2028).
 - Revised `SECURITY.md` with private vulnerability reporting guidance,
   supported-version boundaries, coordinated disclosure expectations,
   responsible testing rules, and required report details.
@@ -33,6 +45,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Documented `DATABASE_URL`, `ADMIN_EMAILS`, `GEMINI_MODEL`, and
+  `WEB_CONCURRENCY=1` in the Render blueprint.
 - Refreshed grant source URLs, local call status, and monitoring contacts
   after the 31 December 2026 source audit. Added the open TRA Tešanj
   EXPERTNET digitalization call to `data/grants.json`.

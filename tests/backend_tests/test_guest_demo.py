@@ -220,7 +220,8 @@ def test_route_and_security_source_contract():
 
     assert source.count('@router.post("/demo/ai-answer"') == 1
     assert source.count('@router.post("/ai-answer"') == 1
-    assert source.count("Depends(get_current_user)") == 3
+    assert source.count("Depends(get_current_user)") == 2
+    assert source.count("Depends(get_current_admin)") == 1
     assert "get_optional_user" not in source
 
 

@@ -47,7 +47,13 @@ async def lifespan(app: FastAPI):
         )
 
     # users.db je ephemeral na Render free tier — podaci se brišu
-    if not os.getenv("DATABASE_URL"):
+    database_url = os.getenv("DATABASE_URL") or config.DATABASE_URL
+    if config.is_production() and not database_url:
+        raise RuntimeError(
+            "DATABASE_URL mora biti postavljen u produkciji. "
+            "SQLite nije dozvoljen na Renderu jer se disk briše pri restartu."
+        )
+    if not database_url:
         logger.warning(
             "⚠️  Korisnici se čuvaju u SQLite (users.db). "
             "Na Render free tier disk se briše pri restartu — razmisli o Supabase/PostgreSQL."
@@ -57,6 +63,13 @@ async def lifespan(app: FastAPI):
         init_user_db()
         logger.info("✅ Baza korisnika inicijalizovana.")
     except Exception as e:
+        if config.is_production():
+            logger.critical(
+                "❌ PostgreSQL konekcija nije uspjela u produkciji (%s). "
+                "Startup se prekida — SQLite fallback nije dozvoljen.",
+                e,
+            )
+            raise
         logger.warning(
             f"⚠️  DB konekcija nije uspjela ({e}) — prelazim na SQLite fallback."
         )

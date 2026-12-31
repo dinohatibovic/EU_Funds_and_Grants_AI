@@ -77,8 +77,8 @@ init_ai_clients
 auto_ingest_grants
 ```
 
-If the configured production database cannot be initialized, startup switches
-to the SQLite fallback before continuing.
+If the configured production database cannot be initialized, startup fails.
+SQLite remains available only for local development and tests.
 
 ## Layer 2: AI core
 

@@ -39,8 +39,34 @@ DB_PATH = os.getenv("DB_PATH", "users.db")
 DATABASE_URL = os.getenv("DATABASE_URL")  # PostgreSQL / Supabase connection string
 
 
+def is_production() -> bool:
+    """Produkcija: Render automatski postavlja RENDER, ili ENVIRONMENT/APP_ENV."""
+    if os.getenv("RENDER"):
+        return True
+    env = (
+        os.getenv("ENVIRONMENT")
+        or os.getenv("APP_ENV")
+        or ""
+    ).strip().lower()
+    return env in {"production", "prod"}
+
+
+def get_admin_emails() -> frozenset[str]:
+    """Admin nalozi iz ADMIN_EMAILS (zarezom odvojeni emailovi)."""
+    raw = os.getenv("ADMIN_EMAILS", "")
+    return frozenset(
+        part.strip().lower()
+        for part in raw.split(",")
+        if part.strip()
+    )
+
+
+def is_admin_email(email: str) -> bool:
+    return str(email or "").strip().lower() in get_admin_emails()
+
+
 def use_sqlite_fallback() -> None:
-    """Aktivira SQLite fallback kad PostgreSQL konekcija ne uspije na startupu."""
+    """Aktivira SQLite fallback samo izvan produkcije (lokalno / testovi)."""
     global DATABASE_URL
     DATABASE_URL = None
 

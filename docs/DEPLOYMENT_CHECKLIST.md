@@ -27,7 +27,8 @@
 - [ ] Chroma collection is `eu_grants`.
 - [ ] The source dataset contains 30 unique grant records.
 - [ ] Chroma synchronization is failure-safe.
-- [ ] Database fallback behavior is tested.
+- [ ] Production startup fails when PostgreSQL is unavailable.
+- [ ] SQLite remains limited to local development and tests.
 
 ## 4. Local quality gate
 

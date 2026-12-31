@@ -3,6 +3,7 @@ fastapi>=0.165.0
 uvicorn>=0.55.0
 pydantic>=2.14.4
 PyJWT>=2.15.1
+argon2-cffi>=25.1.0
 psycopg2-binary>=2.9.13
 stripe>=17.1.0
 python-dotenv>=1.2.4

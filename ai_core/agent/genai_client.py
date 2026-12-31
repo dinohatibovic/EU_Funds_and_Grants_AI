@@ -1,5 +1,5 @@
 """
-GENAI CLIENT - Communication with Google Gemini (default: gemini-2.5-flash)
+GENAI CLIENT - Communication with Google Gemini (default: gemini-3.5-flash-lite)
 ===================================================
 Corrected for google-genai v1.62.0
 """
@@ -16,6 +16,16 @@ logger = logging.getLogger(__name__)
 env_path = os.path.join(os.path.dirname(__file__), '..', '..', '.env')
 load_dotenv(env_path)
 
+# gemini-2.5-flash ugašen 1.12.2026.; Google preporučuje gemini-3.5-flash-lite.
+DEFAULT_GENERATION_MODEL = "gemini-3.5-flash-lite"
+
+
+def resolve_generation_model() -> str:
+    """Vrati GEMINI_MODEL ako je postavljen, inače podržani default."""
+    configured = (os.getenv("GEMINI_MODEL") or "").strip()
+    return configured or DEFAULT_GENERATION_MODEL
+
+
 class GenAIClient:
     """Client for Google Gemini text generation."""
     
@@ -28,8 +38,8 @@ class GenAIClient:
         
         try:
             self.client = genai.Client(api_key=api_key)
-            # gemini-2.0-flash je ukinut — default je 2.5; promjenjivo bez koda
-            self.model = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+            # Default je trenutno podržan model; GEMINI_MODEL ostaje override.
+            self.model = resolve_generation_model()
             self.temperature = temperature
             logger.info(f"✅ GenAIClient initialized: {self.model}")
         except Exception as e:
