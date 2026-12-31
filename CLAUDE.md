@@ -66,7 +66,7 @@ baseline.
 #
 # SVRHA: Ovaj fajl Claude Code čita automatski.
 # Sadrži sve lokalne i regionalne pozive za grantove
-# koje bot treba znati. Planirani `url_monitor.py` još nije u repozitoriju.
+# koje bot treba znati. Monitor javnih poziva: `infrastructure/scripts/url_monitor.py`.
 
 ---
 
@@ -336,84 +336,23 @@ LOCAL_GRANTS = [
 
 ## MONITOR_URLS_LOCAL — Stranice za praćenje
 
-`url_monitor.py` još nije u repozitoriju. Lista ispod je planirani skup URL-ova
-za buduće praćenje, usklađen s provjerom izvora od 31.12.2026.
+Jedini izvor liste URL-ova je `data/monitor_urls.json` (61 stranica, provjera
+od 31.12.2026.). Monitor je `infrastructure/scripts/url_monitor.py`.
 
-```python
-MONITOR_URLS_LOCAL = {
-    # --- ZDK / Tešanj ---
-    "tesanj_javni_pozivi": "https://opcina-tesanj.ba/kategorija-oglasa/javni-poziv/",   # RSS: .../kategorija-oglasa/javni-poziv/feed/
-    "tesanj_startup_mladi": "https://opcina-tesanj.ba/uprava/mladi/podrska-start-up-idejama-mladih/konkursi/",
-    "zdk_privreda_pozivi": "https://zdk.ba/ministarstvo-za-privredu-javni-pozivi",      # RSS: ?format=feed&type=rss
-    "zdk_poljoprivreda_pozivi": "https://zdk.ba/ministarstvo-za-poljoprivredu-sumarstvo-i-vodoprivredu-javni-pozivi",
-    "zdk_svi_pozivi": "https://zdk.ba/javni-pozivi-oglasi-konkursi",
-    "zeda_pozivi": "https://zeda.ba/javni-pozivi/",                                  # RSS vijesti: https://zeda.ba/feed/
-    "pkzdk": "https://www.pkzedo.ba/ba/index.php",                                   # pkzdk.ba ne odgovara
+Lokalno pokretanje:
 
-    # --- Federalni ---
-    "fmrpo_pozivi": "https://javnipozivi.fmrpo.gov.ba/",                              # platforma za prijave
-    "fmrpo_konkursi": "https://fmrpo.gov.ba/category/javni-natjecajikonkursi/",
-    "fmpvs_pocetna": "https://fmpvs.gov.ba/",                                         # RSS: https://fmpvs.gov.ba/feed/ ; TLS lanac nepotpun
-    "fmpvs_poticaji": "https://fmpvs.gov.ba/poticaji-odluke-2/",
-    "fbih_vlada_pozivi": "https://fbihvlada.gov.ba/bs/javni-pozivi",                  # zamjena za javnipozivi.gov.ba
-    "fzzz_programi": "https://www.fzzz.ba/show/projects",
-    "fzofbih_konkursi": "https://fzofbih.org.ba/kategorija/javni-konkursi/",          # RSS: .../kategorija/javni-konkursi/feed/
-
-    # --- EU / međunarodni ---
-    "undp_pozivi": "https://javnipoziv.undp.ba/",                                     # ista platforma kao FMRPO
-    "eu4caet": "https://eu4caet.ba/",
-    "eu4caet_grantovi": "https://crp.org.ba/eu4caet-grant-sema-za-energetsku-tranziciju",
-    "dei_otvoreni_pozivi": "https://www.dei.gov.ba/otvoreni-pozivi-23",               # robots.txt zabranjuje AI botove
-    "fipa_javni_pozivi": "https://fipa.gov.ba/en/public-call",
-
-    # --- Agregatori ---
-    "eufondovi_polj_bih": "https://www.eufondovikonkursi.com/konkursi-poljoprivreda-bosna-i-hercegovina.ar12c27.html",
-    "eufondovi_bih": "https://www.eufondovikonkursi.com/fondovi-konkursi-bosna-i-hercegovina.c27.html",
-    "webalkans_opportunities": "https://webalkans.eu/en/opportunities/",
-    # --- Dodatni izvori ---
-    "tra_tesanj": "https://tra.ba/category/javni-pozivi/",
-    "zenica": "https://zenica.ba/javni-pozivi/",
-    "maglaj": "https://www.maglaj.ba/ba/konkursi.php",
-    "zepce": "https://www.opcina-zepce.com/javni-pozivi",
-    "usora": "https://www.usora.com/sections/92-Javni-pozivi-opcine-Usora",
-    "doboj_jug": "https://dobojjug.ba/pocetna/novosti/",
-    "kakanj": "https://kakanj.gov.ba/v5/podsticajni-programi/",
-    "visoko": "https://visoko.gov.ba/e-grad-visoko/javni-pozivi-konkursi-oglasi",
-    "zdk_szz": "https://zdk-szz.ba/",
-    "zdk_obrazovanje": "https://zdk.ba/ministarstvo-za-obrazovanje-nauku-kulturu-i-sport-javni-pozivi",
-    "zdk_borci": "https://zdk.ba/ministarstvo-za-boracka-pitanja-javni-pozivi",
-    "rbfbih": "https://rbfbih.ba/nove-kreditne-linije-strategija-razvoja-fbih-2021-2027/",
-    "rbfbih_garancije": "https://rbfbih.ba/posebna-ponuda/garancijski-fond-federacije-bih/",
-    "fmeri": "https://fmeri.gov.ba/javni-pozivi/",
-    "fmoit": "https://fmoit.gov.ba/",
-    "fmon": "https://fmon.gov.ba/#konkursi",
-    "fmks": "https://fmks.gov.ba/bs/javni-pozivi/",
-    "fmbi": "https://fmbi.gov.ba/javni-pozivi/",
-    "pss_fbih": "https://savjetodavnafbih.ba/",
-    "mcp": "https://mcp.gov.ba/bs/portal/konkurs",
-    "vtk_bih": "https://komorabih.ba/",
-    "irbrs": "https://grantovi.irbrs.org/",
-    "rs_poljoprivreda": "https://vladars.rs/sr-SP-Cyrl/Vlada/Ministarstva/mps/Pages/default.aspx",
-    "eeas": "https://www.eeas.europa.eu/eeas/grants_en?f%5B0%5D=grant_site%3ABosnia%20and%20Herzegovina&s=219",
-    "eu_ft": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/",
-    "erasmus": "https://www.erasmusbih.com/en/",
-    "interreg_hrbame": "https://interreg-hr-ba-me.eu/",
-    "adrion": "https://www.interreg-ipa-adrion.eu/calls/",
-    "euromed": "https://interreg-euro-med.eu/en/",
-    "wbf": "https://westernbalkansfund.org/our-programs/",
-    "wbif": "https://wbif.eu/about/how-apply-wbif-grant",
-    "ebrd_green": "https://www.ebrd.com/home/what-we-do/products-and-services/support-for-start-ups-and-msmes/our-programmes/sme-go-green-in-the-western-balkans.html",
-    "spring": "https://spring.ba/bs",
-    "swiss": "https://www.swissinbih.ba/ba",
-    "us_embassy": "https://ba.usembassy.gov/",
-    "mozaik": "https://ob.mozaik.ba/ob/calls",
-    "bit": "https://www.bitcentar.com/usluge/konkursi",
-    "f787": "https://f787.ba/",
-    "euresurs": "https://euresurs.ba/javni-pozivi/",
-}
-# Uklonjeno: eu4agri.ba (domena sada vodi na firmu ARIS energy), javnipozivi.gov.ba (ne odgovara),
-# www.ba.undp.org (preusmjerava na undp.org i vraća 403 automatskim klijentima).
+```bash
+PYTHONPATH=. python infrastructure/scripts/url_monitor.py \
+  --state-file data/url_monitor_state.json \
+  --report-json /tmp/url-monitor-report.json
 ```
+
+Prvo pokretanje samo sprema zatečene pozive. Kasnija pokretanja uspoređuju
+novo stanje s prethodnim. GitHub Actions workflow `url-monitor.yml` radi
+jednom dnevno oko 07:00 Europe/Sarajevo i sprema stanje na granu
+`url-monitor-state`, da dnevni commit ne pokreće produkcijski deploy.
+
+Uklonjeno iz praćenja: eu4agri.ba, javnipozivi.gov.ba, www.ba.undp.org.
 
 ---
 
@@ -461,7 +400,7 @@ FMRPO grant pozivi:
 - `ai_core/` — AI sloj: embeddings/, vector_store/, rag_pipeline/ (+ ingestion/), agent/
 - `backend/app/` — FastAPI: api/, core/, services/, main.py — start: `uvicorn backend.app.main:app`
 - `frontend/src/` — index.html, auth.html, pitch.html (GitHub Pages)
-- `infrastructure/` — docker-compose.yml, render/, k8s/, scripts/verify_sync.py
+- `infrastructure/` — docker-compose.yml, render/, k8s/, scripts/verify_sync.py, scripts/url_monitor.py
 - `docs/` — architecture/BLUEPRINT.md, forensics/, regulatory/, PROJECT_REPORT.md
 - `tests/` — backend_tests/ + ai_pipeline_tests/ (pokretanje: `make test`, `make ai-test`)
 

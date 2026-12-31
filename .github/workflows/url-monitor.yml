@@ -1,0 +1,128 @@
+name: URL monitor
+
+on:
+  schedule:
+    # 05:00 and 06:00 UTC cover 07:00 Europe/Sarajevo in summer and winter.
+    - cron: "0 5,6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: url-monitor
+  cancel-in-progress: false
+
+jobs:
+  monitor:
+    name: Check grant call pages
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Skip outside 07:00 Europe/Sarajevo
+        id: gate
+        if: github.event_name == 'schedule'
+        run: |
+          set -euo pipefail
+          hour="$(TZ=Europe/Sarajevo date +%H)"
+          if [ "$hour" != "07" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Preskačem: u Sarajevu je ${hour}:00."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7.0.1
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+
+      - uses: actions/setup-python@v7.1.0
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt
+
+      - name: Restore previous monitor state
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads origin url-monitor-state >/dev/null 2>&1; then
+            git fetch origin url-monitor-state
+            git show origin/url-monitor-state:url_monitor_state.json > data/url_monitor_state.json
+          fi
+
+      - name: Run URL monitor
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python infrastructure/scripts/url_monitor.py \
+            --state-file data/url_monitor_state.json \
+            --report-json /tmp/url-monitor-report.json
+
+      - name: Open or update GitHub issue
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from infrastructure.scripts.url_monitor import build_issue_body
+
+          report = json.loads(Path("/tmp/url-monitor-report.json").read_text(encoding="utf-8"))
+          Path("/tmp/url-monitor-issue.md").write_text(build_issue_body(report), encoding="utf-8")
+          should_report = (not report.get("seeded_this_run")) and (
+              report.get("new_calls") or report.get("down_sites")
+          )
+          Path("/tmp/url-monitor-should-report").write_text(
+              "1" if should_report else "0",
+              encoding="utf-8",
+          )
+          PY
+
+          if [ "$(cat /tmp/url-monitor-should-report)" != "1" ]; then
+            echo "Nema novog izvještaja za issue."
+            exit 0
+          fi
+
+          gh label create url-monitor --color 0E8A16 --description "Dnevni pregled javnih poziva" 2>/dev/null || true
+          existing="$(gh issue list --label url-monitor --state open --json number --jq '.[0].number // empty')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body-file /tmp/url-monitor-issue.md
+          else
+            gh issue create \
+              --title "Praćenje javnih poziva" \
+              --label url-monitor \
+              --body-file /tmp/url-monitor-issue.md
+          fi
+
+      - name: Persist monitor state
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp data/url_monitor_state.json /tmp/url_monitor_state.json
+          if git ls-remote --exit-code --heads origin url-monitor-state >/dev/null 2>&1; then
+            git fetch origin url-monitor-state
+            git checkout -B url-monitor-state origin/url-monitor-state
+          else
+            git checkout --orphan url-monitor-state
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          cp /tmp/url_monitor_state.json url_monitor_state.json
+          git add url_monitor_state.json
+          if git diff --cached --quiet; then
+            echo "Stanje nije promijenjeno."
+            exit 0
+          fi
+          git commit -m "Ažuriraj stanje url monitora"
+          git push origin url-monitor-state
