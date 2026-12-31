@@ -49,7 +49,7 @@
     "budget": "€100M",
     "deadline": null,
     "relevance": "High",
-    "url": "https://digital-strategy.ec.europa.eu/en/funding/digital-europe-programme",
+    "url": "https://digital-strategy.ec.europa.eu/en/activities/digital-programme",
     "status": "neprovjereno",
     "verified_score": 40,
     "source_priority": 50,
@@ -89,11 +89,11 @@
     "id": "grant_008",
     "title": "Okvir za konkurentnost i inovacije",
     "category": "Additional",
-    "description": "📌 STATUS: NEPROVJERENO — program i rok nisu potvrđeni iz zvaničnog izvora. Mnogi EU programi su za velike konzorcije/institucije, ne nužno za male BiH subjekte. Provjeriti prije oslanjanja. Podrška za inovacije i jačanje konkurentnosti privrednih subjekata na domaćem i međunarodnom tržištu.",
+    "description": "📌 STATUS: NEPROVJERENO — program i rok nisu potvrđeni iz zvaničnog izvora. Mnogi EU programi su za velike konzorcije/institucije, ne nužno za male BiH subjekte. Provjeriti prije oslanjanja. Podrška za inovacije i jačanje konkurentnosti privrednih subjekata na domaćem i međunarodnom tržištu. CIP (2007–2013) je završen; nasljednici su COSME i Single Market Programme.",
     "budget": "Varijabilno",
     "deadline": null,
     "relevance": "Medium",
-    "url": "https://ec.europa.eu/growth/tools-databases/competitiveness/",
+    "url": "https://ec.europa.eu/cip/",
     "status": "neprovjereno",
     "verified_score": 40,
     "source_priority": 50,
@@ -279,11 +279,11 @@
     "category": "EU/UNDP",
     "status": "neprovjereno",
     "next_expected": "neizvjesno — glavni projekt 2020–2025 završen",
-    "description": "📌 STATUS: NEIZVJESNO — glavni EU4AGRI projekt (2020–2025) je završen, nasljednik nije potvrđen. Program je podržavao ruralni razvoj i modernizaciju poljoprivrede u BiH (nabavka mehanizacije, prerada voća/povrća, certifikacija). Pratiti eu4agri.ba i javnipoziv.undp.ba za eventualne nove pozive. Datum nije potvrđen.",
+    "description": "📌 STATUS: NEIZVJESNO — glavni EU4AGRI projekt (2020–2025) je završen, nasljednik nije potvrđen. Program je podržavao ruralni razvoj i modernizaciju poljoprivrede u BiH (nabavka mehanizacije, prerada voća/povrća, certifikacija). Domena eu4agri.ba više nije službeni izvor. Pratiti javnipoziv.undp.ba za eventualne nove pozive. Datum nije potvrđen.",
     "budget": "ranije 30.000–200.000 KM",
     "deadline": null,
     "relevance": "Medium",
-    "url": "https://eu4agri.ba/",
+    "url": "https://javnipoziv.undp.ba/",
     "verified_score": 40,
     "source_priority": 50,
     "regions": [
@@ -639,6 +639,29 @@
     ],
     "sectors": [
       "green"
+    ]
+  },
+  {
+    "id": "local_grant_009",
+    "title": "TRA Tešanj EXPERTNET — sufinansiranje digitalizacije MMSP",
+    "category": "Lokalni (Tešanj)",
+    "status": "otvoren",
+    "next_expected": "moguće produženje do 2027-04-30 ako ostanu sredstva",
+    "description": "📌 STATUS: OTVOREN — objavljen 28.12.2026. Agencija za razvoj općine Tešanj – TRA d.o.o., u partnerstvu s Udruženjem privrednika Biznis centar Jelah Tešanj i Asocijacijom poslovnih žena SHE, u okviru projekta EXPERTNET sufinansira usluge digitalizacije za sedam mikro, malih i srednjih preduzeća sa sjedištem u općini Tešanj. Sufinansiranje do 80,80% prihvatljive vrijednosti usluge, najviše 7.214,28 KM po preduzeću. Realizacija usluge najviše 45 dana. Prvi rok za prijave: 28.01.2027. Ako ostanu sredstva, poziv se može produžiti najkasnije do 30.04.2027. Info dan: 05.01.2027, 11:00–15:00, u prostorijama TRA. Prijave isključivo elektronski. Projekat LER u BiH finansira Vlada Švicarske, provode Caritas Švicarska i NIRAS. Kontakt TRA: +387 32 650 608, tra@tra.ba.",
+    "budget": "do 80,80% usluge, max 7.214,28 KM po preduzeću",
+    "deadline": "2027-01-28",
+    "relevance": "High",
+    "url": "https://tra.ba/2026/12/28/javni-poziv-za-mikro-mala-i-srednja-preduzeca-podrska-digitalizaciji-kroz-projekat-expertnet/",
+    "verified_score": 90,
+    "source_priority": 50,
+    "regions": [
+      "BiH"
+    ],
+    "beneficiary_types": [
+      "SME"
+    ],
+    "sectors": [
+      "digitalization"
     ]
   }
 ]

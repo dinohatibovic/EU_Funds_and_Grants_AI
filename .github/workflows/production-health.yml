@@ -20,7 +20,7 @@ jobs:
       HEALTH_URL: https://eu-funds-and-grants-ai.onrender.com/health
       EXPECTED_VERSION: "2.2.1"
       EXPECTED_COLLECTION: "eu_grants"
-      EXPECTED_DOCUMENTS: "30"
+      EXPECTED_DOCUMENTS: "31"
 
     steps:
       - name: Check out repository
@@ -100,8 +100,8 @@ jobs:
               "chroma_documents": expected_documents,
               "database": "connected",
               "ai_engine": "ready",
-              "grants_total": 30,
-              "grants_in_vector_db": 30,
+              "grants_total": 31,
+              "grants_in_vector_db": 31,
           }
 
           failures = []

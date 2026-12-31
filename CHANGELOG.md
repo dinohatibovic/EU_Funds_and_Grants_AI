@@ -28,6 +28,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Refreshed grant source URLs, local call status, and monitoring contacts
+  after the 31 December 2026 source audit. Added the open TRA Tešanj
+  EXPERTNET digitalization call to `data/grants.json`.
 - Hardened the CI/CD workflow and deployment validation contract.
 - Updated the project README and repository presentation.
 - Updated Python dependencies across the AI and backend layers:

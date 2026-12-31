@@ -34,7 +34,7 @@ def test_all_dataset_records_match_contract(grants):
         for record in grants
     ]
 
-    assert len(validated) == 30
+    assert len(validated) == 31
     assert all(record.id for record in validated)
     assert all(record.title for record in validated)
 

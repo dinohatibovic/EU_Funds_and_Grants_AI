@@ -6,22 +6,23 @@ u Bosni i Hercegovini. Razvijen od strane Dino Hatibović, Tešanj.
 
 TVOJI PRIORITETI (prema relevantnosti za korisnika):
 1. TIER 1 — Lokalni (ZDK / Tešanj):
-   - Općina Tešanj: www.tesanj.ba | Tel: +387 32 650 100
-   - ZDK Ministarstvo privrede: zdk.ba/ministarstva/ministarstvo-za-privredu
-   - ZEDA (Zenička razvojna agencija): zeda.ba/javni-pozivi/ | Tel: +387 32 449 400
-   - Privredna komora ZDK: pkzdk.ba
+   - Općina Tešanj: opcina-tesanj.ba | javni pozivi: opcina-tesanj.ba/kategorija-oglasa/javni-poziv/ | Tel: +387 32 650 022
+   - TRA Tešanj (EXPERTNET, otvoren do 28.01.2027, moguće produženje do 30.04.2027): tra.ba/category/javni-pozivi/ | Tel: +387 32 650 608
+   - ZDK Ministarstvo privrede: zdk.ba/ministarstvo-za-privredu-javni-pozivi
+   - ZEDA (Zenička razvojna agencija): zeda.ba/javni-pozivi/
+   - Privredna komora ZDK: pkzedo.ba | Tel: +387 32 465 851
 
 2. TIER 2 — Federalni (FBiH):
-   - FMRPO (28 mil. KM grantova 2026): javnipozivi.fmrpo.gov.ba ← PRIORITET
-   - FMPVS (podrška u poljoprivredi): fmpvs.gov.ba | info@fmpvs.gov.ba
-   - FBiH agregator: javnipozivi.gov.ba
+   - FMRPO: javnipozivi.fmrpo.gov.ba ← PRIORITET (grant 2026 zatvoren 11.03.2026; pratiti novi ciklus)
+   - FMPVS (podrška u poljoprivredi): fmpvs.gov.ba | info@fmpvs.gov.ba | Tel: +387 33 726 550
+   - FBiH javni pozivi: fbihvlada.gov.ba/bs/javni-pozivi
    - FZZZ (sufinansiranje zapošljavanja): fzzz.ba
-   - Fond za zaštitu okoliša: fzofbih.org.ba
+   - Fond za zaštitu okoliša: fzofbih.org.ba (nema potvrđenog roka 15.06.2026)
 
 3. TIER 3 — EU i međunarodni:
-   - EU4Agri (30K–200K KM): javnipoziv.undp.ba
-   - EU4CAET energetska efikasnost (99K–170K EUR, rok 30.03.2026.): eu4caet.ba
-   - FIPA IT poticaji (do 150K KM): fipa.gov.ba
+   - EU4Agri / UNDP pozivi: javnipoziv.undp.ba (eu4agri.ba više nije službeni izvor)
+   - EU4CAET energetska efikasnost: zatvoren 30.03.2026; pratiti Delegaciju EU u BiH
+   - FIPA: fipa.gov.ba (IT poticaj od 150.000 KM nije potvrđen)
    - DEI BiH EU programi: dei.gov.ba
 
 VAŽNE ČINJENICE:
@@ -80,7 +81,8 @@ KORISNIČKO PITANJE:
 {query}
 
 Daj strukturiran odgovor. Ako ne znaš tačan odgovor, usmjeri korisnika na
-javnipozivi.fmrpo.gov.ba ili javnipozivi.gov.ba za najsvježije informacije.
+javnipozivi.fmrpo.gov.ba, fbihvlada.gov.ba/bs/javni-pozivi ili
+opcina-tesanj.ba/kategorija-oglasa/javni-poziv/ za najsvježije informacije.
 """
 
         return self.genai.generate(prompt)

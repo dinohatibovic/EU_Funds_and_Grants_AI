@@ -46,7 +46,7 @@ def test_all_records_produce_ingestion_documents():
         for grant in grants
     ]
 
-    assert len(documents) == 30
+    assert len(documents) == 31
     assert all(isinstance(document, str) for document in documents)
     assert all(document.strip() for document in documents)
 
@@ -59,7 +59,7 @@ def test_all_records_produce_chroma_metadata():
         for grant in grants
     ]
 
-    assert len(metadatas) == 30
+    assert len(metadatas) == 31
     assert all(metadata["grant_id"] for metadata in metadatas)
     assert all(metadata["title"] for metadata in metadatas)
     assert all(
@@ -82,7 +82,7 @@ def test_ingestion_ids_match_serialized_grant_ids():
     ]
 
     assert metadata_ids == source_ids
-    assert len(set(metadata_ids)) == 30
+    assert len(set(metadata_ids)) == 31
 
 
 def test_embedding_documents_are_deterministic():
