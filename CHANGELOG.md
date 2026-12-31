@@ -26,6 +26,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Retained email as the active private reporting channel until GitHub Private
   Vulnerability Reporting is enabled for the repository.
 
+### Added
+
+- Added `infrastructure/scripts/url_monitor.py` and a daily GitHub Actions
+  workflow that checks the grant-call pages listed in `data/monitor_urls.json`.
+
 ### Changed
 
 - Refreshed grant source URLs, local call status, and monitoring contacts

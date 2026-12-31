@@ -74,5 +74,8 @@ env_check.sh
 
 # Generated benchmark runs
 tests/benchmarks/results/
+
+# Local URL monitor state
+data/url_monitor_state.json
 .python-version
 .claude/settings.local.json
