@@ -7,9 +7,18 @@ from typing import Optional
 
 from fastapi import APIRouter, HTTPException
 
+from ai_core.rag_pipeline.grant_visibility import (
+    filter_user_visible_grants,
+    is_user_visible_grant,
+)
 from backend.app.services import ai as ai_services
 
 router = APIRouter()
+
+
+def _visible_grants() -> list:
+    """Confirmed open calls only; history stays in the cache and file."""
+    return filter_user_visible_grants(ai_services._grants_cache)
 
 LOCAL_CATEGORIES = {"Kantonalni (ZDK)", "Lokalni", "ZDK", "Tešanj", "ZEDA"}
 LOCAL_KEYWORDS = ["zdk", "tešanj", "tesanj", "zeda", "zenica", "kanton", "federalni zavod za zapošljavanje"]
@@ -26,7 +35,7 @@ def list_grants(
     Vraća listu svih dostupnih grantova iz baze.
     Parametri: category, relevance (High/Medium/Low), page, page_size.
     """
-    filtered = ai_services._grants_cache
+    filtered = _visible_grants()
 
     if category:
         filtered = [g for g in filtered if category.lower() in g.get("category", "").lower()]
@@ -53,7 +62,7 @@ def list_local_grants():
     Uključuje kantonalne i federalne pozive koji pokrivaju ZDK područje.
     """
     local = []
-    for g in ai_services._grants_cache:
+    for g in _visible_grants():
         cat = g.get("category", "").lower()
         title = g.get("title", "").lower()
         desc = g.get("description", "").lower()
@@ -76,7 +85,7 @@ def list_urgent_grants(days: int = 30):
     """
     today = datetime.now(timezone.utc).date()
     urgent = []
-    for g in ai_services._grants_cache:
+    for g in _visible_grants():
         deadline_str = g.get("deadline", "")
         if not deadline_str or deadline_str in ("N/A", "Varijabilno", ""):
             continue
@@ -102,7 +111,9 @@ def get_grant_by_id(grant_id: str):
     """Return one full grant record by its stable dataset ID."""
     for grant in ai_services._grants_cache:
         if grant.get("id") == grant_id:
-            return grant
+            if is_user_visible_grant(grant):
+                return grant
+            break
 
     raise HTTPException(
         status_code=404,

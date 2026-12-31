@@ -60,7 +60,7 @@ class DummyChromaClient:
                     "grant_id": "grant-high",
                     "title": "Program visokog prioriteta",
                     "category": "Digitalizacija",
-                    "status": "verified",
+                    "status": "otvoren",
                     "deadline": "",
                     "budget": None,
                     "url": "https://example.org/high",
@@ -72,12 +72,12 @@ class DummyChromaClient:
                     "grant_id": "grant-low",
                     "title": "Program nižeg prioriteta",
                     "category": "Opći",
-                    "status": "verified",
-                    "deadline": "2026-12-31",
+                    "status": "otvoren",
+                    "deadline": "2099-12-31",
                     "budget": "100000 EUR",
                     "url": "https://example.org/low",
                     "relevance": "medium",
-                    "verified_score": "invalid",
+                    "verified_score": "80",
                     "source_priority": None,
                 },
             ]],
@@ -210,9 +210,9 @@ def test_ai_answer_uses_one_embedding_and_one_query(
     assert first.source_priority == 90
 
     assert second.grant_id == "grant-low"
-    assert second.deadline == "2026-12-31"
+    assert second.deadline == "2099-12-31"
     assert second.budget == "100000 EUR"
-    assert second.verified_score is None
+    assert second.verified_score == 80
     assert second.source_priority is None
 
     assert response.sources[0]["url"] == (

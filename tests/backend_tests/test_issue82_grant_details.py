@@ -1,25 +1,38 @@
 """Issue #82 tests for stable grant details lookup."""
 
+from datetime import date, timedelta
+
 import pytest
 from fastapi import HTTPException
 
 from backend.app.api import grants as grants_api
 
 
+def _open_grant(**overrides):
+    record = {
+        "id": "grant-1",
+        "title": "Prvi grant",
+        "url": "https://example.org/grant-1",
+        "status": "otvoren",
+        "verified_score": 90,
+        "deadline": (date.today() + timedelta(days=30)).isoformat(),
+        "category": "ZDK",
+        "description": "Program za ZDK",
+    }
+    record.update(overrides)
+    return record
+
+
 def test_get_existing_grant_by_stable_id(
     monkeypatch,
 ):
     cached = [
-        {
-            "id": "grant-1",
-            "title": "Prvi grant",
-            "url": "https://example.org/grant-1",
-        },
-        {
-            "id": "grant-2",
-            "title": "Drugi grant",
-            "url": "https://example.org/grant-2",
-        },
+        _open_grant(),
+        _open_grant(
+            id="grant-2",
+            title="Drugi grant",
+            url="https://example.org/grant-2",
+        ),
     ]
 
     monkeypatch.setattr(
@@ -41,10 +54,7 @@ def test_get_missing_grant_returns_404(
     monkeypatch.setattr(
         grants_api.ai_services,
         "_grants_cache",
-        [{
-            "id": "grant-1",
-            "title": "Prvi grant",
-        }],
+        [_open_grant()],
     )
 
     with pytest.raises(HTTPException) as exc_info:
@@ -64,12 +74,10 @@ def test_local_route_still_works(
     monkeypatch.setattr(
         grants_api.ai_services,
         "_grants_cache",
-        [{
-            "id": "local-1",
-            "title": "ZDK program",
-            "category": "ZDK",
-            "description": "Program za ZDK",
-        }],
+        [_open_grant(
+            id="local-1",
+            title="ZDK program",
+        )],
     )
 
     response = grants_api.list_local_grants()

@@ -66,7 +66,8 @@ PRONAĐENI GRANTOVI IZ BAZE:
 KORISNIČKO PITANJE:
 {query}
 
-Odgovori na osnovu konteksta iznad. Navedi konkretne iznose, rokove i URL izvore.
+Odgovori na osnovu konteksta iznad. Iznos, rok i uslove navedi samo ako je uz taj poziv naveden službeni URL izvor.
+Ako kontekst ne sadrži potvrđen otvoren poziv, reci to i ne izmišljaj podatke.
 Završi preporukom sljedećeg koraka (koji URL posjetiti ili s kim kontaktirati).
 """
         else:
@@ -74,13 +75,14 @@ Završi preporukom sljedećeg koraka (koji URL posjetiti ili s kim kontaktirati)
 
 {lang_instruction}
 
-NAPOMENA: Baza podataka nije pronašla direktno relevantne grantove za ovaj upit.
-Koristi sistemsko znanje iz konteksta iznad da odgovoriš.
+NAPOMENA: Baza podataka nije pronašla potvrđen otvoren poziv za ovaj upit.
+Ne izmišljaj iznose, rokove ni uslove. Reci da trenutno nema potvrđenog
+otvorenog poziva i usmjeri korisnika na službene izvore.
 
 KORISNIČKO PITANJE:
 {query}
 
-Daj strukturiran odgovor. Ako ne znaš tačan odgovor, usmjeri korisnika na
+Daj strukturiran odgovor bez izmišljenih činjenica. Usmjeri korisnika na
 javnipozivi.fmrpo.gov.ba, fbihvlada.gov.ba/bs/javni-pozivi ili
 opcina-tesanj.ba/kategorija-oglasa/javni-poziv/ za najsvježije informacije.
 """

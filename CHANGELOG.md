@@ -28,6 +28,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Hide expired, closed and unverified grant calls from user-facing listings,
+  grant details, search results and AI answers. History remains in
+  `data/grants.json`; visibility is decided at request time from status,
+  verification and the current deadline.
 - Added `infrastructure/scripts/url_monitor.py` and a daily GitHub Actions
   workflow that checks the grant-call pages listed in `data/monitor_urls.json`.
 

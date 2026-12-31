@@ -129,6 +129,13 @@
         }
         .welcome h2 { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; }
         .welcome p  { font-size: 14px; color: var(--text-soft); max-width: 400px; line-height: 1.6; margin-bottom: 28px; }
+        .welcome-empty {
+            display: none; max-width: 460px; margin: 0 auto 24px;
+            padding: 12px 14px; border-radius: 12px;
+            background: var(--primary-soft); color: var(--text);
+            font-size: 13px; line-height: 1.55; text-align: left;
+        }
+        .welcome-empty.visible { display: block; }
 
         .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; }
         .suggestion-btn {
@@ -483,9 +490,15 @@
             <div class="welcome-icon" aria-hidden="true">🇪🇺</div>
             <h2>Pronađite EU fondove za vaš projekat</h2>
             <p>
-                Opišite svoj projekat ili potrebu, a ja ću pretražiti bazu dostupnih
-                EU grantova i fondova za Bosnu i Hercegovinu.
+                Opišite svoj projekat ili potrebu, a ja ću pretražiti samo
+                potvrđene otvorene pozive. Zastarjeli, zatvoreni i
+                neprovjereni pozivi se ne prikazuju.
             </p>
+            <div class="welcome-empty" id="noOpenCallsNotice" role="status">
+                Trenutno nema potvrđenih otvorenih poziva. Iznosi, rokovi i
+                uslovi se ne prikazuju bez službenog izvora i ljudske provjere.
+                Pokušajte kasnije ili pratite službene stranice institucija.
+            </div>
             <div class="suggestions" role="list" aria-label="Prijedlozi pitanja">
                 <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">Poticaji za poljoprivredu u BiH</button>
                 <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">EU fondovi za male vrtiće i obrt</button>
@@ -913,7 +926,10 @@
                 html += '</div>';
             } else {
                 html +=
-                    `<p class="results-meta">Nema strukturiranih grant rezultata za "${escapeHtml(query)}".</p>`;
+                    '<p class="results-meta">' +
+                    'Trenutno nema potvrđenih otvorenih poziva koji odgovaraju ovom upitu. ' +
+                    'Iznos, rok i uslovi se navode samo uz službeni izvor.' +
+                    '</p>';
             }
 
             html += '<details class="technical-details">';
@@ -1255,10 +1271,34 @@
             trapGrantModalFocus(event);
         });
 
+        async function refreshOpenCallsNotice() {
+            const notice = document.getElementById('noOpenCallsNotice');
+            if (!notice) return;
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                const response = await fetch(
+                    `${API_BASE}/grants?page=1&page_size=1`,
+                    { signal: controller.signal }
+                );
+                clearTimeout(timeoutId);
+
+                if (!response.ok) return;
+
+                const data = await response.json();
+                const total = Number(data.total || 0);
+                notice.classList.toggle('visible', total === 0);
+            } catch (_error) {
+                // Ako lista nije dostupna, ostavi zadani uvod bez lažnog praznog stanja.
+            }
+        }
+
         // ============================================
         // POKRETANJE
         // ============================================
         checkHealth();
+        refreshOpenCallsNotice();
     </script>
 
 <script id="finassist-logout-script">

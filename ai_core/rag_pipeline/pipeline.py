@@ -4,6 +4,10 @@ RAG PIPELINE - Retrieval Augmented Generation
 """
 
 from ai_core.embeddings.embedding_client import EmbeddingClient
+from ai_core.rag_pipeline.grant_visibility import (
+    grant_record_from_metadata,
+    is_user_visible_grant,
+)
 from ai_core.vector_store.chroma_client import ChromaDBClient, DEFAULT_CHROMA_COLLECTION
 import logging
 
@@ -32,19 +36,39 @@ class RAGPipeline:
             # Generate query embedding
             query_embedding = self.embedding_client.generate_embeddings([query])[0]
             
-            # Search in ChromaDB
+            # Search in ChromaDB, then keep only confirmed open calls.
+            try:
+                doc_count = int(self.collection.count())
+            except (TypeError, ValueError):
+                doc_count = n_results
+            retrieve_n = max(doc_count, n_results, 1)
             results = self.collection.query(
                 query_embeddings=[query_embedding],
-                n_results=n_results
+                n_results=retrieve_n
             )
-            
+
+            raw_ids = list(results.get("ids", [[]])[0] or [])
+            raw_documents = list(results["documents"][0] or [])
+            raw_metadatas = list(results["metadatas"][0] or [])
+
+            visible_hits = []
+            for doc_id, doc_text, metadata in zip(
+                raw_ids,
+                raw_documents,
+                raw_metadatas,
+            ):
+                if is_user_visible_grant(
+                    grant_record_from_metadata(metadata)
+                ):
+                    visible_hits.append(
+                        (doc_id, doc_text, metadata or {})
+                    )
+
             # Format results
             formatted_results = []
-            for i, (doc_id, doc_text, metadata) in enumerate(zip(
-                results["ids"][0],
-                results["documents"][0],
-                results["metadatas"][0]
-            )):
+            for i, (doc_id, doc_text, metadata) in enumerate(
+                visible_hits[:n_results]
+            ):
                 formatted_results.append({
                     "rank": i + 1,
                     "id": doc_id,
