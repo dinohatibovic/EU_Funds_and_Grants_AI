@@ -2,7 +2,8 @@
 backend/app/core/database.py — Sloj baze korisnika.
 
 PostgreSQL (Supabase) kad je DATABASE_URL postavljen, inače SQLite.
-config.DATABASE_URL se čita dinamički jer startup može aktivirati fallback.
+SQLite je samo za lokalni razvoj i testove. U produkciji startup pada
+ako PostgreSQL nije dostupan.
 """
 
 import contextlib

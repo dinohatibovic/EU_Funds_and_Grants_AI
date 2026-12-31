@@ -97,7 +97,7 @@ docker pull ghcr.io/dinohatibovic/finassistbh-backend:2.2.1
 | `POST /search` | JWT | hybrid search |
 | `POST /ai-answer` | JWT | RAG answer (bs/en) |
 | `POST /demo/ai-answer` | none | 3 guest queries |
-| `POST /ingest` | JWT | manual re-ingest |
+| `POST /ingest` | admin JWT | manual re-ingest |
 
 Python client: [`sdk/client.py`](sdk/client.py).
 

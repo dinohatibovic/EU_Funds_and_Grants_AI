@@ -68,6 +68,9 @@ def test_lifespan_preserves_database_fallback(
 ):
     calls = []
 
+    monkeypatch.delenv("RENDER", raising=False)
+    monkeypatch.delenv("ENVIRONMENT", raising=False)
+    monkeypatch.delenv("APP_ENV", raising=False)
     monkeypatch.setenv(
         "JWT_SECRET",
         "test-secret",
@@ -128,6 +131,54 @@ def test_lifespan_preserves_database_fallback(
         "init_ai_clients",
     ]
     auto_ingest.assert_awaited_once_with()
+
+
+def test_lifespan_production_database_failure_aborts(
+    monkeypatch,
+):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("JWT_SECRET", "test-secret")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://test")
+
+    monkeypatch.setattr(
+        app_module,
+        "init_user_db",
+        MagicMock(side_effect=RuntimeError("database unavailable")),
+    )
+    fallback = MagicMock()
+    monkeypatch.setattr(
+        app_module.config,
+        "use_sqlite_fallback",
+        fallback,
+    )
+
+    try:
+        _run_lifespan()
+        raise AssertionError("Production startup must fail")
+    except RuntimeError as exc:
+        assert "database unavailable" in str(exc)
+
+    fallback.assert_not_called()
+
+
+def test_lifespan_production_requires_database_url(
+    monkeypatch,
+):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("JWT_SECRET", "test-secret")
+    monkeypatch.delenv("DATABASE_URL", raising=False)
+    monkeypatch.setattr(app_module.config, "DATABASE_URL", None)
+
+    init_user_db = MagicMock()
+    monkeypatch.setattr(app_module, "init_user_db", init_user_db)
+
+    try:
+        _run_lifespan()
+        raise AssertionError("Production startup must require DATABASE_URL")
+    except RuntimeError as exc:
+        assert "DATABASE_URL" in str(exc)
+
+    init_user_db.assert_not_called()
 
 
 def test_lifespan_keeps_ai_startup_failure_safe(

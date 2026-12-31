@@ -1,33 +1,67 @@
 """
 backend/app/core/security.py — Autentifikacija i sigurnosne primitive.
 
-Password hashing (SHA256 + salt), JWT kreiranje/verifikacija i FastAPI
-dependency za zaštićene endpointe.
+Password hashing (Argon2id), JWT kreiranje/verifikacija i FastAPI
+dependency za zaštićene endpointe. Stari SHA-256 hashovi se i dalje
+prihvataju i rehash-uju pri sljedećoj uspješnoj prijavi.
 """
 
 import hashlib
-import secrets
+import hmac
 from datetime import datetime, timedelta, timezone
 
 import jwt
+from argon2 import PasswordHasher, Type
+from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from backend.app.core import config
 
+_password_hasher = PasswordHasher(type=Type.ID)
+
 
 def hash_password(password: str) -> str:
-    salt = secrets.token_hex(16)
-    h = hashlib.sha256(f"{salt}{password}".encode()).hexdigest()
-    return f"{salt}:{h}"
+    return _password_hasher.hash(password)
 
 
-def verify_password(password: str, stored: str) -> bool:
+def _is_legacy_sha256(stored: str) -> bool:
     parts = stored.split(":", 1)
     if len(parts) != 2:
         return False
-    salt, h = parts
-    return hashlib.sha256(f"{salt}{password}".encode()).hexdigest() == h
+    salt, digest = parts
+    if len(salt) != 32 or len(digest) != 64:
+        return False
+    hexdigits = "0123456789abcdef"
+    return all(char in hexdigits for char in salt + digest)
+
+
+def _verify_legacy_sha256(password: str, stored: str) -> bool:
+    salt, digest = stored.split(":", 1)
+    computed = hashlib.sha256(f"{salt}{password}".encode()).hexdigest()
+    return hmac.compare_digest(computed, digest)
+
+
+def verify_password(password: str, stored: str) -> bool:
+    if not stored:
+        return False
+    if stored.startswith("$argon2"):
+        try:
+            return _password_hasher.verify(stored, password)
+        except (VerifyMismatchError, InvalidHashError, VerificationError):
+            return False
+    if _is_legacy_sha256(stored):
+        return _verify_legacy_sha256(password, stored)
+    return False
+
+
+def password_needs_rehash(stored: str) -> bool:
+    if not stored or not stored.startswith("$argon2"):
+        return True
+    try:
+        return _password_hasher.check_needs_rehash(stored)
+    except (InvalidHashError, VerificationError):
+        return True
 
 
 def create_jwt(email: str) -> str:
@@ -57,3 +91,15 @@ async def get_current_user(
     """JWT dependency — provjera Bearer tokena na zaštićenim endpointima."""
     payload = decode_jwt(credentials.credentials)
     return payload["sub"]
+
+
+async def get_current_admin(
+    current_user: str = Depends(get_current_user),
+) -> str:
+    """Samo nalozi navedeni u ADMIN_EMAILS smiju administrativne akcije."""
+    if not config.is_admin_email(current_user):
+        raise HTTPException(
+            status_code=403,
+            detail="Samo administrator može izvršiti ovu akciju.",
+        )
+    return current_user

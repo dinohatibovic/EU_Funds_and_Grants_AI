@@ -9,7 +9,13 @@ from fastapi import APIRouter, HTTPException, Request
 
 from backend.app.api.schemas import AuthResponse, LoginRequest, RegisterRequest
 from backend.app.core.database import db_ctx, db_exec, ph
-from backend.app.core.security import create_jwt, decode_jwt, hash_password, verify_password
+from backend.app.core.security import (
+    create_jwt,
+    decode_jwt,
+    hash_password,
+    password_needs_rehash,
+    verify_password,
+)
 
 logger = logging.getLogger("eu_grants_api")
 
@@ -42,7 +48,15 @@ async def login(req: LoginRequest):
         row = db_exec(conn, cf, f"SELECT * FROM users WHERE email = {ph()}", (email,)).fetchone()  # nosec B608 — ph() je placeholder, upit je parametrizovan
         if not row or not verify_password(req.password, row["password_hash"]):
             raise HTTPException(status_code=401, detail="Pogrešan email ili lozinka.")
-        db_exec(conn, cf, f"UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE email = {ph()}", (email,))  # nosec B608 — ph() je placeholder, upit je parametrizovan
+        if password_needs_rehash(row["password_hash"]):
+            db_exec(
+                conn,
+                cf,
+                f"UPDATE users SET password_hash = {ph()}, last_login = CURRENT_TIMESTAMP WHERE email = {ph()}",  # nosec B608 — ph() je placeholder, upit je parametrizovan
+                (hash_password(req.password), email),
+            )
+        else:
+            db_exec(conn, cf, f"UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE email = {ph()}", (email,))  # nosec B608 — ph() je placeholder, upit je parametrizovan
     logger.info(f"🔑 Korisnik ulogovan: {email}")
     return AuthResponse(token=create_jwt(email), email=email, plan=row["subscription_tier"])
 

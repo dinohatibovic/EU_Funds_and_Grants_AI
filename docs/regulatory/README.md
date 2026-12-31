@@ -9,7 +9,7 @@ implemented and what is on the roadmap. Nothing here is legal advice.
 | Item | Status |
 |---|---|
 | Minimal data collection (email + password hash only) | ✅ implemented |
-| Passwords never stored in plaintext (SHA256+salt) | ✅ implemented |
+| Passwords never stored in plaintext (Argon2id; legacy SHA-256 rehashed on login) | ✅ implemented |
 | `.env` secrets kept out of the repository | ✅ implemented |
 | Right to erasure (delete-account endpoint) | 🔜 roadmap |
 | DPAs (Data Processing Agreements) for Supabase/Render/Google | 🔜 roadmap |

@@ -27,8 +27,9 @@ with `/render.yaml`.
 | `JWT_SECRET` | Yes | Stable JWT signing secret |
 | `DATABASE_URL` | Production | PostgreSQL connection |
 | `WEB_CONCURRENCY` | Yes | Keep at `1` for current process-local state |
-| `GEMINI_MODEL` | Optional | Generation model, default `gemini-2.5-flash` |
-| `DB_PATH` | Optional | SQLite fallback path |
+| `GEMINI_MODEL` | Optional | Generation model, default `gemini-3.5-flash-lite` |
+| `ADMIN_EMAILS` | Production | Comma-separated admin emails allowed to call `POST /ingest` |
+| `DB_PATH` | Optional | SQLite path for local development only |
 | `CHROMA_DB_PATH` | Optional | ChromaDB persistence path |
 | `RATE_LIMIT_REQUESTS` | Optional | Request limit |
 | `RATE_LIMIT_WINDOW` | Optional | Rate-limit window |
@@ -42,13 +43,15 @@ Production startup uses the FastAPI lifespan mechanism.
 Startup performs:
 
 ```text
-1. initialize PostgreSQL user storage
-2. switch to SQLite only if database initialization fails
-3. load the 30-grant cache
-4. initialize Gemini and Chroma clients
-5. generate three embedding batches of ten records
-6. synchronize collection eu_grants
-7. complete application startup
+1. require `DATABASE_URL` in production
+2. initialize PostgreSQL user storage
+3. abort startup if PostgreSQL initialization fails in production
+4. use SQLite only for local development and tests
+5. load the grant cache
+6. initialize Gemini and Chroma clients
+7. generate embedding batches
+8. synchronize collection eu_grants
+9. complete application startup
 ```
 
 Embedding contract:

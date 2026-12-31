@@ -13,4 +13,12 @@ services:
       # Generiši: python3 -c "import secrets; print(secrets.token_hex(32))"
       - key: JWT_SECRET
         sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_EMAILS
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: WEB_CONCURRENCY
+        value: "1"
     healthCheckPath: /health

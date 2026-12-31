@@ -23,7 +23,7 @@ from backend.app.core.rate_limit import (
     derive_guest_client_key,
     inspect_guest_quota,
 )
-from backend.app.core.security import get_current_user
+from backend.app.core.security import get_current_admin, get_current_user
 from backend.app.services import ai as ai_services
 
 logger = logging.getLogger("eu_grants_api")
@@ -732,8 +732,8 @@ def _build_grant_results(
 
 
 @router.post("/ingest")
-async def manual_ingest(current_user: str = Depends(get_current_user)):
-    """Manualni re-ingest grantova u ChromaDB bez restarta servera."""
+async def manual_ingest(current_user: str = Depends(get_current_admin)):
+    """Manualni re-ingest grantova u ChromaDB bez restarta servera. Samo admin."""
     if not ai_services.embedding_client or not ai_services.chroma_client:
         raise HTTPException(status_code=503, detail="AI sistem nije spreman.")
     try:
@@ -821,7 +821,7 @@ async def _execute_ai_answer(
     request: AIAnswerRequest,
 ) -> AIAnswerResponse:
     """
-    AI odgovor koji kombinuje RAG pretragu + Gemini generaciju (gemini-2.5-flash).
+    AI odgovor koji kombinuje RAG pretragu + Gemini generaciju.
     Vraća strukturirani odgovor na bosanskom ili engleskom jeziku.
     """
     start_time = time.time()
