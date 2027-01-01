@@ -171,3 +171,20 @@ def test_auth_and_index_headers_drop_eu_badge():
     assert "EU Funds Intelligence" not in pitch
     assert "Investor Pitch" not in pitch
     assert "FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti." in pitch
+
+
+def test_index_hero_uses_bih_flag_map():
+    index = INDEX_HTML.read_text(encoding="utf-8")
+    assert 'id="bih-map-title"' in index
+    assert "Karta Bosne i Hercegovine" in index
+    assert 'clipPath id="bih-country-clip"' in index
+    assert 'clip-path="url(#bih-country-clip)"' in index
+    assert "#002395" in index
+    assert "#FECB00" in index
+    assert "Natural Earth" in index
+    assert "public domain" in index
+    assert "Tešanj" in index
+    assert "Više mogućnosti za" in index
+    assert "Realniji oblik BiH" not in index
+    assert "Zeničko-dobojski" not in index
+    assert "M118 36" not in index
