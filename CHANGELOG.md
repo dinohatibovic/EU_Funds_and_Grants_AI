@@ -9,6 +9,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Harvest više ne pravi nacrte od navigacije, paginacije, starih objava i
+  stavki koje nisu otvoreni finansijski poziv. Nacrt nastaje tek nakon
+  stranice poziva, s budućim rokom ili jasno rolling statusom.
 - Harvest više ne pada na startu jer SEDIA/`httpx` nije bio u workflow
   instalaciji. `httpx` je runtime zavisnost backenda. Neuspjeli harvest više
   ne sprječava spremanje stanja url monitora. `harvest_queue` i `job_runs`

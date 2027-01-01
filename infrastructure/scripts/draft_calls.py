@@ -12,6 +12,11 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from ai_core.ingestion.call_quality import (
+    draft_rejection_reason,
+    listing_link_is_junk,
+    normalize_deadline,
+)
 from ai_core.ingestion.extract_text import extract_html_pages, pages_to_document_text
 from ai_core.ingestion.gemini_extract import extract_draft_fields
 from ai_core.ingestion.title_dedup import find_duplicate_call
@@ -111,6 +116,10 @@ def create_drafts_from_report(
             except Exception as exc:
                 logger.warning("Preostali kandidati nisu stavljeni u red: %s", exc)
             break
+        junk = listing_link_is_junk(candidate["title"], candidate["url"])
+        if junk:
+            skipped.append({"url": candidate["url"], "reason": junk})
+            continue
         duplicate = find_duplicate_call(
             url=candidate["url"],
             title=candidate["title"],
@@ -129,15 +138,20 @@ def create_drafts_from_report(
         extraction = extractor(text, final_url or candidate["url"])
         ai_used += 1
         fields = extraction.get("fields") or {}
-        title = str((fields.get("title") or {}).get("value") or candidate["title"]).strip()
+        title = str((fields.get("title") or {}).get("value") or "").strip()
         source_url = str(extraction.get("source_url") or final_url or candidate["url"]).strip()
-        deadline = str((fields.get("deadline") or {}).get("value") or "")
-        if not source_url:
-            skipped.append({"url": candidate["url"], "reason": "missing_source"})
+        deadline = normalize_deadline(str((fields.get("deadline") or {}).get("value") or ""))
+        if not source_url or not title:
+            skipped.append({"url": candidate["url"], "reason": "missing_source_or_title"})
             continue
-        from infrastructure.scripts.harvest_calls import deadline_passed
-        if deadline_passed(deadline):
-            skipped.append({"url": source_url, "reason": "deadline_passed"})
+        reason = draft_rejection_reason(
+            title=title,
+            url=source_url,
+            page_text=text,
+            deadline=deadline,
+        )
+        if reason:
+            skipped.append({"url": source_url, "reason": reason})
             continue
         duplicate = find_duplicate_call(url=source_url, title=title, existing=existing)
         if duplicate:
@@ -148,7 +162,7 @@ def create_drafts_from_report(
             url=source_url,
             source_url=candidate.get("site_url") or source_url,
             institution=str((fields.get("institution") or {}).get("value") or candidate.get("institution") or ""),
-            deadline=str((fields.get("deadline") or {}).get("value") or ""),
+            deadline=deadline,
             amount=str((fields.get("amount") or {}).get("value") or ""),
             beneficiaries=str((fields.get("beneficiaries") or {}).get("value") or ""),
             sectors=str((fields.get("sectors") or {}).get("value") or ""),
