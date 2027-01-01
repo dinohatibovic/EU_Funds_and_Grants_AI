@@ -19,6 +19,9 @@ za javne pozive. `data/grants.json` ostaje sjeme za prvi uvoz.
 - `client_profiles` — djelatnost, općina, veličina firme
 - `notification_log` — poslane ili logovane obavijesti
 - `ai_daily_usage` — dnevni brojač AI odgovora po korisniku (Europe/Sarajevo)
+- `saved_calls` — omiljeni pozivi prijavljenog korisnika
+- `calendar_tokens` — privatni token za ICS pretplatu
+- `push_subscriptions` — Web Push pretplate po uređaju
 
 ## Lokalni razvoj i testovi
 
@@ -30,7 +33,7 @@ spremaju kao JSON, a sličnost se računa u procesu. Živi Supabase nije potreba
 1. Uključi ekstenziju **pgvector** (`vector`) u Supabase projektu.
 2. Postavi `DATABASE_URL` na connection pooler URI.
 3. Pokreni aplikaciju ili migraciju; startup primjenjuje `001_grant_catalog`,
-   `002_profiles_notifications` i `003_ai_daily_usage`.
+   `002_profiles_notifications`, `003_ai_daily_usage` i `004_calendar_push`.
 4. Prvi start uvozi `data/grants.json` i čuva postojeće statuse.
 5. Pozivi s isteklim rokom automatski prelaze u `closed` / `zatvoren`.
 

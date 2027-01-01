@@ -5,16 +5,20 @@ from __future__ import annotations
 
 import os
 
+from backend.app.core import config
 from backend.app.db.migrate import migrate_catalog
 from backend.app.services.notifications import send_deadline_reminders
 
 
-def missing_reminder_secrets() -> list[str]:
-    """Return required production secrets that are not configured."""
-    missing: list[str] = []
+def missing_database_secret() -> list[str]:
     if not (os.getenv("DATABASE_URL") or "").strip():
-        missing.append("DATABASE_URL")
+        return ["DATABASE_URL"]
+    return []
 
+
+def missing_email_secrets() -> list[str]:
+    """Return email secrets that are not configured."""
+    missing: list[str] = []
     provider = (os.getenv("EMAIL_PROVIDER") or "").strip().lower()
     if provider == "brevo":
         if not (os.getenv("BREVO_API_KEY") or "").strip():
@@ -44,6 +48,20 @@ def missing_reminder_secrets() -> list[str]:
     return missing
 
 
+def missing_reminder_secrets() -> list[str]:
+    """Return required production secrets that are not configured.
+
+    DATABASE_URL is always required. Email secrets are required only when
+    Web Push is also unavailable, so a VAPID-only setup can still send
+    device reminders.
+    """
+    missing = missing_database_secret()
+    email_missing = missing_email_secrets()
+    if email_missing and not config.vapid_configured():
+        missing.extend(email_missing)
+    return missing
+
+
 def main() -> int:
     missing = missing_reminder_secrets()
     if missing:
@@ -52,6 +70,15 @@ def main() -> int:
             + ", ".join(missing)
         )
         return 0
+
+    email_missing = missing_email_secrets()
+    if email_missing:
+        print(
+            "Email podsjetnici se preskaču: nedostaju tajne/env varijable: "
+            + ", ".join(email_missing)
+        )
+    if not config.vapid_configured():
+        print("Web Push se preskače: nedostaju VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY ili VAPID_SUBJECT.")
 
     migrate_catalog()
     sent = send_deadline_reminders()

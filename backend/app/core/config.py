@@ -99,3 +99,32 @@ ALLOWED_ORIGINS = [
 # --- Stripe ---
 STRIPE_SECRET = os.getenv("STRIPE_SECRET_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+
+# Public site used in calendar descriptions and push click-through URLs.
+DEFAULT_PUBLIC_SITE_URL = "https://dinohatibovic.github.io/EU_Funds_and_Grants_AI"
+DEFAULT_PUBLIC_API_URL = "https://eu-funds-and-grants-ai.onrender.com"
+
+
+def vapid_public_key() -> str:
+    return os.getenv("VAPID_PUBLIC_KEY", "").strip()
+
+
+def vapid_private_key() -> str:
+    return os.getenv("VAPID_PRIVATE_KEY", "").strip().replace("\\n", "\n")
+
+
+def vapid_subject() -> str:
+    return os.getenv("VAPID_SUBJECT", "").strip()
+
+
+def vapid_configured() -> bool:
+    """Web Push is optional; missing VAPID keys disable sending."""
+    return bool(vapid_public_key() and vapid_private_key() and vapid_subject())
+
+
+def public_site_url() -> str:
+    return os.getenv("PUBLIC_SITE_URL", DEFAULT_PUBLIC_SITE_URL).rstrip("/")
+
+
+def public_api_url() -> str:
+    return os.getenv("PUBLIC_API_URL", DEFAULT_PUBLIC_API_URL).rstrip("/")

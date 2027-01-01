@@ -19,6 +19,7 @@ EMBEDDING_DIMENSIONS = 3072
 MIGRATION_VERSION = "001_grant_catalog"
 MIGRATION_PROFILES = "002_profiles_notifications"
 MIGRATION_AI_USAGE = "003_ai_daily_usage"
+MIGRATION_CALENDAR_PUSH = "004_calendar_push"
 
 
 def _is_postgres() -> bool:
@@ -350,6 +351,14 @@ def migrate_catalog() -> None:
         else:
             logger.info("Catalog migration %s already applied.", MIGRATION_AI_USAGE)
 
+        calendar_applied = _migration_applied(conn, cursor_factory, MIGRATION_CALENDAR_PUSH)
+        _create_calendar_push_tables(conn, cursor_factory)
+        if not calendar_applied:
+            _mark_applied(conn, cursor_factory, MIGRATION_CALENDAR_PUSH)
+            logger.info("Catalog migration %s applied.", MIGRATION_CALENDAR_PUSH)
+        else:
+            logger.info("Catalog migration %s already applied.", MIGRATION_CALENDAR_PUSH)
+
 
 def _create_profile_tables(conn, cursor_factory) -> None:
     if _is_postgres():
@@ -450,4 +459,92 @@ def catalog_table_names() -> tuple[str, ...]:
         "client_profiles",
         "notification_log",
         "ai_daily_usage",
+        "saved_calls",
+        "calendar_tokens",
+        "push_subscriptions",
     )
+
+
+def _existing_columns(conn, cursor_factory, table: str) -> set[str]:
+    if _is_postgres():
+        rows = db_exec(
+            conn,
+            cursor_factory,
+            q("""
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_name = ?
+            """),
+            (table,),
+        ).fetchall()
+        names = set()
+        for row in rows:
+            if isinstance(row, dict):
+                names.add(str(row.get("column_name") or ""))
+            else:
+                names.add(str(row[0]))
+        return names
+    rows = db_exec(conn, cursor_factory, f"PRAGMA table_info({table})").fetchall()
+    names = set()
+    for row in rows:
+        if isinstance(row, dict):
+            names.add(str(row.get("name") or ""))
+        else:
+            names.add(str(row[1]))
+    return names
+
+
+def _add_column_if_missing(conn, cursor_factory, table: str, column: str, definition: str) -> None:
+    if column in _existing_columns(conn, cursor_factory, table):
+        return
+    db_exec(conn, cursor_factory, f"ALTER TABLE {table} ADD COLUMN {column} {definition}")
+
+
+def _create_calendar_push_tables(conn, cursor_factory) -> None:
+    bool_default = "BOOLEAN DEFAULT TRUE" if _is_postgres() else "INTEGER DEFAULT 1"
+    timestamp = "TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP" if _is_postgres() else "TEXT DEFAULT CURRENT_TIMESTAMP"
+    serial = "SERIAL PRIMARY KEY" if _is_postgres() else "INTEGER PRIMARY KEY AUTOINCREMENT"
+
+    for column in (
+        "notify_push_new_calls",
+        "notify_push_deadlines",
+        "notify_calendar",
+    ):
+        _add_column_if_missing(conn, cursor_factory, "client_profiles", column, bool_default)
+
+    statements = [
+        f"""
+        CREATE TABLE IF NOT EXISTS saved_calls (
+            email TEXT NOT NULL,
+            call_id TEXT NOT NULL,
+            created_at {timestamp},
+            PRIMARY KEY (email, call_id)
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS calendar_tokens (
+            email TEXT PRIMARY KEY,
+            token TEXT NOT NULL UNIQUE,
+            created_at {timestamp},
+            revoked_at {"TIMESTAMPTZ" if _is_postgres() else "TEXT"}
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS push_subscriptions (
+            id {serial},
+            email TEXT NOT NULL,
+            endpoint TEXT NOT NULL UNIQUE,
+            p256dh TEXT NOT NULL,
+            auth TEXT NOT NULL,
+            user_agent TEXT,
+            created_at {timestamp},
+            updated_at {timestamp}
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_saved_calls_email ON saved_calls (email)",
+        "CREATE INDEX IF NOT EXISTS idx_saved_calls_call ON saved_calls (call_id)",
+        "CREATE INDEX IF NOT EXISTS idx_calendar_tokens_token ON calendar_tokens (token)",
+        "CREATE INDEX IF NOT EXISTS idx_push_subscriptions_email ON push_subscriptions (email)",
+    ]
+    for statement in statements:
+        db_exec(conn, cursor_factory, statement)

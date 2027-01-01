@@ -17,6 +17,12 @@ services:
         sync: false
       - key: ADMIN_EMAILS
         sync: false
+      - key: VAPID_PUBLIC_KEY
+        sync: false
+      - key: VAPID_PRIVATE_KEY
+        sync: false
+      - key: VAPID_SUBJECT
+        sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash-lite
       - key: WEB_CONCURRENCY

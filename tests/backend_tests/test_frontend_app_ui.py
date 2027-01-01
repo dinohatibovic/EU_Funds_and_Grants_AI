@@ -144,6 +144,13 @@ def test_profile_fields_keep_ids_and_are_styled():
     assert 'id="profileMunicipality"' in source
     assert 'id="profileSize"' in source
     assert "Sačuvaj profil" in source
+    assert "Dodaj u kalendar" in source
+    assert "Uključi obavijesti na ovom uređaju" in source
+    assert "iOS 16.4" in source
+    assert "calendar.js" in source
+    assert "Google kalendar:" in source
+    assert "webcal link" in source
+    assert "notify_push_deadlines" in source
     assert "profile-form" in source
     assert "localStorage.getItem('finassist_token')" in source
     assert "company_size: document.getElementById('profileSize').value" in source
