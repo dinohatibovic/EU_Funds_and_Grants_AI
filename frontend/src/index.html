@@ -255,7 +255,7 @@
             }
             .map-overlay { min-height: 0; order: 0; }
             .feature-grid { grid-template-columns: 1fr; }
-            .nav-link { display: none; }
+            .nav-link[href="#o-platformi"] { display: none; }
             .hero-bg {
                 background:
                     linear-gradient(180deg, rgba(7,15,28,0.55) 0%, rgba(7,15,28,0.35) 40%, rgba(7,15,28,0.92) 100%),
@@ -271,8 +271,9 @@
     <div class="header-inner">
         <div class="brand">FinAssist<span>BH</span></div>
         <div class="nav">
+            <a class="nav-link" href="pozivi.html">Pozivi</a>
             <a class="nav-link" href="#o-platformi">O platformi</a>
-            <a class="btn btn-green" href="app.html">Otvori aplikaciju</a>
+            <a class="btn btn-green" href="pozivi.html">Pregledaj pozive</a>
         </div>
     </div>
 </header>
@@ -288,8 +289,8 @@
                 da pronađu i analiziraju domaće i evropske javne pozive.
             </p>
             <div class="hero-actions">
-                <a class="btn btn-green" href="app.html">Pokreni FinAssistBH →</a>
-                <a class="btn btn-outline" href="#o-platformi">Saznaj više</a>
+                <a class="btn btn-green" href="pozivi.html">Pregledaj otvorene pozive →</a>
+                <a class="btn btn-outline" href="app.html">AI asistent</a>
             </div>
             <div class="eu-card" aria-label="Provjereni javni pozivi">
                 <div class="eu-flag" aria-hidden="true">FA</div>
@@ -383,7 +384,8 @@
         </article>
     </div>
     <div class="cta-row">
-        <a class="btn btn-green" href="auth.html?next=app.html">Registruj se besplatno</a>
+        <a class="btn btn-green" href="pozivi.html">Pregledaj pozive</a>
+        <a class="btn btn-outline" href="auth.html?next=app.html">Registruj se besplatno</a>
         <a class="btn btn-outline" href="auth.html">Prijavi se</a>
         <a class="btn btn-outline" href="pitch.html">Usluge i cijene</a>
     </div>
