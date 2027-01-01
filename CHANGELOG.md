@@ -20,6 +20,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Početna stranica (`frontend/src/index.html`) u hero sekciji prikazuje kartu
+  Bosne i Hercegovine u bojama zastave, umjesto dekorativnog obrisa.
 - Javna stranica `pitch.html` je preuređena u „Usluge i cijene“ za građane
   i firme: neutralan FA branding, cijene u KM i kontakt bez investitorskog
   sadržaja.
