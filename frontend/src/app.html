@@ -539,7 +539,7 @@
             </button>
         </div>
         <div class="input-hint" aria-hidden="true">
-            FinAssistBH pretražuje bazu EU grantova koristeći AI. Rezultati su informativnog karaktera.
+            FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti. Iznos, rok i uslovi prikazuju se samo uz službeni izvor i ljudsku potvrdu. EU sadržaj: CC BY 4.0.
         </div>
     </div>
 
@@ -894,6 +894,10 @@
                         `<div><strong>Rok:</strong> ${escapeHtml(deadline)}</div>`;
                     html +=
                         `<div><strong>Budžet:</strong> ${escapeHtml(budget)}</div>`;
+                    if (grant.last_checked_at) {
+                        html +=
+                            `<div><strong>Zadnja provjera:</strong> ${escapeHtml(grant.last_checked_at)}</div>`;
+                    }
                     html += '</div>';
                     html += '<div class="grant-actions">';
 
@@ -1025,6 +1029,7 @@
                 appendGrantDetail(body, 'Opis', grant.description);
                 appendGrantDetail(body, 'Ciljna grupa', grant.target_group);
                 appendGrantDetail(body, 'Relevantnost', grant.relevance);
+                appendGrantDetail(body, 'Zadnja provjera', grant.last_checked_at);
 
                 if (isSafeHttpUrl(grant.url)) {
                     const actions = document.createElement('div');

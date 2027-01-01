@@ -1,0 +1,41 @@
+# Katalog poziva — migracije i izvor istine
+
+Od ovog izdanja relacijski katalog u PostgreSQL-u (Supabase) je izvor istine
+za javne pozive. `data/grants.json` ostaje sjeme za prvi uvoz.
+
+## Tabele
+
+- `sources` — izvori poziva i `last_checked_at`
+- `calls` — pozivi s odvojenim `verification_status` i `lifecycle_status`,
+  tipom `grant`/`credit`, ukupnim budžetom i iznosom po korisniku, rokom i
+  datumom zadnje provjere
+- `call_sources` — isti poziv može imati više izvora
+- `documents` — preuzeti PDF/DOCX i izvučeni tekst
+- `extracted_fields` — izvučena polja s citatom (dokument, stranica, citat, pouzdanost)
+- `review_decisions` — odluke pregleda
+- `call_embeddings` — vektori (`vector(3072)` na PostgreSQL-u)
+- `document_chunks` — odlomci dokumenata za RAG s citatom stranice
+- `schema_migrations` — primijenjene migracije
+
+## Lokalni razvoj i testovi
+
+Bez `DATABASE_URL` katalog koristi SQLite (`DB_PATH`). Embedding vektori se
+spremaju kao JSON, a sličnost se računa u procesu. Živi Supabase nije potreban.
+
+## Produkcija (Supabase)
+
+1. Uključi ekstenziju **pgvector** (`vector`) u Supabase projektu.
+2. Postavi `DATABASE_URL` na connection pooler URI.
+3. Pokreni aplikaciju ili migraciju; startup primjenjuje `001_grant_catalog`.
+4. Prvi start uvozi `data/grants.json` i čuva postojeće statuse.
+5. Pozivi s isteklim rokom automatski prelaze u `closed` / `zatvoren`.
+
+Ručni uvoz:
+
+```bash
+PYTHONPATH=. python -c "from backend.app.db.migrate import migrate_catalog; from backend.app.services.catalog import import_grants_from_file; from backend.app.core.config import GRANTS_FILE; migrate_catalog(); print(import_grants_from_file(GRANTS_FILE))"
+```
+
+Embedding dimenzija ostaje 3072 (`gemini-embedding-001`). pgvector HNSW indeks
+nije kreiran jer 3072 prelazi limit od 2000 dimenzija za `vector` HNSW; za
+trenutni obim dovoljan je tačan cosine scan.

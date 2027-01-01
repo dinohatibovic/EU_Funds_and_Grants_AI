@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- PostgreSQL catalog is the source of truth for calls, sources, documents,
+  cited extracted fields, review decisions and persistent embeddings.
+- SQLite remains the local and test fallback, including JSON-stored vectors.
+- Existing `data/grants.json` records import with their original statuses.
+- Calls close automatically after a dated deadline; APIs expose `last_checked_at`.
+
 ### Security
 
 - Restricted `POST /ingest` to admin accounts listed in `ADMIN_EMAILS`.

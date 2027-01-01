@@ -746,6 +746,11 @@ def _build_grant_results(
                 "source_priority": _optional_metadata_int(
                     metadata.get("source_priority")
                 ),
+                "last_checked_at": (
+                    str(metadata.get("last_checked_at"))
+                    if metadata.get("last_checked_at")
+                    else None
+                ),
             }
         )
 
@@ -944,6 +949,7 @@ PRAVILA:
 8. Ako pitanje nije o grantovima, ljubazno usmjeri korisnika.
 9. Iznos, rok i uslove navedi samo za poziv čiji je URL u kontekstu i nije NOT_AVAILABLE. Uz svaku takvu činjenicu navedi taj službeni URL.
 10. Ako nema potvrđenog otvorenog poziva, reci to jasno i ne izmišljaj iznos, rok ni uslove.
+11. FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti. Sadržaj s portala EU koristi se uz navođenje izvora (CC BY 4.0).
 """
 
         answer = ai_services.genai_client.generate(prompt)

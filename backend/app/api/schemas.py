@@ -69,6 +69,7 @@ class GrantSummary(BaseModel):
     relevance: str = ""
     verified_score: int | None = None
     source_priority: int | None = None
+    last_checked_at: str | None = None
 
 
 class AIAnswerRequest(BaseModel):

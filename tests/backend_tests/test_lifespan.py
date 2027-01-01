@@ -34,6 +34,21 @@ def test_lifespan_preserves_startup_order(
         lambda: calls.append("init_user_db"),
     )
     monkeypatch.setattr(
+        app_module,
+        "migrate_catalog",
+        lambda: calls.append("migrate_catalog"),
+    )
+    monkeypatch.setattr(
+        app_module,
+        "import_grants_from_file",
+        lambda _path: calls.append("import_grants_from_file"),
+    )
+    monkeypatch.setattr(
+        app_module,
+        "auto_close_expired_calls",
+        lambda: calls.append("auto_close_expired_calls"),
+    )
+    monkeypatch.setattr(
         app_module.ai_services,
         "load_grants_cache",
         lambda: calls.append("load_grants_cache"),
@@ -57,6 +72,9 @@ def test_lifespan_preserves_startup_order(
 
     assert calls == [
         "init_user_db",
+        "migrate_catalog",
+        "import_grants_from_file",
+        "auto_close_expired_calls",
         "load_grants_cache",
         "init_ai_clients",
         "auto_ingest_grants",
@@ -103,6 +121,21 @@ def test_lifespan_preserves_database_fallback(
         ),
     )
     monkeypatch.setattr(
+        app_module,
+        "migrate_catalog",
+        lambda: calls.append("migrate_catalog"),
+    )
+    monkeypatch.setattr(
+        app_module,
+        "import_grants_from_file",
+        lambda _path: calls.append("import_grants_from_file"),
+    )
+    monkeypatch.setattr(
+        app_module,
+        "auto_close_expired_calls",
+        lambda: calls.append("auto_close_expired_calls"),
+    )
+    monkeypatch.setattr(
         app_module.ai_services,
         "load_grants_cache",
         lambda: calls.append("load_grants_cache"),
@@ -127,6 +160,9 @@ def test_lifespan_preserves_database_fallback(
         "init_user_db",
         "use_sqlite_fallback",
         "init_user_db",
+        "migrate_catalog",
+        "import_grants_from_file",
+        "auto_close_expired_calls",
         "load_grants_cache",
         "init_ai_clients",
     ]
@@ -145,6 +181,9 @@ def test_lifespan_production_database_failure_aborts(
         "init_user_db",
         MagicMock(side_effect=RuntimeError("database unavailable")),
     )
+    monkeypatch.setattr(app_module, "migrate_catalog", MagicMock())
+    monkeypatch.setattr(app_module, "import_grants_from_file", MagicMock())
+    monkeypatch.setattr(app_module, "auto_close_expired_calls", MagicMock())
     fallback = MagicMock()
     monkeypatch.setattr(
         app_module.config,
@@ -198,6 +237,9 @@ def test_lifespan_keeps_ai_startup_failure_safe(
         "init_user_db",
         MagicMock(),
     )
+    monkeypatch.setattr(app_module, "migrate_catalog", MagicMock())
+    monkeypatch.setattr(app_module, "import_grants_from_file", MagicMock())
+    monkeypatch.setattr(app_module, "auto_close_expired_calls", MagicMock())
     monkeypatch.setattr(
         app_module.ai_services,
         "load_grants_cache",
