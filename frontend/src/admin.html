@@ -15,7 +15,9 @@
         .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
         mark { background:#fef3c7; padding:0 2px; }
         label { display:block; font-size:13px; color:var(--muted); margin-top:8px; }
-        input, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; }
+        input, textarea, select { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; }
+        input[type="checkbox"] { width:auto; padding:0; }
+        .call > label { display:flex; align-items:center; gap:8px; margin:0 0 8px; }
         button, a.button { border:0; border-radius:8px; padding:8px 12px; cursor:pointer; margin-right:8px; display:inline-block; text-decoration:none; font:inherit; }
         .ok { background:var(--ok); color:#fff; }
         .bad { background:var(--bad); color:#fff; }
@@ -23,6 +25,11 @@
         .muted { color:var(--muted); }
         #status { margin-bottom:12px; }
         #status-actions { margin: 8px 0 16px; }
+        .toolbar { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin: 0 0 16px; }
+        .toolbar label { margin:0; }
+        .toolbar input, .toolbar select { width:auto; min-width:140px; }
+        .toolbar button { margin-right:0; }
+        .deadline-chip { display:inline-block; background:#eef2ff; color:#1e3a8a; border-radius:999px; padding:2px 8px; font-size:13px; }
         @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
     </style>
 </head>
@@ -38,6 +45,14 @@
     <p class="muted">Samo administratori iz ADMIN_EMAILS. Nijedan poziv nije vidljiv korisnicima dok ga ne odobrite. FinAssistBH nije povezan s EU ni s organima vlasti. EU sadržaj: CC BY 4.0.</p>
     <div id="status" class="muted">Učitavanje...</div>
     <div id="status-actions"></div>
+    <div class="toolbar" id="toolbar" hidden>
+        <label>Izvor<br><input id="filter-source" placeholder="tra.ba"></label>
+        <label>Sektor<br><input id="filter-sector" placeholder="digitalizacija"></label>
+        <label>Rok<br><input id="filter-deadline" placeholder="2027-01"></label>
+        <button class="edit" type="button" id="select-all">Odaberi sve</button>
+        <button class="ok" type="button" id="bulk-approve">Odobri odabrane</button>
+        <button class="bad" type="button" id="bulk-reject">Odbij odabrane</button>
+    </div>
     <div id="list"></div>
 </main>
 <script>
@@ -143,14 +158,42 @@ function fieldCard(field) {
     `;
 }
 
+let loadedCalls = [];
+
+function matchesFilters(call) {
+    const source = (document.getElementById('filter-source').value || '').trim().toLowerCase();
+    const sector = (document.getElementById('filter-sector').value || '').trim().toLowerCase();
+    const deadline = (document.getElementById('filter-deadline').value || '').trim().toLowerCase();
+    const haySource = `${call.url || ''} ${call.institution || ''}`.toLowerCase();
+    const haySector = `${listValue(call.sectors)} ${call.category || ''}`.toLowerCase();
+    const hayDeadline = String(call.deadline || '').toLowerCase();
+    if (source && !haySource.includes(source)) return false;
+    if (sector && !haySector.includes(sector)) return false;
+    if (deadline && !hayDeadline.includes(deadline)) return false;
+    return true;
+}
+
+function selectedIds() {
+    return Array.from(document.querySelectorAll('.call-select:checked')).map((input) => input.value);
+}
+
+function renderVisibleCalls() {
+    const list = document.getElementById('list');
+    const visible = loadedCalls.filter(matchesFilters);
+    list.innerHTML = visible.map(renderCall).join('');
+    setStatus(visible.length ? (visible.length + ' nacrta čeka provjeru.') : 'Nema nacrta za provjeru.');
+}
+
 function renderCall(call) {
     const fields = (call.extracted_fields || []).map(fieldCard).join('') || '<p class="muted">Nema izvučenih polja.</p>';
     const source = call.url || '';
     return `
         <article class="call" data-id="${escapeHtml(call.id)}">
+            <label><input class="call-select" type="checkbox" value="${escapeHtml(call.id)}"> Odaberi</label>
             <h2>${escapeHtml(call.title)}</h2>
             <p class="muted">Status: ${escapeHtml(call.verification_status || 'pending')} / ${escapeHtml(call.lifecycle_status || 'draft')}</p>
-            <p><a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source)}</a></p>
+            <p><span class="deadline-chip">Rok: ${escapeHtml(call.deadline || 'nije naveden')}</span></p>
+            <p>Izvor: <a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source)}</a></p>
             <div class="grid">
                 <div>
                     <label>Naslov</label><input data-field="title" value="${escapeHtml(call.title || '')}">
@@ -239,12 +282,36 @@ async function loadPending() {
         }
         const data = await api('/admin/drafts');
         clearStatusActions();
-        setStatus(data.calls.length ? (data.calls.length + ' nacrta čeka provjeru.') : 'Nema nacrta za provjeru.');
-        list.innerHTML = data.calls.map(renderCall).join('');
+        loadedCalls = data.calls || [];
+        document.getElementById('toolbar').hidden = false;
+        renderVisibleCalls();
     } catch (error) {
         handleApiError(error);
     }
 }
+
+async function bulkDecision(path) {
+    const ids = selectedIds();
+    if (!ids.length) {
+        setStatus('Odaberite barem jedan nacrt.');
+        return;
+    }
+    try {
+        await api(path, { method:'POST', body: JSON.stringify({ ids, notes: '' }) });
+        await loadPending();
+    } catch (error) {
+        handleApiError(error);
+    }
+}
+
+document.getElementById('filter-source').addEventListener('input', renderVisibleCalls);
+document.getElementById('filter-sector').addEventListener('input', renderVisibleCalls);
+document.getElementById('filter-deadline').addEventListener('input', renderVisibleCalls);
+document.getElementById('select-all').addEventListener('click', () => {
+    document.querySelectorAll('.call-select').forEach((input) => { input.checked = true; });
+});
+document.getElementById('bulk-approve').addEventListener('click', () => bulkDecision('/admin/calls/bulk-approve'));
+document.getElementById('bulk-reject').addEventListener('click', () => bulkDecision('/admin/calls/bulk-reject'));
 
 loadPending();
 </script>

@@ -20,6 +20,7 @@ MIGRATION_VERSION = "001_grant_catalog"
 MIGRATION_PROFILES = "002_profiles_notifications"
 MIGRATION_AI_USAGE = "003_ai_daily_usage"
 MIGRATION_CALENDAR_PUSH = "004_calendar_push"
+MIGRATION_HARVEST_QUEUE = "005_harvest_queue"
 
 
 def _is_postgres() -> bool:
@@ -359,6 +360,14 @@ def migrate_catalog() -> None:
         else:
             logger.info("Catalog migration %s already applied.", MIGRATION_CALENDAR_PUSH)
 
+        harvest_applied = _migration_applied(conn, cursor_factory, MIGRATION_HARVEST_QUEUE)
+        _create_harvest_tables(conn, cursor_factory)
+        if not harvest_applied:
+            _mark_applied(conn, cursor_factory, MIGRATION_HARVEST_QUEUE)
+            logger.info("Catalog migration %s applied.", MIGRATION_HARVEST_QUEUE)
+        else:
+            logger.info("Catalog migration %s already applied.", MIGRATION_HARVEST_QUEUE)
+
 
 def _create_profile_tables(conn, cursor_factory) -> None:
     if _is_postgres():
@@ -462,6 +471,8 @@ def catalog_table_names() -> tuple[str, ...]:
         "saved_calls",
         "calendar_tokens",
         "push_subscriptions",
+        "harvest_queue",
+        "job_runs",
     )
 
 
@@ -545,6 +556,39 @@ def _create_calendar_push_tables(conn, cursor_factory) -> None:
         "CREATE INDEX IF NOT EXISTS idx_saved_calls_call ON saved_calls (call_id)",
         "CREATE INDEX IF NOT EXISTS idx_calendar_tokens_token ON calendar_tokens (token)",
         "CREATE INDEX IF NOT EXISTS idx_push_subscriptions_email ON push_subscriptions (email)",
+    ]
+    for statement in statements:
+        db_exec(conn, cursor_factory, statement)
+
+
+def _create_harvest_tables(conn, cursor_factory) -> None:
+    timestamp = "TIMESTAMPTZ" if _is_postgres() else "TEXT"
+    statements = [
+        f"""
+        CREATE TABLE IF NOT EXISTS harvest_queue (
+            id TEXT PRIMARY KEY,
+            kind TEXT NOT NULL,
+            site_id TEXT,
+            url TEXT NOT NULL,
+            title TEXT,
+            institution TEXT,
+            priority INTEGER NOT NULL DEFAULT 0,
+            status TEXT NOT NULL DEFAULT 'pending',
+            attempts INTEGER NOT NULL DEFAULT 0,
+            last_error TEXT,
+            last_processed_at {timestamp},
+            created_at {timestamp}
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS job_runs (
+            job_name TEXT NOT NULL,
+            run_date TEXT NOT NULL,
+            completed_at TEXT NOT NULL,
+            PRIMARY KEY (job_name, run_date)
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_harvest_queue_status ON harvest_queue (status, priority)",
     ]
     for statement in statements:
         db_exec(conn, cursor_factory, statement)

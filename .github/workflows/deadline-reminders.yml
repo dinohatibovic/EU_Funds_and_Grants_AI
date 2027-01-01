@@ -2,8 +2,8 @@ name: Deadline reminders
 
 on:
   schedule:
-    # 06:00 and 07:00 UTC cover 08:00 Europe/Sarajevo in summer and winter.
-    - cron: "0 6,7 * * *"
+    # Više termina pokriva kašnjenje GitHub crona. Posao se i dalje radi jednom dnevno.
+    - cron: "0 6,7,9,12,15 * * *"
   workflow_dispatch:
 
 permissions:
@@ -19,22 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Skip outside 08:00 Europe/Sarajevo
-        id: gate
-        if: github.event_name == 'schedule'
-        run: |
-          set -euo pipefail
-          hour="$(TZ=Europe/Sarajevo date +%H)"
-          if [ "$hour" != "08" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Preskačem: u Sarajevu je ${hour}:00."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Skip when required secrets are missing
         id: secrets
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           EMAIL_PROVIDER: ${{ secrets.EMAIL_PROVIDER }}
@@ -95,10 +81,10 @@ jobs:
           fi
 
       - uses: actions/checkout@v7.0.1
-        if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.secrets.outputs.skip != 'true'
+        if: steps.secrets.outputs.skip != 'true'
 
       - uses: actions/setup-python@v7.1.0
-        if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.secrets.outputs.skip != 'true'
+        if: steps.secrets.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -109,13 +95,25 @@ jobs:
             backend/requirements.txt
 
       - name: Install dependencies
-        if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.secrets.outputs.skip != 'true'
+        if: steps.secrets.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt -c constraints.txt
 
+      - name: Skip if today's scheduled reminders already ran
+        id: gate
+        if: github.event_name == 'schedule' && steps.secrets.outputs.skip != 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          output="$(python infrastructure/scripts/daily_gate.py --job deadline-reminders)"
+          echo "$output"
+          echo "$output" | awk -F= '/^skip=/{print "skip="$2}' >> "$GITHUB_OUTPUT"
+
       - name: Send deadline reminders
-        if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.secrets.outputs.skip != 'true'
+        if: steps.secrets.outputs.skip != 'true' && (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true')
         env:
           PYTHONPATH: ${{ github.workspace }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -133,3 +131,10 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: python infrastructure/scripts/send_reminders.py
+
+      - name: Mark today's reminder run
+        if: github.event_name == 'schedule' && steps.secrets.outputs.skip != 'true' && steps.gate.outputs.skip != 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python infrastructure/scripts/daily_gate.py --job deadline-reminders --mark

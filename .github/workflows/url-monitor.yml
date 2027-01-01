@@ -2,9 +2,26 @@ name: URL monitor
 
 on:
   schedule:
-    # 05:00 and 06:00 UTC cover 07:00 Europe/Sarajevo in summer and winter.
-    - cron: "0 5,6 * * *"
+    # Više termina pokriva kašnjenje GitHub crona. Posao se i dalje radi jednom dnevno.
+    - cron: "0 5,6,8,11,14 * * *"
   workflow_dispatch:
+    inputs:
+      harvest:
+        description: "Pokreni i harvest listinga nakon monitora"
+        type: boolean
+        default: false
+      max_listings:
+        description: "Najviše listing stranica u harvestu"
+        type: string
+        default: "15"
+      max_pages:
+        description: "Najviše stranica poziva / AI poziva"
+        type: string
+        default: "30"
+      include_sedia:
+        description: "Uključi SEDIA nacrte s EU portala"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -20,24 +37,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 180
     steps:
-      - name: Skip outside 07:00 Europe/Sarajevo
-        id: gate
-        if: github.event_name == 'schedule'
-        run: |
-          set -euo pipefail
-          hour="$(TZ=Europe/Sarajevo date +%H)"
-          if [ "$hour" != "07" ]; then
-            echo "skip=true" >> "$GITHUB_OUTPUT"
-            echo "Preskačem: u Sarajevu je ${hour}:00."
-          else
-            echo "skip=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@v7.0.1
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
 
       - uses: actions/setup-python@v7.1.0
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         with:
           python-version: "3.12"
           cache: pip
@@ -48,19 +50,29 @@ jobs:
             backend/requirements.txt
 
       - name: Install dependencies
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         run: |
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt -c constraints.txt
 
       - name: Restore previous monitor state
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         run: |
           set -euo pipefail
           if git ls-remote --exit-code --heads origin url-monitor-state >/dev/null 2>&1; then
             git fetch origin url-monitor-state
             git show origin/url-monitor-state:url_monitor_state.json > data/url_monitor_state.json
+            git show origin/url-monitor-state:url_monitor_daily.json > data/url_monitor_daily.json || true
           fi
+
+      - name: Skip if today's scheduled run already finished
+        id: gate
+        if: github.event_name == 'schedule'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          output="$(python infrastructure/scripts/daily_gate.py --job url-monitor --state-file data/url_monitor_daily.json)"
+          echo "$output"
+          echo "$output" | awk -F= '/^skip=/{print "skip="$2}' >> "$GITHUB_OUTPUT"
 
       - name: Run URL monitor
         if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
@@ -105,6 +117,21 @@ jobs:
             --report-json /tmp/url-monitor-report.json \
             --require-secrets
 
+      - name: Continue harvest queue
+        if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.draft_secrets.outputs.skip != 'true' && (github.event_name == 'schedule' || inputs.harvest)
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          SEDIA_DRAFTS_ENABLED: ${{ inputs.include_sedia && '1' || '0' }}
+        run: |
+          python infrastructure/scripts/harvest_calls.py \
+            --max-listings "${{ inputs.max_listings || '10' }}" \
+            --max-pages "${{ inputs.max_pages || '20' }}" \
+            --max-ai-calls "${{ inputs.max_pages || '20' }}" \
+            --require-secrets
+
       - name: Open or update GitHub issue
         if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         env:
@@ -143,6 +170,16 @@ jobs:
               --body-file /tmp/url-monitor-issue.md
           fi
 
+      - name: Mark today's monitor run
+        if: github.event_name == 'schedule' && steps.gate.outputs.skip != 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          python infrastructure/scripts/daily_gate.py \
+            --job url-monitor \
+            --state-file data/url_monitor_daily.json \
+            --mark
+
       - name: Persist monitor state
         if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         run: |
@@ -150,6 +187,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp data/url_monitor_state.json /tmp/url_monitor_state.json
+          cp data/url_monitor_daily.json /tmp/url_monitor_daily.json 2>/dev/null || echo '{}' > /tmp/url_monitor_daily.json
           if git ls-remote --exit-code --heads origin url-monitor-state >/dev/null 2>&1; then
             git fetch origin url-monitor-state
             git checkout -B url-monitor-state origin/url-monitor-state
@@ -158,7 +196,8 @@ jobs:
             git rm -rf . >/dev/null 2>&1 || true
           fi
           cp /tmp/url_monitor_state.json url_monitor_state.json
-          git add url_monitor_state.json
+          cp /tmp/url_monitor_daily.json url_monitor_daily.json
+          git add url_monitor_state.json url_monitor_daily.json
           if git diff --cached --quiet; then
             echo "Stanje nije promijenjeno."
             exit 0

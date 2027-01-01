@@ -9,6 +9,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Harvest listinga i SEDIA portala puni nacrte otvorenih poziva. Red čekanja
+  je u bazi, pa se neobrađene stranice nastavljaju u sljedećem pokretanju.
+  Admin može grupno odobriti ili odbiti nacrte. Dnevni workflowi rade jednom
+  dnevno i kad GitHub cron kasni.
 - Kalendar i obavijesti na uređaju: preuzimanje `.ics` s podsjetnicima 7 i 2
   dana prije roka, Google/Outlook linkovi, privatna ICS pretplata za
   prijavljene korisnike, serversko čuvanje omiljenih poziva i Web Push

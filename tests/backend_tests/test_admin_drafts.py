@@ -93,3 +93,28 @@ def test_admin_can_edit_approve_and_reject_draft(monkeypatch, tmp_path):
     rejected = client.post(f"/admin/calls/{call_id}/reject", headers=admin, json={"notes": "povučeno"})
     assert rejected.status_code == 200
     assert client.get(f"/grants/{call_id}").status_code == 404
+
+
+def test_bulk_approve_and_reject_require_admin(monkeypatch, tmp_path):
+    client = _client(monkeypatch, tmp_path)
+    first = _draft()
+    second = insert_draft_call(
+        title="Drugi nacrt poziva",
+        url="https://zeda.ba/poziv-2",
+        source_url="https://zeda.ba/javni-pozivi/",
+        deadline="2027-02-01",
+    )
+    denied = client.post(
+        "/admin/calls/bulk-approve",
+        headers={"Authorization": f"Bearer {create_jwt('user@example.com')}"},
+        json={"ids": [first, second]},
+    )
+    assert denied.status_code == 403
+    admin = {"Authorization": f"Bearer {create_jwt('admin@example.com')}"}
+    approved = client.post("/admin/calls/bulk-approve", headers=admin, json={"ids": [first]})
+    assert approved.status_code == 200
+    assert approved.json()["count"] == 1
+    assert get_catalog_grant(first)["verification_status"] == "approved"
+    rejected = client.post("/admin/calls/bulk-reject", headers=admin, json={"ids": [second]})
+    assert rejected.status_code == 200
+    assert get_catalog_grant(second)["verification_status"] == "rejected"

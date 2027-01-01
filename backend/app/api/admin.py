@@ -12,6 +12,7 @@ from backend.app.services.notifications import (
 )
 from backend.app.services.review import (
     approve_call,
+    bulk_review,
     edit_call,
     list_pending_calls,
     reject_call,
@@ -36,6 +37,11 @@ class EditCallRequest(BaseModel):
     regions: str | list[str] | None = None
     beneficiary_types: str | list[str] | None = None
     sectors: str | list[str] | None = None
+    notes: str = ""
+
+
+class BulkReviewRequest(BaseModel):
+    ids: list[str] = Field(default_factory=list, max_length=200)
     notes: str = ""
 
 
@@ -92,6 +98,35 @@ def admin_approve(
     ai_services.sync_catalog_call_embedding(call_id)
     notify_new_approved_call(call)
     return {"status": "approved", "call": call}
+
+
+@router.post("/admin/calls/bulk-approve")
+def admin_bulk_approve(
+    payload: BulkReviewRequest,
+    current_admin: str = Depends(get_current_admin),
+):
+    result = bulk_review(payload.ids, current_admin, "approve", payload.notes)
+    ai_services.load_grants_cache()
+    for call in result["updated"]:
+        call_id = str(call.get("id") or "")
+        if call_id:
+            ai_services.sync_catalog_call_embedding(call_id)
+            notify_new_approved_call(call)
+    return {"status": "approved", **result}
+
+
+@router.post("/admin/calls/bulk-reject")
+def admin_bulk_reject(
+    payload: BulkReviewRequest,
+    current_admin: str = Depends(get_current_admin),
+):
+    result = bulk_review(payload.ids, current_admin, "reject", payload.notes)
+    ai_services.load_grants_cache()
+    for call in result["updated"]:
+        call_id = str(call.get("id") or "")
+        if call_id:
+            ai_services.sync_catalog_call_embedding(call_id)
+    return {"status": "rejected", **result}
 
 
 @router.post("/admin/calls/{call_id}/reject")

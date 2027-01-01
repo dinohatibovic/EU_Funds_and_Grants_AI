@@ -1,0 +1,99 @@
+name: Harvest calls
+
+on:
+  workflow_dispatch:
+    inputs:
+      max_listings:
+        description: "Najviše listing stranica u ovom pokretanju"
+        type: string
+        default: "25"
+      max_pages:
+        description: "Najviše stranica pojedinačnih poziva"
+        type: string
+        default: "30"
+      max_ai_calls:
+        description: "Najviše Gemini poziva"
+        type: string
+        default: "30"
+      include_sedia:
+        description: "Uključi otvorene EU pozive sa SEDIA portala"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: harvest-calls
+  cancel-in-progress: false
+
+jobs:
+  harvest:
+    name: Backfill pending call drafts
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Skip when required secrets are missing
+        id: secrets
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          missing=""
+          if [ -z "${DATABASE_URL:-}" ]; then
+            missing="${missing} DATABASE_URL"
+          fi
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            missing="${missing} GEMINI_API_KEY"
+          fi
+          if [ -n "$missing" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Preskačem harvest: nedostaju tajne:${missing}."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v7.0.1
+        if: steps.secrets.outputs.skip != 'true'
+
+      - uses: actions/setup-python@v7.1.0
+        if: steps.secrets.outputs.skip != 'true'
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            constraints.txt
+            ai_core/requirements.txt
+            backend/requirements.txt
+
+      - name: Install dependencies
+        if: steps.secrets.outputs.skip != 'true'
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements.txt -c constraints.txt
+
+      - name: Harvest pending drafts
+        if: steps.secrets.outputs.skip != 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          SEDIA_DRAFTS_ENABLED: ${{ inputs.include_sedia && '1' || '0' }}
+        run: |
+          python infrastructure/scripts/harvest_calls.py \
+            --max-listings "${{ inputs.max_listings }}" \
+            --max-pages "${{ inputs.max_pages }}" \
+            --max-ai-calls "${{ inputs.max_ai_calls }}" \
+            --require-secrets \
+            --report-json /tmp/harvest-report.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("/tmp/harvest-report.json").read_text(encoding="utf-8"))
+          print("created", len(report.get("created") or []))
+          print("sedia", report.get("sedia_created"))
+          print("queue", report.get("queue"))
+          PY

@@ -105,6 +105,11 @@ def create_drafts_from_report(
     for candidate in candidates:
         if pages_used >= max_pages or ai_used >= max_ai_calls:
             skipped.append({"url": candidate["url"], "reason": "capped"})
+            try:
+                from infrastructure.scripts.harvest_calls import enqueue_call_candidates
+                enqueue_call_candidates(candidates[candidates.index(candidate):])
+            except Exception as exc:
+                logger.warning("Preostali kandidati nisu stavljeni u red: %s", exc)
             break
         duplicate = find_duplicate_call(
             url=candidate["url"],
@@ -126,8 +131,13 @@ def create_drafts_from_report(
         fields = extraction.get("fields") or {}
         title = str((fields.get("title") or {}).get("value") or candidate["title"]).strip()
         source_url = str(extraction.get("source_url") or final_url or candidate["url"]).strip()
+        deadline = str((fields.get("deadline") or {}).get("value") or "")
         if not source_url:
             skipped.append({"url": candidate["url"], "reason": "missing_source"})
+            continue
+        from infrastructure.scripts.harvest_calls import deadline_passed
+        if deadline_passed(deadline):
+            skipped.append({"url": source_url, "reason": "deadline_passed"})
             continue
         duplicate = find_duplicate_call(url=source_url, title=title, existing=existing)
         if duplicate:
