@@ -7,6 +7,7 @@ from pathlib import Path
 from ai_core.rag_pipeline.grant_visibility import (
     filter_user_visible_grants,
     filter_visible_search_hits,
+    grant_record_from_metadata,
     is_closed_grant,
     is_expired_grant,
     is_unverified_grant,
@@ -80,6 +81,45 @@ def test_filter_keeps_history_out_of_user_results():
 
     assert [record["id"] for record in visible] == ["open"]
     assert len(records) == 4
+
+
+def test_metadata_keeps_verification_and_lifecycle_status():
+    record = grant_record_from_metadata(
+        {
+            "grant_id": "reviewed-1",
+            "status": "otvoren",
+            "deadline": "2027-01-28",
+            "url": "https://tra.ba/poziv",
+            "verified_score": 90,
+            "verification_status": "rejected",
+            "lifecycle_status": "open",
+        }
+    )
+
+    assert record["verification_status"] == "rejected"
+    assert record["lifecycle_status"] == "open"
+    assert is_user_visible_grant(record, today=AS_OF) is False
+
+
+def test_closed_lifecycle_in_metadata_is_hidden():
+    visible_docs, visible_metas = filter_visible_search_hits(
+        ["Zatvoreni poziv ostaje u indeksu."],
+        [
+            {
+                "grant_id": "closed-lifecycle",
+                "status": "otvoren",
+                "deadline": "2027-01-28",
+                "url": "https://tra.ba/poziv",
+                "verified_score": 90,
+                "verification_status": "approved",
+                "lifecycle_status": "closed",
+            }
+        ],
+        today=AS_OF,
+    )
+
+    assert visible_docs == []
+    assert visible_metas == []
 
 
 def test_search_hits_exclude_stale_and_unverified_context():

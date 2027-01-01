@@ -75,6 +75,7 @@ def admin_approve(
     except KeyError:
         raise HTTPException(status_code=404, detail="Poziv nije pronađen.")
     ai_services.load_grants_cache()
+    ai_services.sync_catalog_call_embedding(call_id)
     notify_new_approved_call(call)
     return {"status": "approved", "call": call}
 
@@ -91,6 +92,7 @@ def admin_reject(
     except KeyError:
         raise HTTPException(status_code=404, detail="Poziv nije pronađen.")
     ai_services.load_grants_cache()
+    ai_services.sync_catalog_call_embedding(call_id)
     return {"status": "rejected", "call": call}
 
 

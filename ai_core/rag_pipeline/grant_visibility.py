@@ -157,6 +157,8 @@ def grant_record_from_metadata(
         "deadline": deadline,
         "url": meta.get("url"),
         "verified_score": meta.get("verified_score"),
+        "verification_status": meta.get("verification_status"),
+        "lifecycle_status": meta.get("lifecycle_status"),
     }
 
 

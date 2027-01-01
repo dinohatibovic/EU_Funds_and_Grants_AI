@@ -36,6 +36,162 @@ def _content_hash(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
+def _normalized_catalog_record(grant: Dict) -> Dict:
+    """Fill metadata-contract defaults so catalog rows can be embedded."""
+    record = dict(grant or {})
+    record["id"] = str(record.get("id") or "").strip()
+    record["title"] = str(record.get("title") or record["id"] or "Poziv")
+    record["description"] = str(record.get("description") or "")
+    record["category"] = str(record.get("category") or "")
+    record["budget"] = str(record.get("budget") or "")
+    record["note"] = str(record.get("note") or "")
+    record["url"] = str(record.get("url") or "")
+    record["relevance"] = str(record.get("relevance") or "")
+    record["status"] = str(record.get("status") or "neprovjereno")
+    if record.get("deadline") in ("", None):
+        record["deadline"] = None
+    try:
+        record["verified_score"] = int(record.get("verified_score") or 0)
+    except (TypeError, ValueError):
+        record["verified_score"] = 0
+    try:
+        record["source_priority"] = int(record.get("source_priority") or 50)
+    except (TypeError, ValueError):
+        record["source_priority"] = 50
+    if not record.get("regions"):
+        record["regions"] = ["BiH"]
+    if not record.get("beneficiary_types"):
+        record["beneficiary_types"] = ["SME"]
+    if record.get("sectors") is None:
+        record["sectors"] = []
+    return record
+
+
+def metadata_for_catalog_grant(grant: Dict, content_hash: str = "") -> Dict:
+    """Build stored vector metadata from the current catalog record."""
+    from ai_core.vector_store.grant_store import metadata_for_grant
+
+    record = _normalized_catalog_record(grant)
+    metadata = dict(build_chroma_metadata(record))
+    metadata.update(metadata_for_grant(record))
+    if content_hash:
+        metadata["content_hash"] = content_hash
+    return metadata
+
+
+def refresh_embedding_metadata(
+    grant: Dict,
+    existing_metadata: Dict | None,
+    content_hash: str = "",
+) -> Dict:
+    """Refresh stored metadata even when the embedding text is unchanged."""
+    existing = dict(existing_metadata or {})
+    digest = content_hash or str(existing.get("content_hash") or "")
+    try:
+        return metadata_for_catalog_grant(grant, digest)
+    except Exception as exc:
+        logger.warning(
+            "Puna metadata nije obnovljena za %s (%s) — osvježavam statusna polja.",
+            grant.get("id"),
+            exc,
+        )
+        existing["grant_id"] = grant.get("id") or existing.get("grant_id")
+        existing["status"] = grant.get("status") or existing.get("status")
+        existing["deadline"] = grant.get("deadline") or ""
+        existing["url"] = grant.get("url") or existing.get("url")
+        if grant.get("verified_score") is not None:
+            existing["verified_score"] = grant.get("verified_score")
+        existing["verification_status"] = str(grant.get("verification_status") or "")
+        existing["lifecycle_status"] = str(grant.get("lifecycle_status") or "")
+        if digest:
+            existing["content_hash"] = digest
+        return existing
+
+
+def _store_supports_embedding_sync(store) -> bool:
+    return (
+        store is not None
+        and callable(getattr(store, "get", None))
+        and callable(getattr(store, "add_documents", None))
+    )
+
+
+def sync_catalog_call_embedding(call_id: str) -> None:
+    """Write current catalog metadata, and embed the call when it is missing."""
+    store = vector_store or chroma_client
+    if not _store_supports_embedding_sync(store):
+        return
+
+    grant = catalog_service.get_catalog_grant(call_id)
+    if not grant:
+        return
+
+    record = _normalized_catalog_record(grant)
+    try:
+        text = build_embedding_text(record)
+        digest = _content_hash(text)
+        metadata = refresh_embedding_metadata(record, {}, digest)
+    except Exception as exc:
+        logger.warning(
+            "Embedding poziva %s nije pripremljen (%s).",
+            call_id,
+            exc,
+        )
+        return
+
+    try:
+        current = store.get(
+            ids=[call_id],
+            include=["documents", "metadatas", "embeddings"],
+        ) or {}
+    except Exception as exc:
+        logger.warning(
+            "Postojeći embedding za %s nije pročitan (%s).",
+            call_id,
+            exc,
+        )
+        current = {}
+
+    if not isinstance(current, dict):
+        current = {}
+
+    existing_ids = list(current.get("ids") or [])
+    embeddings = list(current.get("embeddings") or [])
+    documents = list(current.get("documents") or [])
+    metadatas = list(current.get("metadatas") or [])
+    embedding = embeddings[0] if existing_ids and embeddings else None
+    document = documents[0] if documents else text
+    existing_metadata = metadatas[0] if metadatas else {}
+
+    if embedding and str((existing_metadata or {}).get("content_hash") or "") == digest:
+        document = document or text
+    elif embedding_client is not None:
+        generated = embedding_client.generate_embeddings([text])
+        if not generated:
+            logger.warning("Embedding za %s nije generisan.", call_id)
+            if not embedding:
+                return
+        else:
+            embedding = generated[0]
+            document = text
+    elif not embedding:
+        return
+
+    try:
+        store.add_documents(
+            documents=[document],
+            metadatas=[metadata],
+            ids=[call_id],
+            embeddings=[embedding],
+        )
+    except Exception as exc:
+        logger.warning(
+            "Embedding metadata za %s nije upisana (%s).",
+            call_id,
+            exc,
+        )
+
+
 def load_grants_cache() -> None:
     """Učitava grantove iz kataloga; JSON ostaje fallback ako je katalog prazan."""
     global _grants_cache
@@ -127,7 +283,9 @@ async def auto_ingest_grants() -> None:
             document, metadata, embedding = current_by_id[grant_id]
             retained_ids.append(grant_id)
             retained_docs.append(document)
-            retained_metas.append(metadata)
+            retained_metas.append(
+                refresh_embedding_metadata(grant, metadata, digest)
+            )
             retained_embeddings.append(embedding)
             continue
         pending_records.append(grant)

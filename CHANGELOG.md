@@ -17,6 +17,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Search and AI answers now follow the live catalog after admin review.
+  Rejected, unverified, closed and expired calls stay hidden even when
+  stored embedding metadata is stale, and approve/reject/close refresh
+  `call_embeddings` metadata without rebuilding unchanged vectors.
 - Production Health no longer requires an exact grant count of 31. The
   catalogue can change through auto-close and admin review, so the check
   now requires `grants_total > 0` and `grants_in_vector_db == grants_total`.

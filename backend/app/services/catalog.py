@@ -353,6 +353,7 @@ def auto_close_expired_calls(*, today: date | None = None) -> int:
     """Close calls whose dated deadline is before today. Returns closed count."""
     as_of = today or datetime.now(timezone.utc).date()
     closed = 0
+    closed_ids: list[str] = []
     with db_ctx() as (conn, cursor_factory):
         rows = db_exec(
             conn,
@@ -392,9 +393,34 @@ def auto_close_expired_calls(*, today: date | None = None) -> int:
                 ),
             )
             closed += 1
+            closed_ids.append(str(row["id"]))
     if closed:
         logger.info("Auto-closed %s calls after deadline.", closed)
+        _refresh_closed_call_embeddings(closed_ids)
     return closed
+
+
+def _refresh_closed_call_embeddings(call_ids: list[str]) -> None:
+    """Keep stored embedding metadata aligned after auto-close."""
+    try:
+        from backend.app.services import ai as ai_services
+    except Exception as exc:
+        logger.warning("AI sloj nije dostupan nakon auto-close (%s).", exc)
+        return
+
+    for call_id in call_ids:
+        try:
+            ai_services.sync_catalog_call_embedding(call_id)
+        except Exception as exc:
+            logger.warning(
+                "Metadata embeddinga nije osvježena za %s (%s).",
+                call_id,
+                exc,
+            )
+    try:
+        ai_services.load_grants_cache()
+    except Exception as exc:
+        logger.warning("Grants cache nije osvježen nakon auto-close (%s).", exc)
 
 
 def call_to_grant_record(row: dict[str, Any]) -> dict[str, Any]:
@@ -470,3 +496,46 @@ def get_catalog_grant(call_id: str) -> dict[str, Any] | None:
     if not row:
         return None
     return call_to_grant_record(_row_to_dict(row))
+
+
+def overlay_live_catalog_metadata(metadatas: list[Any]) -> list[dict[str, Any]]:
+    """Replace search-hit visibility fields with the current catalog state.
+
+    Vector metadata can lag behind admin review and auto-close. When a call
+    exists in ``calls``, that row is authoritative for status, verification
+    and lifecycle. Hits without a catalog row keep their stored metadata so
+    JSON fallback and isolated retrieval tests still work.
+    """
+    try:
+        records = {
+            str(record.get("id") or ""): record
+            for record in list_catalog_grants()
+            if record.get("id")
+        }
+    except Exception as exc:
+        logger.warning("Katalog nije dostupan za filter pretrage (%s).", exc)
+        return [dict(meta or {}) for meta in metadatas]
+
+    overlaid: list[dict[str, Any]] = []
+    for metadata in metadatas:
+        meta = dict(metadata or {})
+        grant_id = str(meta.get("grant_id") or meta.get("id") or "")
+        record = records.get(grant_id) if records else None
+        if record:
+            meta["grant_id"] = grant_id
+            meta["status"] = record.get("status") or ""
+            deadline = record.get("deadline")
+            meta["deadline"] = str(deadline) if deadline else ""
+            meta["url"] = record.get("url") or ""
+            if record.get("verified_score") is not None:
+                meta["verified_score"] = record.get("verified_score")
+            meta["verification_status"] = str(
+                record.get("verification_status") or ""
+            )
+            meta["lifecycle_status"] = str(record.get("lifecycle_status") or "")
+            for key in ("title", "budget", "category", "relevance"):
+                value = record.get(key)
+                if value not in (None, ""):
+                    meta[key] = value
+        overlaid.append(meta)
+    return overlaid
