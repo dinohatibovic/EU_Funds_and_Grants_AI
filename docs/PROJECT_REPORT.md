@@ -10,8 +10,8 @@
 | Post-release documentation main | `585a02cf11c8ca497461e207b1885415ada67d95` |
 | Production API | `https://eu-funds-and-grants-ai.onrender.com` |
 | Grant records | 30 |
-| ChromaDB collection | `eu_grants` |
-| ChromaDB documents | 30 |
+| Vector collection | `eu_grants` |
+| Vector documents | 30 |
 | Embedding model | `gemini-embedding-001` |
 | Embedding dimensions | 3072 |
 | Generation model | `gemini-2.5-flash` |
@@ -30,7 +30,7 @@ The product combines:
 
 - a structured grant dataset
 - Gemini embeddings
-- ChromaDB semantic retrieval
+- pgvector semantic retrieval
 - deterministic metadata-aware reranking
 - Gemini answer generation
 - JWT-protected user flows
@@ -53,7 +53,7 @@ Render FastAPI backend
   |
   +--> Gemini embedding and generation APIs
   |
-  +--> ChromaDB collection eu_grants
+  +--> pgvector collection eu_grants
           |
           +--> 30 structured grant documents
 ```
@@ -64,7 +64,7 @@ The backend starts through a FastAPI lifespan context manager. Startup:
 2. falls back to SQLite if the configured database is unavailable
 3. loads the grant cache
 4. initializes AI clients
-5. synchronizes the grant dataset with ChromaDB
+5. synchronizes the grant dataset with the persistent vector store
 6. completes application startup
 
 The production process uses one worker through `WEB_CONCURRENCY=1`.
@@ -226,8 +226,8 @@ Focused coverage includes:
 - PostgreSQL-to-SQLite fallback
 - failure-safe AI startup
 - health release metadata
-- Chroma collection contracts
-- Chroma write contracts
+- vector collection contracts
+- vector write contracts
 - benchmark metric calculations
 - grant data integrity
 
@@ -273,8 +273,8 @@ record.
 
 - The Render free instance can sleep while inactive, causing a cold start of
   approximately 50 seconds or more.
-- ChromaDB data on the free ephemeral filesystem is rebuilt from the source
-  dataset during startup.
+- Production embeddings persist in PostgreSQL/pgvector; a cold start reuses
+  stored vectors when the grant text has not changed.
 - The current dataset has no confirmed youth-employment funding record for
   Query 13.
 - Query 14 requires further retrieval and reranking work.

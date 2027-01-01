@@ -1,4 +1,4 @@
-"""Structured metadata contract for grant records stored in ChromaDB."""
+"""Structured metadata contract for grant records stored in the vector store."""
 
 from __future__ import annotations
 
@@ -231,7 +231,7 @@ def validate_grant_record(
 def build_chroma_metadata(
     record: dict[str, Any],
 ) -> dict[str, str | int]:
-    """Validate and serialize a record for ChromaDB."""
+    """Validate and serialize a record for the vector store."""
     return validate_grant_record(
         record
     ).to_chroma_metadata()

@@ -1,8 +1,8 @@
 """
 ingest_local_grants.py
 ======================
-Učitava lokalne i federalne grantove iz data/grants.json u ChromaDB
-kolekciju 'eu_grants'. Preskače ID-eve koji već postoje (upsert logika).
+Učitava lokalne i federalne grantove iz data/grants.json u perzistentni
+vector store (kolekcija 'eu_grants'). Preskače ID-eve koji već postoje.
 
 Pokretanje:
     cd EU_Funds_and_Grants_AI
@@ -24,7 +24,11 @@ from ai_core.rag_pipeline.grant_metadata import (
     build_chroma_metadata,
     build_embedding_text,
 )
-from ai_core.vector_store.chroma_client import ChromaDBClient, DEFAULT_CHROMA_COLLECTION
+from ai_core.vector_store.grant_store import (
+    DEFAULT_VECTOR_COLLECTION,
+    GrantVectorStore,
+)
+from backend.app.db.migrate import migrate_catalog
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
 logger = logging.getLogger(__name__)
@@ -42,7 +46,7 @@ LOCAL_CATEGORIES = {
     "Specialized",
 }
 
-COLLECTION_NAME = DEFAULT_CHROMA_COLLECTION
+COLLECTION_NAME = DEFAULT_VECTOR_COLLECTION
 DATA_FILE = ROOT / "data" / "grants.json"
 
 
@@ -54,7 +58,7 @@ def load_grants(path: Path) -> list[dict]:
 
 def main() -> bool:
     print("\n" + "=" * 65)
-    print("  INGESTION — Lokalni i federalni grantovi → ChromaDB")
+    print("  INGESTION — Lokalni i federalni grantovi → vector store")
     print("=" * 65)
 
     # 1. Učitaj JSON
@@ -78,8 +82,9 @@ def main() -> bool:
     print("\n[2/4] Inicijalizujem klijente...")
     try:
         emb_client = EmbeddingClient()
-        db_client  = ChromaDBClient()
-        collection = db_client.client.get_or_create_collection(COLLECTION_NAME)
+        migrate_catalog()
+        db_client  = GrantVectorStore()
+        collection = db_client.collection
         existing   = set(collection.get()["ids"])
         logger.info(f"Kolekcija '{COLLECTION_NAME}' ima {len(existing)} postojecih dokumenata")
     except Exception as e:
@@ -114,7 +119,7 @@ def main() -> bool:
 
     logger.info(f"Novih grantova za upis: {len(new_texts)}")
 
-    # 4. Generiši embeddings i upisi u ChromaDB
+    # 4. Generiši embeddings i upisi u vector store
     print(f"\n[4/4] Generisanje embeddinga i upis {len(new_texts)} dokumenata...")
     try:
         embeddings = emb_client.embed_batch(new_texts)
@@ -131,12 +136,12 @@ def main() -> bool:
 
         final_count = collection.count()
         print(f"\n{'=' * 65}")
-        print(f"  ✅ Upisano {len(new_texts)} novih grantova u ChromaDB")
+        print(f"  ✅ Upisano {len(new_texts)} novih grantova u vector store")
         print(f"  📦 Ukupno u kolekciji '{COLLECTION_NAME}': {final_count}")
         print(f"{'=' * 65}\n")
 
     except Exception as e:
-        logger.error(f"Greška pri upisu u ChromaDB: {e}")
+        logger.error(f"Greška pri upisu u vector store: {e}")
         return False
 
     # 5. Brzi test pretrage

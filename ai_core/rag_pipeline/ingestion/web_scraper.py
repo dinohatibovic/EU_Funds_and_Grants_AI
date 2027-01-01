@@ -8,12 +8,14 @@ import uuid
 sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))))
 
 from ai_core.embeddings.embedding_client import EmbeddingClient
-from ai_core.vector_store.chroma_client import ChromaDBClient
+from ai_core.vector_store.grant_store import GrantVectorStore
+from backend.app.db.migrate import migrate_catalog
 
 class GrantScraper:
     def __init__(self):
         self.embedder = EmbeddingClient()
-        self.db = ChromaDBClient()
+        migrate_catalog()
+        self.db = GrantVectorStore()
         # "Lažiramo" da smo pravi browser da nas ne blokiraju
         self.headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
@@ -61,13 +63,13 @@ class GrantScraper:
                 "title": page_title,
                 "type": "scraped_web",
                 "category": category,
-                "deadline": deadline or "",  # ChromaDB metadata ne prima None
+                "deadline": deadline or "",
             }
             
             print("🔄 Generisanje vektora (Geminija)...")
             embedding = self.embedder.generate_embeddings([final_content])
 
-            print("💾 Spremanje u ChromaDB...")
+            print("💾 Spremanje u vector store...")
             self.db.add_documents(
                 documents=[final_content],
                 metadatas=[metadata],

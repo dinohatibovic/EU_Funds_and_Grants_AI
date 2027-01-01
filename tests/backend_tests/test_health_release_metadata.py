@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock
 
-from ai_core.vector_store.chroma_client import (
-    DEFAULT_CHROMA_COLLECTION,
+from ai_core.vector_store.grant_store import (
+    DEFAULT_VECTOR_COLLECTION,
 )
 from backend.app.api import system
 from backend.app.core import config
@@ -23,6 +23,11 @@ def test_health_exposes_release_and_chroma_metadata(
     monkeypatch.setattr(
         ai_services,
         "chroma_client",
+        chroma_client,
+    )
+    monkeypatch.setattr(
+        ai_services,
+        "vector_store",
         chroma_client,
     )
     monkeypatch.setattr(
@@ -59,7 +64,7 @@ def test_health_exposes_release_and_chroma_metadata(
     assert response["git_commit"] == "abc1234"
     assert (
         response["chroma_collection"]
-        == DEFAULT_CHROMA_COLLECTION
+        == DEFAULT_VECTOR_COLLECTION
     )
     assert response["chroma_documents"] == 30
 

@@ -9,7 +9,7 @@ It does not:
 
 - modify the public search API
 - write SEDIA records to PostgreSQL
-- write SEDIA records to ChromaDB
+- write SEDIA records to the vector store
 - change the existing grant dataset
 - expose unverified records as active grants
 - schedule a production synchronization
@@ -48,7 +48,7 @@ The current phase introduces:
 2. SEDIA pagination and checkpoints
 3. Change detection and hashing
 4. PostgreSQL version history
-5. Incremental ChromaDB synchronization
+5. Incremental vector-store synchronization
 6. Grounded AI response contract
 7. Scheduled synchronization
 8. National source adapters

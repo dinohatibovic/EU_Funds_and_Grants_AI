@@ -23,9 +23,6 @@ jobs:
           pip install -r requirements.txt
           pip install pip-audit
       - name: pip-audit
-        # ChromaDB 1.5.9: no patched release on PyPI (checked 2026-12-31).
-        # Embedded PersistentClient only; no ChromaDB HTTP/RBAC server is exposed.
-        # orjson 3.13.0: transitive dependency of chromadb; not imported directly; no fix on PyPI.
         # pillow 13.0.0: transitive dependency of pdfplumber; load_pdf is not called in
         #   production code. CVE-2026-137940 needs ImageMath divide/modulo on untrusted
         #   mode-I images, which this project does not use.
@@ -33,17 +30,6 @@ jobs:
         # Remove each exception when a patched stable release becomes available.
         run: |
           pip-audit \
-            --ignore-vuln PYSEC-2026-311 \
-            --ignore-vuln PYSEC-2026-3813 \
-            --ignore-vuln PYSEC-2026-3814 \
-            --ignore-vuln PYSEC-2026-3815 \
-            --ignore-vuln CVE-2026-45830 \
-            --ignore-vuln CVE-2026-45831 \
-            --ignore-vuln CVE-2026-45833 \
-            --ignore-vuln PYSEC-2026-4403 \
-            --ignore-vuln PYSEC-2026-4404 \
-            --ignore-vuln PYSEC-2026-4405 \
-            --ignore-vuln PYSEC-2026-4406 \
             --ignore-vuln CVE-2026-137940
 
   static-security-scan:
