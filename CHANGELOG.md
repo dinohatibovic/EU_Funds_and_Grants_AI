@@ -15,6 +15,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Javna stranica `pitch.html` je preuređena u „Usluge i cijene“ za građane
+  i firme: neutralan FA branding, cijene u KM i kontakt bez investitorskog
+  sadržaja.
 - Web-stack dependencies now have upper bounds (`fastapi`, `uvicorn`,
   `pydantic`, `starlette`). Installs use a fully pinned `constraints.txt`
   so Render and CI resolve the same versions. Regenerate with

@@ -164,4 +164,10 @@ def test_auth_and_index_headers_drop_eu_badge():
     assert "EU zvijezde" not in index
     assert "Nismo povezani s EU ni s organima vlasti. EU sadržaj: CC BY 4.0." in index
     assert "FA" in admin
-    assert 'aria-hidden="true">EU</span>' in pitch
+    assert 'aria-hidden="true">FA</span>' in pitch
+    assert "Poticaji i grantovi u BiH" in pitch
+    assert "FinAssistBH | Usluge i cijene" in pitch
+    assert 'aria-hidden="true">EU</span>' not in pitch
+    assert "EU Funds Intelligence" not in pitch
+    assert "Investor Pitch" not in pitch
+    assert "FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti." in pitch
