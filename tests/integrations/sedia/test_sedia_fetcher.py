@@ -181,6 +181,61 @@ def test_duplicate_id_across_pages_is_rejected() -> None:
     asyncio.run(scenario())
 
 
+def test_max_pages_partial_fetch_keeps_records() -> None:
+    async def scenario() -> None:
+        client = FakeSediaClient(
+            [
+                {
+                    "totalResults": 4,
+                    "results": [record("A")],
+                },
+                {
+                    "totalResults": 4,
+                    "results": [record("B")],
+                },
+            ]
+        )
+
+        result = await fetch_sedia_pages(
+            client=client,
+            page_size=1,
+            max_pages=2,
+            allow_partial=True,
+        )
+
+        assert result.termination_reason == "max_pages"
+        assert result.next_page == 3
+        assert result.payload["results"] == [record("A"), record("B")]
+
+    asyncio.run(scenario())
+
+
+def test_start_page_resumes_later_pages() -> None:
+    async def scenario() -> None:
+        client = FakeSediaClient(
+            [
+                {
+                    "totalResults": 3,
+                    "results": [record("C")],
+                },
+            ]
+        )
+
+        result = await fetch_sedia_pages(
+            client=client,
+            page_size=2,
+            max_pages=1,
+            start_page=2,
+            allow_partial=True,
+        )
+
+        assert [request.page_number for request in client.requests] == [2]
+        assert result.payload["results"] == [record("C")]
+        assert result.termination_reason == "short_page"
+
+    asyncio.run(scenario())
+
+
 def test_max_pages_guard_rejects_full_final_page() -> None:
     async def scenario() -> None:
         client = FakeSediaClient(

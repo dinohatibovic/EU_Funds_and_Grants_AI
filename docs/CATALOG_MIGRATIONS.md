@@ -24,6 +24,7 @@ za javne pozive. `data/grants.json` ostaje sjeme za prvi uvoz.
 - `push_subscriptions` — Web Push pretplate po uređaju
 - `harvest_queue` — listing i pozivi koji čekaju harvest
 - `job_runs` — dnevni trag da se scheduled posao ne ponovi isti dan
+- `harvest_state` — kursor SEDIA paginacije između harvest pokretanja
 
 ## Lokalni razvoj i testovi
 
@@ -36,8 +37,8 @@ spremaju kao JSON, a sličnost se računa u procesu. Živi Supabase nije potreba
 2. Postavi `DATABASE_URL` na connection pooler URI.
 3. Pokreni aplikaciju ili migraciju; startup primjenjuje `001_grant_catalog`,
    `002_profiles_notifications`, `003_ai_daily_usage`, `004_calendar_push`,
-   `005_harvest_queue` i `006_harvest_rls`.
-6. `harvest_queue` i `job_runs` imaju uključen RLS. Backend se spaja kao
+   `005_harvest_queue`, `006_harvest_rls` i `007_harvest_state`.
+6. `harvest_queue`, `job_runs` i `harvest_state` imaju uključen RLS. Backend se spaja kao
    vlasnik tabela (`postgres` preko `DATABASE_URL`), a vlasnik zaobilazi RLS
    dok nije uključen `FORCE ROW LEVEL SECURITY`. Zato politike nisu potrebne.
 4. Prvi start uvozi `data/grants.json` i čuva postojeće statuse.

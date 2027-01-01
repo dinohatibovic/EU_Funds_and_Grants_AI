@@ -9,6 +9,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- SEDIA harvest više ne ruši cijeli posao kad dosegne limit stranica.
+  Obrađuje dohvaćene zapise, pamti sljedeću stranicu i nastavlja u
+  sljedećem pokretanju. Greška SEDIA dijela ne poništava listing nacrte.
+  Upit je sužen na otvorene i forthcoming grant teme iz programa dostupnih
+  za BiH.
 - Harvest više ne pravi nacrte od navigacije, paginacije, starih objava i
   stavki koje nisu otvoreni finansijski poziv. Nacrt nastaje tek nakon
   stranice poziva, s budućim rokom ili jasno rolling statusom.

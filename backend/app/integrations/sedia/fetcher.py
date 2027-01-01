@@ -58,6 +58,7 @@ class SediaFetchResult:
     reported_total: int | None
     unique_records: int
     termination_reason: str
+    next_page: int | None = None
 
 
 def _reported_total(
@@ -179,6 +180,8 @@ async def fetch_sedia_pages(
     filters: Mapping[str, Any] | None = None,
     page_size: int = 100,
     max_pages: int = 100,
+    start_page: int = 1,
+    allow_partial: bool = False,
     max_attempts: int = 1,
     retry_delays: Sequence[float] = (1.0, 2.0),
     retryable: RetryablePredicate = (
@@ -201,6 +204,11 @@ async def fetch_sedia_pages(
     if max_pages < 1:
         raise ValueError(
             "max_pages must be positive"
+        )
+
+    if start_page < 1:
+        raise ValueError(
+            "start_page must be positive"
         )
 
     if max_attempts < 1:
@@ -228,9 +236,10 @@ async def fetch_sedia_pages(
     reported_total: int | None = None
     total_contract_initialized = False
 
+    last_page = start_page + max_pages - 1
     for page_number in range(
-        1,
-        max_pages + 1,
+        start_page,
+        last_page + 1,
     ):
         request = SediaSearchRequest(
             text=text,
@@ -274,9 +283,12 @@ async def fetch_sedia_pages(
             page_records
         )
         records_fetched = len(aggregated)
+        pages_fetched = page_number - start_page + 1
+        resumed = start_page > 1
 
         if (
             reported_total is not None
+            and not resumed
             and records_fetched > reported_total
         ):
             raise SediaFetchError(
@@ -285,14 +297,14 @@ async def fetch_sedia_pages(
             )
 
         if not page_records:
-            if page_number == 1 and (
+            if page_number == start_page and (
                 reported_total in (None, 0)
             ):
                 return SediaFetchResult(
                     payload={
                         "results": aggregated,
                     },
-                    pages_fetched=page_number,
+                    pages_fetched=pages_fetched,
                     records_fetched=records_fetched,
                     reported_total=reported_total,
                     unique_records=records_fetched,
@@ -301,14 +313,14 @@ async def fetch_sedia_pages(
                     ),
                 )
 
-            if reported_total is None:
+            if reported_total is None or resumed:
                 return SediaFetchResult(
                     payload={
                         "results": aggregated,
                     },
-                    pages_fetched=page_number,
+                    pages_fetched=pages_fetched,
                     records_fetched=records_fetched,
-                    reported_total=None,
+                    reported_total=reported_total,
                     unique_records=records_fetched,
                     termination_reason="short_page",
                 )
@@ -320,13 +332,14 @@ async def fetch_sedia_pages(
 
         if (
             reported_total is not None
+            and not resumed
             and records_fetched == reported_total
         ):
             return SediaFetchResult(
                 payload={
                     "results": aggregated,
                 },
-                pages_fetched=page_number,
+                pages_fetched=pages_fetched,
                 records_fetched=records_fetched,
                 reported_total=reported_total,
                 unique_records=records_fetched,
@@ -336,7 +349,7 @@ async def fetch_sedia_pages(
             )
 
         if len(page_records) < page_size:
-            if reported_total is not None:
+            if reported_total is not None and not resumed:
                 raise SediaFetchError(
                     "short SEDIA page before "
                     "totalResults was reached"
@@ -346,12 +359,25 @@ async def fetch_sedia_pages(
                 payload={
                     "results": aggregated,
                 },
-                pages_fetched=page_number,
+                pages_fetched=pages_fetched,
                 records_fetched=records_fetched,
-                reported_total=None,
+                reported_total=reported_total if resumed else None,
                 unique_records=records_fetched,
                 termination_reason="short_page",
             )
+
+    if allow_partial:
+        return SediaFetchResult(
+            payload={
+                "results": aggregated,
+            },
+            pages_fetched=max_pages,
+            records_fetched=len(aggregated),
+            reported_total=reported_total,
+            unique_records=len(aggregated),
+            termination_reason="max_pages",
+            next_page=last_page + 1,
+        )
 
     raise SediaFetchError(
         "SEDIA pagination reached max_pages "

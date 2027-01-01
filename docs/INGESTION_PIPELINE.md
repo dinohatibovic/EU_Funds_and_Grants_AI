@@ -8,6 +8,8 @@ kao `pending_review`.
 1. `url_monitor.py` detektuje nove i izmijenjene pozive (hash sadržaja, RSS/sitemap gdje postoji). Lista izvora je `data/monitor_urls.json`; isključeni izvori se ne dohvaćaju.
 2. `draft_calls.py` dohvaća izmijenjene službene stranice, izvlači polja Gemini modelom i sprema nacrte (`pending` / `draft`). Korisnici ih ne vide dok ih administrator ne odobri.
    `harvest_calls.py` prolazi listing stranice iz reda čekanja i, ako je uključeno, SEDIA portal.
+   SEDIA upit je sužen na otvorene/forthcoming grant teme iz BiH-relevantnih programa.
+   Ako se dosegne limit stranica, harvest sprema kursor i nastavlja sljedeći put.
    Nacrt se pravi samo za stvarni otvoreni poziv s originalnim URL-om.
    Postojeći junk nacrti: `python infrastructure/scripts/reject_junk_drafts.py` (dry-run), zatim `--apply`.
 3. `ingest_calls.py` preuzima HTML/PDF/DOCX.

@@ -36,6 +36,7 @@ def test_harvest_rls_migration_enables_rls_only_on_postgres(monkeypatch):
     joined = "\n".join(statements)
     assert "ALTER TABLE harvest_queue ENABLE ROW LEVEL SECURITY" in joined
     assert "ALTER TABLE job_runs ENABLE ROW LEVEL SECURITY" in joined
+    assert "ALTER TABLE harvest_state ENABLE ROW LEVEL SECURITY" in joined
     assert "FORCE ROW LEVEL SECURITY" not in joined
 
     statements.clear()
@@ -48,4 +49,5 @@ def test_migrate_source_documents_owner_bypass():
     source = MIGRATE.read_text(encoding="utf-8")
     assert "ENABLE ROW LEVEL SECURITY" in source
     assert "006_harvest_rls" in source
+    assert "007_harvest_state" in source
     assert "ALTER TABLE {table} ENABLE ROW LEVEL SECURITY" in source

@@ -23,15 +23,17 @@ from ai_core.ingestion.call_quality import (
 from ai_core.ingestion.cost_guard import CostGuard
 from ai_core.ingestion.extract_text import extract_html_pages, pages_to_document_text
 from ai_core.ingestion.gemini_extract import extract_draft_fields
-from ai_core.ingestion.sedia_drafts import drafts_from_sedia_records
+from ai_core.ingestion.sedia_drafts import bih_open_forthcoming_query, drafts_from_sedia_records
 from ai_core.ingestion.title_dedup import find_duplicate_call
 from backend.app.db.migrate import migrate_catalog
 from backend.app.services.draft_store import insert_draft_call, list_calls_for_dedup
 from backend.app.services.harvest_store import (
+    get_harvest_state,
     mark_queue_done,
     mark_queue_retry,
     next_pending,
     queue_counts,
+    set_harvest_state,
     upsert_queue_item,
 )
 from infrastructure.scripts.draft_calls import secrets_missing
@@ -47,6 +49,9 @@ logger = logging.getLogger("harvest_calls")
 DEFAULT_MAX_LISTINGS = 15
 DEFAULT_MAX_PAGES = 30
 DEFAULT_MAX_AI_CALLS = 30
+DEFAULT_MAX_SEDIA_PAGES = 3
+SEDIA_CURSOR_KEY = "sedia_next_page"
+SEDIA_QUERY_KEY = "sedia_query"
 LISTING_HINTS = (
     "javni-poziv",
     "javni_poziv",
@@ -176,24 +181,58 @@ def _insert_extracted_draft(
     return {"status": "created", **record}
 
 
-async def _fetch_sedia_records(max_pages: int = 3) -> list[dict[str, Any]]:
+def _sedia_start_page(query: dict[str, Any]) -> int:
+    fingerprint = json.dumps(query, ensure_ascii=False, sort_keys=True)
+    if get_harvest_state(SEDIA_QUERY_KEY) != fingerprint:
+        return 1
+    raw = get_harvest_state(SEDIA_CURSOR_KEY)
+    try:
+        page = int(raw)
+    except (TypeError, ValueError):
+        return 1
+    return page if page >= 1 else 1
+
+
+def _store_sedia_progress(query: dict[str, Any], next_page: int | None) -> None:
+    fingerprint = json.dumps(query, ensure_ascii=False, sort_keys=True)
+    set_harvest_state(SEDIA_QUERY_KEY, fingerprint)
+    set_harvest_state(SEDIA_CURSOR_KEY, str(next_page or 1))
+
+
+async def _fetch_sedia_records(
+    max_pages: int = DEFAULT_MAX_SEDIA_PAGES,
+    *,
+    today: date | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     # Lazy import: harvest without SEDIA must start even if httpx is missing.
     from backend.app.integrations.sedia.client import SediaClient
     from backend.app.integrations.sedia.fetcher import fetch_sedia_pages
 
+    query = bih_open_forthcoming_query(today=today)
+    start_page = _sedia_start_page(query)
     async with SediaClient() as client:
         async def _sleep(seconds: float) -> None:
             await asyncio.sleep(seconds)
 
         result = await fetch_sedia_pages(
             client=client,
+            filters=query,
             page_size=50,
             max_pages=max_pages,
+            start_page=start_page,
+            allow_partial=True,
             sleep=_sleep,
         )
     payload = result.payload if hasattr(result, "payload") else {}
     records = payload.get("results") if isinstance(payload, dict) else []
-    return [item for item in records or [] if isinstance(item, dict)]
+    progress = {
+        "start_page": start_page,
+        "pages_fetched": result.pages_fetched,
+        "next_page": result.next_page or 1,
+        "termination_reason": result.termination_reason,
+        "reported_total": result.reported_total,
+    }
+    return [item for item in records or [] if isinstance(item, dict)], progress
 
 
 def harvest_sedia_drafts(
@@ -234,9 +273,11 @@ def run_harvest(
     fetch_page: FetchFn | None = None,
     extractor: ExtractFn | None = None,
     sedia_records: list[dict[str, Any]] | None = None,
+    sedia_fetch: Callable[..., tuple[list[dict[str, Any]], dict[str, Any]]] | None = None,
     max_listings: int = DEFAULT_MAX_LISTINGS,
     max_pages: int = DEFAULT_MAX_PAGES,
     max_ai_calls: int = DEFAULT_MAX_AI_CALLS,
+    max_sedia_pages: int = DEFAULT_MAX_SEDIA_PAGES,
     include_sedia: bool = False,
     delay: float = 1.0,
     sleeper: Callable[[float], None] = time.sleep,
@@ -350,17 +391,29 @@ def run_harvest(
             sleeper(delay)
 
     sedia_created: list[dict[str, str]] = []
+    sedia_progress: dict[str, Any] = {}
     if include_sedia:
-        records = sedia_records
-        if records is None:
-            records = asyncio.run(_fetch_sedia_records())
-        sedia_created = harvest_sedia_drafts(
-            records,
-            existing=existing,
-            max_drafts=max(0, max_ai_calls),
-            today=today,
-        )
-        created.extend(sedia_created)
+        try:
+            records = sedia_records
+            if records is None:
+                if sedia_fetch is not None:
+                    records, sedia_progress = sedia_fetch(max_sedia_pages, today=today)
+                else:
+                    records, sedia_progress = asyncio.run(
+                        _fetch_sedia_records(max_sedia_pages, today=today)
+                    )
+                query = bih_open_forthcoming_query(today=today)
+                _store_sedia_progress(query, sedia_progress.get("next_page"))
+            sedia_created = harvest_sedia_drafts(
+                records or [],
+                existing=existing,
+                max_drafts=max(0, max_ai_calls),
+                today=today,
+            )
+            created.extend(sedia_created)
+        except Exception as exc:
+            logger.warning("SEDIA harvest nije uspio; listing nacrti ostaju: %s", exc)
+            skipped.append({"url": "sedia", "reason": f"sedia_failed:{exc}"})
 
     return {
         "created": created,
@@ -369,6 +422,7 @@ def run_harvest(
         "pages_used": pages_used,
         "ai_used": ai_used,
         "sedia_created": len(sedia_created),
+        "sedia_progress": sedia_progress,
         "queue": queue_counts(),
     }
 
@@ -378,6 +432,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--max-listings", type=int, default=int(os.getenv("HARVEST_MAX_LISTINGS_PER_RUN", DEFAULT_MAX_LISTINGS)))
     parser.add_argument("--max-pages", type=int, default=int(os.getenv("HARVEST_MAX_PAGES_PER_RUN", DEFAULT_MAX_PAGES)))
     parser.add_argument("--max-ai-calls", type=int, default=int(os.getenv("HARVEST_MAX_AI_CALLS_PER_RUN", DEFAULT_MAX_AI_CALLS)))
+    parser.add_argument("--max-sedia-pages", type=int, default=int(os.getenv("HARVEST_MAX_SEDIA_PAGES_PER_RUN", DEFAULT_MAX_SEDIA_PAGES)))
     parser.add_argument("--include-sedia", action="store_true")
     parser.add_argument("--require-secrets", action="store_true")
     parser.add_argument("--report-json", type=Path)
@@ -397,6 +452,7 @@ def main(argv: list[str] | None = None) -> int:
         max_listings=args.max_listings,
         max_pages=args.max_pages,
         max_ai_calls=args.max_ai_calls,
+        max_sedia_pages=args.max_sedia_pages,
         include_sedia=include_sedia,
     )
     if args.report_json:

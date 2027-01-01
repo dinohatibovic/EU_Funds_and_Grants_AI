@@ -24,6 +24,18 @@ BIH_PROGRAMME_HINTS = (
     "smp",
     "cosme",
 )
+# Official SEDIA frameworkProgramme codes for BiH-eligible direct-management calls.
+BIH_PROGRAMME_IDS = (
+    "43108390",  # Horizon Europe
+    "43152860",  # Digital Europe
+    "43252405",  # LIFE
+    "43353764",  # Erasmus+
+    "43252476",  # Single Market Programme
+    "43251814",  # Creative Europe
+)
+SEDIA_STATUS_FORTHCOMING = "31094501"
+SEDIA_STATUS_OPEN = "31094502"
+SEDIA_TOPIC_TYPE = "1"
 PORTAL_TOPIC = (
     "https://ec.europa.eu/info/funding-tenders/opportunities/"
     "portal/screen/opportunities/topic-details/"
@@ -32,7 +44,23 @@ PORTAL_TOPIC = (
 
 def programme_relevant(category: str) -> bool:
     haystack = (category or "").casefold()
+    if haystack in {item.casefold() for item in BIH_PROGRAMME_IDS}:
+        return True
     return any(hint in haystack for hint in BIH_PROGRAMME_HINTS)
+
+
+def bih_open_forthcoming_query(*, today: date | None = None) -> dict[str, Any]:
+    as_of = today or datetime.now(timezone.utc).date()
+    return {
+        "bool": {
+            "must": [
+                {"terms": {"type": [SEDIA_TOPIC_TYPE]}},
+                {"terms": {"status": [SEDIA_STATUS_FORTHCOMING, SEDIA_STATUS_OPEN]}},
+                {"terms": {"frameworkProgramme": list(BIH_PROGRAMME_IDS)}},
+                {"range": {"deadlineDate": {"gte": f"{as_of.isoformat()}T00:00:00.000+0000"}}},
+            ]
+        }
+    }
 
 
 def official_topic_url(record_id: str, raw_url: str = "") -> str:
@@ -88,7 +116,7 @@ def sedia_record_to_draft(
         meta = sedia_record_to_grant_metadata(record)
     except SediaAdapterError:
         return None
-    if str(meta.status or "").lower() != "open":
+    if str(meta.status or "").lower() not in {"open", "forthcoming"}:
         return None
     if not programme_relevant(meta.category):
         return None
