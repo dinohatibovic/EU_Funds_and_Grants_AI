@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Otvoreni pozivi — FinAssistBH</title>
+    <meta name="description" content="Pregledajte potvrđene otvorene pozive za poticaje i grantove u Bosni i Hercegovini, uz rok i službeni izvor.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --navy: #002395;
+            --navy-deep: #071433;
+            --gold: #FECB00;
+            --gold-soft: #fff6cc;
+            --primary: #1a4b8c;
+            --primary-light: #2d6fd4;
+            --primary-soft: #e8f0fe;
+            --bg: #f4f7fb;
+            --surface: #ffffff;
+            --text: #1e293b;
+            --text-soft: #64748b;
+            --text-muted: #94a3b8;
+            --border: #e2e8f0;
+            --ok: #157a3a;
+            --ok-soft: #e8f7ee;
+            --soon: #9a6700;
+            --soon-soft: #fff4d6;
+            --urgent: #b42318;
+            --urgent-soft: #fdecea;
+            --unknown: #475569;
+            --unknown-soft: #eef2f6;
+            --radius: 16px;
+            --font: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            --shadow: 0 8px 24px rgba(7, 20, 51, 0.08);
+        }
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { min-height: 100%; }
+        body {
+            font-family: var(--font);
+            background: var(--bg);
+            color: var(--text);
+            -webkit-font-smoothing: antialiased;
+        }
+        a { color: inherit; }
+        button, select, input { font-family: inherit; }
+        .sr-only {
+            position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+            overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+        }
+
+        .header {
+            position: sticky; top: 0; z-index: 40;
+            background: var(--navy-deep);
+            color: #fff;
+            border-bottom: 3px solid var(--gold);
+        }
+        .header-inner {
+            max-width: 1240px; margin: 0 auto; padding: 12px 20px;
+            display: flex; align-items: center; justify-content: space-between; gap: 16px;
+        }
+        .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #fff; }
+        .brand-mark {
+            width: 36px; height: 36px; border-radius: 10px;
+            background: var(--navy); color: var(--gold);
+            display: grid; place-items: center; font-weight: 800; font-size: 13px;
+            border: 1px solid rgba(254, 203, 0, 0.45);
+        }
+        .brand-name { font-weight: 800; letter-spacing: -0.3px; }
+        .brand-name span { color: var(--gold); }
+        .brand-sub { display: block; font-size: 11px; color: #c9d4ee; font-weight: 500; }
+        .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+        .nav a {
+            text-decoration: none; color: #dbe4f8; font-size: 14px; font-weight: 600;
+            padding: 8px 10px; border-radius: 10px;
+        }
+        .nav a:hover, .nav a[aria-current="page"] { background: rgba(255,255,255,0.08); color: #fff; }
+        .nav .nav-cta {
+            background: var(--gold); color: #1a1400; padding: 8px 12px;
+        }
+        .nav .nav-cta:hover { background: #ffd84a; color: #1a1400; }
+
+        .page {
+            max-width: 1240px; margin: 0 auto; padding: 20px;
+            display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 20px;
+        }
+
+        .filters {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 16px; height: fit-content;
+            position: sticky; top: 84px;
+        }
+        .filters-head {
+            display: flex; align-items: center; justify-content: space-between; gap: 8px;
+            margin-bottom: 12px;
+        }
+        .filters h2 { font-size: 16px; }
+        .filters-head-actions { display: flex; align-items: center; gap: 10px; }
+        .reset-link {
+            border: 0; background: none; color: var(--primary); font-weight: 700;
+            font-size: 13px; cursor: pointer;
+        }
+        .mobile-close-filters { display: none; }
+        .reset-link:hover { text-decoration: underline; }
+        .filter-group { margin-top: 16px; }
+        .filter-group h3 {
+            font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em;
+            color: var(--text-soft); margin-bottom: 8px;
+        }
+        .filter-list { display: flex; flex-direction: column; gap: 4px; }
+        .filter-option {
+            width: 100%; text-align: left; border: 0; background: transparent;
+            border-radius: 10px; padding: 8px 10px; cursor: pointer;
+            color: var(--text); font-size: 14px;
+        }
+        .filter-option:hover { background: var(--primary-soft); }
+        .filter-option[aria-pressed="true"] {
+            background: var(--navy); color: #fff; font-weight: 700;
+        }
+        .check-row {
+            display: flex; align-items: center; gap: 8px; font-size: 14px; margin-top: 8px;
+        }
+        .filter-help { font-size: 12px; color: var(--text-muted); margin-top: 6px; line-height: 1.4; }
+
+        .main { min-width: 0; }
+        .toolbar {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 12px; margin-bottom: 14px;
+        }
+        .toolbar-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .toolbar h1 { font-size: 24px; letter-spacing: -0.4px; }
+        .count-badge {
+            background: var(--primary-soft); color: var(--primary);
+            border-radius: 999px; padding: 4px 10px; font-size: 13px; font-weight: 700;
+        }
+        .toolbar-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+        .tool-btn, .sort-select {
+            border: 1px solid var(--border); background: var(--surface); color: var(--text);
+            border-radius: 10px; padding: 8px 10px; font-size: 13px; font-weight: 600;
+        }
+        .tool-btn { cursor: pointer; }
+        .tool-btn[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+        .view-toggle { display: flex; gap: 4px; }
+        .mobile-filter-btn { display: none; }
+
+        .status-banner {
+            display: none; margin-bottom: 12px; padding: 12px 14px; border-radius: 12px;
+            background: var(--primary-soft); color: var(--text); font-size: 14px; line-height: 1.5;
+        }
+        .status-banner.visible { display: block; }
+        .status-banner.error { background: var(--urgent-soft); color: var(--urgent); }
+
+        .call-list { display: flex; flex-direction: column; gap: 12px; }
+        .call-list.grid {
+            display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .call-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: var(--radius); padding: 16px;
+            display: grid; grid-template-columns: minmax(0, 1fr) 168px; gap: 16px;
+            box-shadow: 0 1px 2px rgba(7, 20, 51, 0.04);
+        }
+        .call-list.grid .call-card { grid-template-columns: 1fr; }
+        .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+        .badge {
+            font-size: 11px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+            border-radius: 999px; padding: 3px 8px;
+        }
+        .badge-kind { background: var(--gold-soft); color: #6b5300; }
+        .badge-place { background: var(--primary-soft); color: var(--primary); }
+        .call-card h2 { font-size: 18px; line-height: 1.35; margin-bottom: 8px; }
+        .meta-line { font-size: 13px; color: var(--text-soft); margin-top: 4px; line-height: 1.45; }
+        .meta-line strong { color: var(--text); font-weight: 600; }
+        .call-side { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+        .days-box {
+            border-radius: 14px; padding: 10px 8px; text-align: center;
+        }
+        .days-box strong { display: block; font-size: 28px; line-height: 1; }
+        .days-box span { display: block; font-size: 12px; margin-top: 4px; font-weight: 600; }
+        .days-box.ok { background: var(--ok-soft); color: var(--ok); }
+        .days-box.soon { background: var(--soon-soft); color: var(--soon); }
+        .days-box.urgent { background: var(--urgent-soft); color: var(--urgent); }
+        .days-box.unknown { background: var(--unknown-soft); color: var(--unknown); }
+        .days-box.unknown strong { font-size: 14px; line-height: 1.3; }
+        .btn-open {
+            display: inline-flex; align-items: center; justify-content: center;
+            background: var(--navy); color: #fff; text-decoration: none;
+            border-radius: 12px; padding: 10px 12px; font-weight: 700; font-size: 14px;
+        }
+        .btn-open:hover { background: var(--primary); }
+        .btn-open[aria-disabled="true"] {
+            background: var(--border); color: var(--text-muted); pointer-events: none;
+        }
+        .card-tools { display: flex; gap: 6px; }
+        .icon-btn {
+            flex: 1; border: 1px solid var(--border); background: var(--surface);
+            border-radius: 10px; min-height: 38px; cursor: pointer; color: var(--text-soft);
+            font-size: 16px;
+        }
+        .icon-btn[aria-pressed="true"] { color: #9a6700; background: var(--gold-soft); border-color: #f0d56a; }
+        .card-menu {
+            display: none; border: 1px solid var(--border); border-radius: 10px;
+            background: var(--surface); overflow: hidden;
+        }
+        .card-menu.open { display: block; }
+        .card-menu button {
+            width: 100%; text-align: left; border: 0; background: none;
+            padding: 8px 10px; cursor: pointer; font-size: 13px;
+        }
+        .card-menu button:hover { background: var(--primary-soft); }
+        .call-details {
+            display: none; margin-top: 10px; padding-top: 10px;
+            border-top: 1px solid var(--border); font-size: 13px; color: var(--text-soft); line-height: 1.55;
+        }
+        .call-details.open { display: block; }
+
+        .empty-state {
+            background: var(--surface); border: 1px dashed var(--border);
+            border-radius: var(--radius); padding: 28px 18px; text-align: center; color: var(--text-soft);
+        }
+
+        .footer {
+            max-width: 1240px; margin: 0 auto; padding: 8px 20px 28px;
+            color: var(--text-soft); font-size: 13px; line-height: 1.5;
+        }
+
+        .drawer-backdrop {
+            display: none; position: fixed; inset: 0; background: rgba(7, 20, 51, 0.45); z-index: 50;
+        }
+        .drawer-backdrop.open { display: block; }
+
+        @media (max-width: 900px) {
+            .page { grid-template-columns: 1fr; padding: 14px; }
+            .filters {
+                position: fixed; top: 0; left: 0; bottom: 0; width: min(88vw, 320px);
+                height: auto; max-height: none;
+                z-index: 60; border-radius: 0; overflow: auto;
+                transform: translateX(-105%); transition: transform 0.2s ease;
+            }
+            .filters.open { transform: translateX(0); }
+            .mobile-filter-btn { display: inline-flex; }
+            .mobile-close-filters { display: inline; }
+            .call-card, .call-list.grid .call-card { grid-template-columns: 1fr; }
+            .call-list.grid { grid-template-columns: 1fr; }
+            .brand-sub { display: none; }
+            .nav a:not(.nav-cta) { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-mark" aria-hidden="true">FA</span>
+                <span>
+                    <span class="brand-name">FinAssist<span>BH</span></span>
+                    <span class="brand-sub">Poticaji i grantovi u BiH</span>
+                </span>
+            </a>
+            <nav class="nav" aria-label="Glavna navigacija">
+                <a href="pozivi.html" aria-current="page">Pozivi</a>
+                <a href="app.html">AI asistent</a>
+                <a href="pitch.html">Usluge i cijene</a>
+                <a class="nav-cta" href="auth.html">Prijava</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+
+    <div class="page">
+        <aside class="filters" id="filtersPanel" aria-label="Filteri poziva">
+            <div class="filters-head">
+                <h2>Filteri</h2>
+                <div class="filters-head-actions">
+                    <button class="reset-link" type="button" id="resetFilters">Poništi</button>
+                    <button class="reset-link mobile-close-filters" type="button" id="closeFilters">Zatvori</button>
+                </div>
+            </div>
+
+            <div class="filter-group" id="kindGroup">
+                <h3>Kategorija</h3>
+                <div class="filter-list" id="kindFilters"></div>
+            </div>
+            <div class="filter-group" id="audienceGroup">
+                <h3>Kome je namijenjeno</h3>
+                <div class="filter-list" id="audienceFilters"></div>
+            </div>
+            <div class="filter-group" id="sectorGroup">
+                <h3>Oblast</h3>
+                <div class="filter-list" id="sectorFilters"></div>
+            </div>
+            <div class="filter-group">
+                <h3>Rok</h3>
+                <label class="check-row">
+                    <input type="checkbox" id="closingSoonFilter">
+                    Ističe uskoro
+                </label>
+                <p class="filter-help">Pozivi čiji rok ističe u narednih 30 dana.</p>
+            </div>
+            <div class="filter-group" id="newGroup">
+                <label class="check-row">
+                    <input type="checkbox" id="newOnlyFilter">
+                    Samo novi
+                </label>
+                <p class="filter-help">Pozivi provjereni u posljednjih 14 dana.</p>
+            </div>
+        </aside>
+
+        <main class="main">
+            <div class="toolbar">
+                <div class="toolbar-title">
+                    <button class="tool-btn mobile-filter-btn" type="button" id="openFilters">Filteri</button>
+                    <h1>Aktuelni pozivi</h1>
+                    <span class="count-badge" id="resultCount">0 rezultata</span>
+                </div>
+                <div class="toolbar-actions">
+                    <button class="tool-btn" type="button" id="exportBtn">Izvezi u Excel/CSV</button>
+                    <label>
+                        <span class="sr-only">Sortiraj</span>
+                        <select class="sort-select" id="sortSelect">
+                            <option value="newest">Najnoviji</option>
+                            <option value="deadline">Rok najbliži</option>
+                            <option value="amount">Iznos</option>
+                        </select>
+                    </label>
+                    <div class="view-toggle" role="group" aria-label="Prikaz liste">
+                        <button class="tool-btn" type="button" id="listViewBtn" aria-pressed="true">Lista</button>
+                        <button class="tool-btn" type="button" id="gridViewBtn" aria-pressed="false">Mreža</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="status-banner" id="statusBanner" role="status"></div>
+            <div class="call-list" id="callList"></div>
+        </main>
+    </div>
+
+    <footer class="footer">
+        FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti.
+        Iznos, rok i uslovi prikazuju se samo uz službeni izvor i ljudsku potvrdu.
+        Uvijek provjerite uslove na stranici izdavača poziva. EU sadržaj: CC BY 4.0.
+    </footer>
+
+    <script>
+        const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+        const API_BASE = IS_LOCAL
+            ? 'http://127.0.0.1:8000'
+            : 'https://eu-funds-and-grants-ai.onrender.com';
+        const REQUEST_TIMEOUT = IS_LOCAL ? 15000 : 90000;
+        const SAVED_KEY = 'finassist_saved_calls';
+        const NEW_WINDOW_DAYS = 14;
+        const SOON_WINDOW_DAYS = 30;
+
+        const KIND_LABELS = {
+            eu: 'EU',
+            medjunarodni: 'Međunarodni',
+            javni: 'Javni / državni',
+            opcina: 'Općina',
+            privatni: 'Privatni'
+        };
+        const AUDIENCE_LABELS = {
+            msp: 'MSP i obrti',
+            poljoprivrednici: 'Poljoprivrednici',
+            fizicka: 'Fizička lica',
+            nvo: 'NVO / udruženja',
+            opcine: 'Općine i gradovi',
+            studenti: 'Studenti i mladi',
+            skole: 'Škole i obrazovne ustanove',
+            ostalo: 'Ostalo'
+        };
+        const SECTOR_LABELS = {
+            digitalization: 'Digitalizacija',
+            digitalizacija: 'Digitalizacija',
+            green: 'Okoliš i energija',
+            'okoliš': 'Okoliš i energija',
+            okolis: 'Okoliš i energija',
+            research: 'Istraživanje',
+            'istraživanje': 'Istraživanje',
+            istrazivanje: 'Istraživanje',
+            agriculture: 'Poljoprivreda',
+            infrastruktura: 'Infrastruktura',
+            'regionalni razvoj': 'Regionalni razvoj',
+            poduzetnistvo: 'Poduzetništvo',
+            'poduzetništvo': 'Poduzetništvo',
+            konkurentnost: 'Konkurentnost',
+            startup: 'Startupi'
+        };
+
+        // ===== CATALOG HELPERS START =====
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function isSafeHttpUrl(value) {
+            if (typeof value !== 'string' || !value.trim()) {
+                return false;
+            }
+            try {
+                const url = new URL(value);
+                return url.protocol === 'http:' || url.protocol === 'https:';
+            } catch (_error) {
+                return false;
+            }
+        }
+
+        function parseIsoDate(value) {
+            const text = String(value || '').trim();
+            if (!/^\d{4}-\d{2}-\d{2}/.test(text)) {
+                return null;
+            }
+            const date = new Date(text.slice(0, 10) + 'T00:00:00Z');
+            return Number.isNaN(date.getTime()) ? null : date;
+        }
+
+        function todayIsoDate(now) {
+            const date = now instanceof Date ? now : new Date();
+            return date.toISOString().slice(0, 10);
+        }
+
+        function daysUntilDeadline(deadline, todayIso) {
+            const end = parseIsoDate(deadline);
+            const start = parseIsoDate(todayIso);
+            if (!end || !start) {
+                return null;
+            }
+            return Math.round((end.getTime() - start.getTime()) / 86400000);
+        }
+
+        function urgencyTone(daysLeft) {
+            if (daysLeft === null || daysLeft === undefined) {
+                return 'unknown';
+            }
+            if (daysLeft <= 7) {
+                return 'urgent';
+            }
+            if (daysLeft <= 30) {
+                return 'soon';
+            }
+            return 'ok';
+        }
+
+        function sourceHost(url) {
+            if (!isSafeHttpUrl(url)) {
+                return '';
+            }
+            try {
+                return new URL(url).hostname.replace(/^www\./, '');
+            } catch (_error) {
+                return '';
+            }
+        }
+
+        function locationLabel(grant) {
+            const category = String((grant && grant.category) || '');
+            const paren = category.match(/\(([^)]+)\)/);
+            if (paren && paren[1].trim()) {
+                return paren[1].trim();
+            }
+            const combined = `${category} ${String((grant && grant.title) || '')}`;
+            if (/tešanj|tesanj/i.test(combined)) {
+                return 'Tešanj';
+            }
+            if (/\bzdk\b|zeničko-dobojski|zenicko-dobojski/i.test(combined)) {
+                return 'ZDK';
+            }
+            const regions = Array.isArray(grant && grant.regions) ? grant.regions : [];
+            return regions[0] ? String(regions[0]) : '';
+        }
+
+        function callKind(grant) {
+            const category = String((grant && grant.category) || '').toLowerCase();
+            const title = String((grant && grant.title) || '').toLowerCase();
+            const url = String((grant && grant.url) || '').toLowerCase();
+            const combined = `${category} ${title} ${url}`;
+
+            if (/\bprivat/.test(combined)) {
+                return 'privatni';
+            }
+            if (
+                category.includes('eu') ||
+                /horizont|erasmus|interreg|life programme|digitalna evropa|single market|eic |europa\.eu|ec\.europa/.test(combined)
+            ) {
+                return 'eu';
+            }
+            if (/undp|giz|ebrd|western balkans|švicar|svicar|swiss|niras/.test(combined)) {
+                return 'medjunarodni';
+            }
+            if (/lokalni|općin|opcin|tešanj|tesanj/.test(combined)) {
+                return 'opcina';
+            }
+            return 'javni';
+        }
+
+        function audienceKeys(grant) {
+            const raw = []
+                .concat(Array.isArray(grant && grant.beneficiary_types) ? grant.beneficiary_types : [])
+                .concat(grant && grant.target_group ? [grant.target_group] : [])
+                .map((item) => String(item || '').toLowerCase())
+                .join(' ');
+            const keys = [];
+            if (/sme|msp|mmsp|obrt|preduze/.test(raw)) keys.push('msp');
+            if (/farm|poljoprivred|rural/.test(raw)) keys.push('poljoprivrednici');
+            if (/ngo|nvo|civil|udružen|udruzen/.test(raw)) keys.push('nvo');
+            if (/municip|općin|opcin|gradov/.test(raw)) keys.push('opcine');
+            if (/student|mlad|youth/.test(raw)) keys.push('studenti');
+            if (/school|škol|skol|obrazov|univerzit/.test(raw)) keys.push('skole');
+            if (/individual|fizičk|fizick|građan|gradjan|citizen/.test(raw)) keys.push('fizicka');
+            if (!keys.length && raw.trim()) keys.push('ostalo');
+            return keys;
+        }
+
+        function sectorKeys(grant) {
+            const values = []
+                .concat(Array.isArray(grant && grant.sectors) ? grant.sectors : [])
+                .concat(grant && grant.category ? [grant.category] : []);
+            const keys = [];
+            values.forEach((value) => {
+                const key = String(value || '').trim().toLowerCase();
+                if (SECTOR_LABELS[key] && !keys.includes(key)) {
+                    keys.push(key);
+                }
+            });
+            return keys;
+        }
+
+        function parseBudgetValue(budget) {
+            const text = String(budget || '');
+            const match = text.replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)/);
+            if (!match) {
+                return null;
+            }
+            const normalized = match[1].includes(',') && !match[1].includes('.')
+                ? match[1].replace(',', '.')
+                : match[1].replace(/,/g, '');
+            const value = Number(normalized);
+            return Number.isFinite(value) ? value : null;
+        }
+
+        function isNewCall(grant, todayIso, windowDays) {
+            const checked = parseIsoDate(grant && grant.last_checked_at);
+            const today = parseIsoDate(todayIso);
+            if (!checked || !today) {
+                return false;
+            }
+            const days = Math.round((today.getTime() - checked.getTime()) / 86400000);
+            return days >= 0 && days <= (windowDays || NEW_WINDOW_DAYS);
+        }
+
+        function isClosingSoon(grant, todayIso, windowDays) {
+            const daysLeft = daysUntilDeadline(grant && grant.deadline, todayIso);
+            if (daysLeft === null) {
+                return false;
+            }
+            return daysLeft >= 0 && daysLeft <= (windowDays || SOON_WINDOW_DAYS);
+        }
+
+        function defaultFilters() {
+            return {
+                kind: 'svi',
+                audience: 'svi',
+                sector: 'svi',
+                closingSoon: false,
+                newOnly: false
+            };
+        }
+
+        function matchesFilters(grant, filters, todayIso) {
+            const active = filters || defaultFilters();
+            if (active.kind && active.kind !== 'svi' && callKind(grant) !== active.kind) {
+                return false;
+            }
+            if (active.audience && active.audience !== 'svi' && !audienceKeys(grant).includes(active.audience)) {
+                return false;
+            }
+            if (active.sector && active.sector !== 'svi' && !sectorKeys(grant).includes(active.sector)) {
+                return false;
+            }
+            if (active.closingSoon && !isClosingSoon(grant, todayIso, SOON_WINDOW_DAYS)) {
+                return false;
+            }
+            if (active.newOnly && !isNewCall(grant, todayIso, NEW_WINDOW_DAYS)) {
+                return false;
+            }
+            return true;
+        }
+
+        function sortGrants(grants, sortKey) {
+            const list = Array.isArray(grants) ? grants.slice() : [];
+            list.sort((left, right) => {
+                if (sortKey === 'deadline') {
+                    const leftDays = daysUntilDeadline(left.deadline, '1970-01-01');
+                    const rightDays = daysUntilDeadline(right.deadline, '1970-01-01');
+                    if (leftDays === null && rightDays === null) return 0;
+                    if (leftDays === null) return 1;
+                    if (rightDays === null) return -1;
+                    return leftDays - rightDays;
+                }
+                if (sortKey === 'amount') {
+                    const leftAmount = parseBudgetValue(left.budget || left.per_beneficiary_amount);
+                    const rightAmount = parseBudgetValue(right.budget || right.per_beneficiary_amount);
+                    if (leftAmount === null && rightAmount === null) return 0;
+                    if (leftAmount === null) return 1;
+                    if (rightAmount === null) return -1;
+                    return rightAmount - leftAmount;
+                }
+                const leftChecked = String(left.last_checked_at || '');
+                const rightChecked = String(right.last_checked_at || '');
+                if (leftChecked !== rightChecked) {
+                    return rightChecked.localeCompare(leftChecked);
+                }
+                return String(left.title || '').localeCompare(String(right.title || ''), 'bs');
+            });
+            return list;
+        }
+
+        function csvCell(value) {
+            const text = String(value == null ? '' : value);
+            if (/[",\n]/.test(text)) {
+                return `"${text.replace(/"/g, '""')}"`;
+            }
+            return text;
+        }
+
+        function grantsToCsv(grants) {
+            const rows = [[
+                'Naziv',
+                'Kategorija',
+                'Lokacija',
+                'Izvor',
+                'Iznos',
+                'Kome je namijenjeno',
+                'Rok',
+                'Službeni link'
+            ]];
+            (Array.isArray(grants) ? grants : []).forEach((grant) => {
+                rows.push([
+                    grant.title || '',
+                    KIND_LABELS[callKind(grant)] || '',
+                    locationLabel(grant),
+                    sourceHost(grant.url),
+                    grant.budget || grant.per_beneficiary_amount || '',
+                    audienceKeys(grant).map((key) => AUDIENCE_LABELS[key] || key).join('; '),
+                    grant.deadline || '',
+                    isSafeHttpUrl(grant.url) ? grant.url : ''
+                ]);
+            });
+            return rows.map((row) => row.map(csvCell).join(',')).join('\n');
+        }
+
+        function formatDisplayDate(value) {
+            const date = parseIsoDate(value);
+            if (!date) {
+                return '';
+            }
+            const day = String(date.getUTCDate()).padStart(2, '0');
+            const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+            return `${day}.${month}.${date.getUTCFullYear()}.`;
+        }
+
+        function daysLabel(daysLeft) {
+            if (daysLeft === null) {
+                return { value: 'Rok nije potvrđen', caption: '' };
+            }
+            if (daysLeft === 0) {
+                return { value: '0', caption: 'ističe danas' };
+            }
+            if (daysLeft === 1) {
+                return { value: '1', caption: 'dan do roka' };
+            }
+            return { value: String(daysLeft), caption: 'dana do roka' };
+        }
+        // ===== CATALOG HELPERS END =====
+
+        const state = {
+            grants: [],
+            filters: defaultFilters(),
+            sortKey: 'newest',
+            view: 'list',
+            saved: loadSaved()
+        };
+
+        function loadSaved() {
+            try {
+                const raw = JSON.parse(localStorage.getItem(SAVED_KEY) || '[]');
+                return Array.isArray(raw) ? raw.map(String) : [];
+            } catch (_error) {
+                return [];
+            }
+        }
+
+        function persistSaved() {
+            localStorage.setItem(SAVED_KEY, JSON.stringify(state.saved));
+        }
+
+        function setBanner(message, isError) {
+            const banner = document.getElementById('statusBanner');
+            banner.textContent = message || '';
+            banner.classList.toggle('visible', Boolean(message));
+            banner.classList.toggle('error', Boolean(isError));
+        }
+
+        function uniqueSorted(values) {
+            return Array.from(new Set(values.filter(Boolean))).sort((a, b) => a.localeCompare(b, 'bs'));
+        }
+
+        function renderFilterButtons(container, options, selected, onSelect) {
+            container.replaceChildren();
+            options.forEach((option) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'filter-option';
+                button.textContent = option.label;
+                button.setAttribute('aria-pressed', String(option.value === selected));
+                button.addEventListener('click', () => onSelect(option.value));
+                container.appendChild(button);
+            });
+        }
+
+        function renderFilters() {
+            const kinds = uniqueSorted(state.grants.map(callKind));
+            const audiences = uniqueSorted(state.grants.flatMap(audienceKeys));
+            const sectors = uniqueSorted(state.grants.flatMap(sectorKeys));
+
+            document.getElementById('kindGroup').hidden = kinds.length === 0;
+            document.getElementById('audienceGroup').hidden = audiences.length === 0;
+            document.getElementById('sectorGroup').hidden = sectors.length === 0;
+            document.getElementById('newGroup').hidden = !state.grants.some((grant) => grant.last_checked_at);
+
+            renderFilterButtons(
+                document.getElementById('kindFilters'),
+                [{ value: 'svi', label: 'Svi' }].concat(kinds.map((value) => ({ value, label: KIND_LABELS[value] || value }))),
+                state.filters.kind,
+                (value) => { state.filters.kind = value; renderAll(); }
+            );
+            renderFilterButtons(
+                document.getElementById('audienceFilters'),
+                [{ value: 'svi', label: 'Svi' }].concat(audiences.map((value) => ({ value, label: AUDIENCE_LABELS[value] || value }))),
+                state.filters.audience,
+                (value) => { state.filters.audience = value; renderAll(); }
+            );
+            renderFilterButtons(
+                document.getElementById('sectorFilters'),
+                [{ value: 'svi', label: 'Svi' }].concat(sectors.map((value) => ({ value, label: SECTOR_LABELS[value] || value }))),
+                state.filters.sector,
+                (value) => { state.filters.sector = value; renderAll(); }
+            );
+        }
+
+        function visibleGrants() {
+            const today = todayIsoDate();
+            return sortGrants(
+                state.grants.filter((grant) => matchesFilters(grant, state.filters, today)),
+                state.sortKey
+            );
+        }
+
+        function toggleSaved(grantId) {
+            if (!grantId) return;
+            if (state.saved.includes(grantId)) {
+                state.saved = state.saved.filter((id) => id !== grantId);
+            } else {
+                state.saved = state.saved.concat(grantId);
+            }
+            persistSaved();
+            renderAll();
+        }
+
+        function renderCards(grants) {
+            const list = document.getElementById('callList');
+            list.classList.toggle('grid', state.view === 'grid');
+            list.replaceChildren();
+
+            if (!grants.length) {
+                const empty = document.createElement('div');
+                empty.className = 'empty-state';
+                empty.textContent = state.grants.length
+                    ? 'Nema poziva koji odgovaraju izabranim filterima. Poništite filtere da vidite cijelu listu.'
+                    : 'Trenutno nema potvrđenih otvorenih poziva. Iznosi, rokovi i uslovi se ne prikazuju bez službenog izvora.';
+                list.appendChild(empty);
+                return;
+            }
+
+            const today = todayIsoDate();
+            grants.forEach((grant) => {
+                const card = document.createElement('article');
+                card.className = 'call-card';
+
+                const main = document.createElement('div');
+                const badges = document.createElement('div');
+                badges.className = 'badges';
+
+                const kindBadge = document.createElement('span');
+                kindBadge.className = 'badge badge-kind';
+                kindBadge.textContent = KIND_LABELS[callKind(grant)] || 'Poziv';
+                badges.appendChild(kindBadge);
+
+                const place = locationLabel(grant);
+                if (place) {
+                    const placeBadge = document.createElement('span');
+                    placeBadge.className = 'badge badge-place';
+                    placeBadge.textContent = place;
+                    badges.appendChild(placeBadge);
+                }
+
+                const title = document.createElement('h2');
+                title.textContent = grant.title || 'Poziv bez naziva';
+
+                const source = document.createElement('p');
+                source.className = 'meta-line';
+                source.innerHTML = '<strong>Izvor:</strong> ';
+                source.appendChild(document.createTextNode(sourceHost(grant.url) || 'Službeni izvor nije naveden'));
+
+                const amount = document.createElement('p');
+                amount.className = 'meta-line';
+                amount.innerHTML = '<strong>Iznos:</strong> ';
+                amount.appendChild(document.createTextNode(grant.budget || grant.per_beneficiary_amount || 'Iznos nije naveden'));
+
+                const audience = document.createElement('p');
+                audience.className = 'meta-line';
+                audience.innerHTML = '<strong>Kome:</strong> ';
+                const audienceText = audienceKeys(grant).map((key) => AUDIENCE_LABELS[key] || key).join(', ');
+                audience.appendChild(document.createTextNode(audienceText || 'Nije navedeno'));
+
+                const deadline = document.createElement('p');
+                deadline.className = 'meta-line';
+                deadline.innerHTML = '<strong>Rok:</strong> ';
+                deadline.appendChild(document.createTextNode(formatDisplayDate(grant.deadline) || 'Rok nije potvrđen'));
+
+                const details = document.createElement('div');
+                details.className = 'call-details';
+                details.textContent = grant.description || 'Opis nije dostupan. Provjerite službeni izvor.';
+
+                main.append(badges, title, source, amount, audience, deadline, details);
+
+                const side = document.createElement('div');
+                side.className = 'call-side';
+                const daysLeft = daysUntilDeadline(grant.deadline, today);
+                const tone = urgencyTone(daysLeft);
+                const label = daysLabel(daysLeft);
+                const daysBox = document.createElement('div');
+                daysBox.className = `days-box ${tone}`;
+                const daysValue = document.createElement('strong');
+                daysValue.textContent = label.value;
+                daysBox.appendChild(daysValue);
+                if (label.caption) {
+                    const caption = document.createElement('span');
+                    caption.textContent = label.caption;
+                    daysBox.appendChild(caption);
+                }
+
+                const open = document.createElement('a');
+                open.className = 'btn-open';
+                open.textContent = 'Otvori poziv';
+                if (isSafeHttpUrl(grant.url)) {
+                    open.href = grant.url;
+                    open.target = '_blank';
+                    open.rel = 'noopener noreferrer';
+                } else {
+                    open.href = '#';
+                    open.setAttribute('aria-disabled', 'true');
+                }
+
+                const tools = document.createElement('div');
+                tools.className = 'card-tools';
+                const fav = document.createElement('button');
+                fav.type = 'button';
+                fav.className = 'icon-btn';
+                fav.setAttribute('aria-label', 'Sačuvaj poziv');
+                fav.setAttribute('aria-pressed', String(state.saved.includes(String(grant.id || ''))));
+                fav.textContent = state.saved.includes(String(grant.id || '')) ? '★' : '☆';
+                fav.addEventListener('click', () => toggleSaved(String(grant.id || '')));
+
+                const menuBtn = document.createElement('button');
+                menuBtn.type = 'button';
+                menuBtn.className = 'icon-btn';
+                menuBtn.setAttribute('aria-label', 'Više opcija');
+                menuBtn.textContent = '⋯';
+
+                const menu = document.createElement('div');
+                menu.className = 'card-menu';
+                const detailsBtn = document.createElement('button');
+                detailsBtn.type = 'button';
+                detailsBtn.textContent = 'Prikaži opis';
+                detailsBtn.addEventListener('click', () => {
+                    const openDetails = details.classList.toggle('open');
+                    detailsBtn.textContent = openDetails ? 'Sakrij opis' : 'Prikaži opis';
+                });
+                const copyBtn = document.createElement('button');
+                copyBtn.type = 'button';
+                copyBtn.textContent = 'Kopiraj službeni link';
+                copyBtn.addEventListener('click', async () => {
+                    if (!isSafeHttpUrl(grant.url) || !navigator.clipboard) {
+                        return;
+                    }
+                    await navigator.clipboard.writeText(grant.url);
+                    copyBtn.textContent = 'Link kopiran';
+                });
+                menu.append(detailsBtn, copyBtn);
+                menuBtn.addEventListener('click', () => menu.classList.toggle('open'));
+
+                tools.append(fav, menuBtn);
+                side.append(daysBox, open, tools, menu);
+                card.append(main, side);
+                list.appendChild(card);
+            });
+        }
+
+        function renderAll() {
+            renderFilters();
+            const grants = visibleGrants();
+            document.getElementById('resultCount').textContent =
+                grants.length === 1 ? '1 rezultat' : `${grants.length} rezultata`;
+            document.getElementById('closingSoonFilter').checked = state.filters.closingSoon;
+            document.getElementById('newOnlyFilter').checked = state.filters.newOnly;
+            document.getElementById('sortSelect').value = state.sortKey;
+            document.getElementById('listViewBtn').setAttribute('aria-pressed', String(state.view === 'list'));
+            document.getElementById('gridViewBtn').setAttribute('aria-pressed', String(state.view === 'grid'));
+            renderCards(grants);
+        }
+
+        function downloadCsv(grants) {
+            const csv = '\uFEFF' + grantsToCsv(grants);
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'finassistbh-pozivi.csv';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        async function fetchJson(url) {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), REQUEST_TIMEOUT);
+            try {
+                const response = await fetch(url, { signal: controller.signal });
+                if (!response.ok) {
+                    throw new Error('Lista poziva nije dostupna');
+                }
+                return await response.json();
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+
+        async function loadAllGrants() {
+            const pageSize = 50;
+            let page = 1;
+            let pages = 1;
+            const grants = [];
+            do {
+                const data = await fetchJson(`${API_BASE}/grants?page=${page}&page_size=${pageSize}`);
+                const chunk = Array.isArray(data.grants) ? data.grants : [];
+                grants.push(...chunk);
+                pages = Number(data.pages || 1);
+                page += 1;
+            } while (page <= pages);
+            return grants;
+        }
+
+        function closeDrawer() {
+            document.getElementById('filtersPanel').classList.remove('open');
+            const backdrop = document.getElementById('drawerBackdrop');
+            backdrop.classList.remove('open');
+            backdrop.hidden = true;
+        }
+
+        function openDrawer() {
+            document.getElementById('filtersPanel').classList.add('open');
+            const backdrop = document.getElementById('drawerBackdrop');
+            backdrop.hidden = false;
+            backdrop.classList.add('open');
+        }
+
+        document.getElementById('resetFilters').addEventListener('click', () => {
+            state.filters = defaultFilters();
+            renderAll();
+        });
+        document.getElementById('closingSoonFilter').addEventListener('change', (event) => {
+            state.filters.closingSoon = event.target.checked;
+            renderAll();
+        });
+        document.getElementById('newOnlyFilter').addEventListener('change', (event) => {
+            state.filters.newOnly = event.target.checked;
+            renderAll();
+        });
+        document.getElementById('sortSelect').addEventListener('change', (event) => {
+            state.sortKey = event.target.value;
+            renderAll();
+        });
+        document.getElementById('listViewBtn').addEventListener('click', () => {
+            state.view = 'list';
+            renderAll();
+        });
+        document.getElementById('gridViewBtn').addEventListener('click', () => {
+            state.view = 'grid';
+            renderAll();
+        });
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            downloadCsv(visibleGrants());
+        });
+        document.getElementById('openFilters').addEventListener('click', openDrawer);
+        document.getElementById('closeFilters').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+        setBanner('Učitavam potvrđene otvorene pozive...');
+        loadAllGrants()
+            .then((grants) => {
+                state.grants = grants;
+                setBanner('');
+                renderAll();
+            })
+            .catch(() => {
+                setBanner(
+                    IS_LOCAL
+                        ? 'Lista poziva trenutno nije dostupna. Pokrenite lokalni server ili pokušajte kasnije.'
+                        : 'Lista poziva trenutno nije dostupna. Server se možda budi — pokušajte ponovo za minutu.',
+                    true
+                );
+                renderAll();
+            });
+    </script>
+</body>
+</html>

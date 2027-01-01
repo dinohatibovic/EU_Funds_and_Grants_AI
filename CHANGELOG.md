@@ -9,6 +9,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Javna stranica `pozivi.html` prikazuje potvrđene otvorene pozive u
+  katalogu sa filterima, sortiranjem, izvozom u CSV i čuvanjem omiljenih
+  poziva u pregledniku. AI pretraga i dalje zahtijeva registraciju.
 - SMTP poruke koriste prikazno ime pošiljaoca (`SMTP_FROM_NAME` /
   `EMAIL_FROM_NAME`, podrazumijevano `GrantAsistent`). Opcionalni
   `EMAIL_PROVIDER=brevo` šalje preko HTTPS API-ja.
