@@ -922,6 +922,12 @@
           Cilj je da brže dođete do službene objave i da odmah vidite ko
           stoji iza usluge.
         </p>
+        <p class="section-copy" id="pitchCatalogStatus" role="status">
+          Učitavam potvrđene otvorene pozive...
+        </p>
+        <p class="section-copy">
+          <a href="./pozivi.html">Pogledaj sve otvorene pozive</a>
+        </p>
       </div>
 
       <div class="grid grid-3">
@@ -1091,7 +1097,16 @@
     <p class="disclaimer">
       FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti.
       Konačne uslove provjerite kod izvornog izdavača poziva.
+      EU sadržaj: CC BY 4.0.
     </p>
   </footer>
+  <script src="catalog-preview.js"></script>
+  <script>
+    if (window.FinAssistCatalogPreview) {
+      window.FinAssistCatalogPreview.mountCatalogPreview({
+        statusId: 'pitchCatalogStatus'
+      });
+    }
+  </script>
 </body>
 </html>

@@ -240,6 +240,27 @@
             display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
         }
 
+        .catalog-live {
+            max-width: 1120px; margin: 0 auto;
+            padding: 48px 20px 8px;
+            scroll-margin-top: 84px;
+        }
+        .catalog-live-head { max-width: 680px; margin-bottom: 20px; }
+        .catalog-live-head h2 {
+            font-size: clamp(24px, 3.5vw, 32px);
+            letter-spacing: -0.5px; margin-bottom: 10px;
+        }
+        .catalog-live-head p, #catalogLiveStatus { color: var(--muted); font-size: 15px; line-height: 1.6; }
+        .catalog-preview-list { display: grid; gap: 12px; }
+        .catalog-preview-card {
+            background: var(--card); border: 1px solid var(--border);
+            border-radius: 16px; padding: 16px 18px;
+        }
+        .catalog-preview-card h3 { font-size: 16px; margin-bottom: 6px; }
+        .catalog-preview-card p { color: var(--muted); font-size: 14px; margin-bottom: 8px; }
+        .catalog-preview-card a { color: #86efac; font-weight: 700; font-size: 14px; }
+        .catalog-live-actions { margin-top: 18px; }
+
         .footer { border-top: 1px solid var(--border); padding: 22px 20px; }
         .footer-inner {
             max-width: 1120px; margin: 0 auto;
@@ -258,6 +279,7 @@
             }
             .map-overlay { min-height: 0; order: 0; }
             .feature-grid { grid-template-columns: 1fr; }
+            .catalog-live { padding-top: 36px; }
             .nav-link[href="#o-platformi"] { display: none; }
             .hero-bg {
                 background:
@@ -361,6 +383,17 @@
     </div>
 </section>
 
+<section class="catalog-live" id="otvoreni-pozivi" aria-labelledby="catalogLiveHeading">
+    <div class="catalog-live-head">
+        <h2 id="catalogLiveHeading">Otvoreni pozivi iz kataloga</h2>
+        <p id="catalogLiveStatus" role="status">Učitavam potvrđene otvorene pozive...</p>
+    </div>
+    <div class="catalog-preview-list" id="catalogLiveList"></div>
+    <div class="catalog-live-actions">
+        <a class="btn btn-green" href="pozivi.html">Pogledaj sve otvorene pozive</a>
+    </div>
+</section>
+
 <section class="features" id="o-platformi">
     <div class="features-head">
         <h2>Grant informacije bez nagađanja</h2>
@@ -404,5 +437,14 @@
     </div>
 </footer>
 <script src="push.js"></script>
+<script src="catalog-preview.js"></script>
+<script>
+    if (window.FinAssistCatalogPreview) {
+        window.FinAssistCatalogPreview.mountCatalogPreview({
+            statusId: 'catalogLiveStatus',
+            listId: 'catalogLiveList'
+        });
+    }
+</script>
 </body>
 </html>

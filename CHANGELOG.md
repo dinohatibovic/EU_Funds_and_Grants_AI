@@ -24,6 +24,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Početna stranica, asistent i stranica usluga prikazuju uživo broj
+  potvrđenih otvorenih poziva i nekoliko najbližih rokova iz `/grants`.
+  Ako se server budi, stranica ne izmišlja brojke.
 - Harvest calls workflow radi i na push `data/harvest_trigger.txt`, dnevno
   u 05:30 UTC, i može sam pokrenuti sljedeće ograničeno pokretanje dok red
   čekanja ima pending stavke.
