@@ -670,6 +670,7 @@
             </section>
             <section class="welcome-block" aria-labelledby="currentCallsHeading">
                 <h3 id="currentCallsHeading">Aktuelni pozivi</h3>
+                <p class="hint" id="openCallsCount" role="status">Učitavam potvrđene otvorene pozive...</p>
                 <div class="suggestions" id="suggestionList" role="list" aria-label="Aktuelni pozivi">
                     <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Koji pozivi su trenutno otvoreni?</button>
                     <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Poticaji za male firme u Tešnju i ZDK</button>
@@ -803,6 +804,7 @@
     <!-- ========== JAVASCRIPT ========== -->
     <script src="calendar.js"></script>
     <script src="push.js"></script>
+    <script src="catalog-preview.js"></script>
     <script>
         // ============================================
         // KONFIGURACIJA
@@ -1883,10 +1885,20 @@
                 if (notice) {
                     notice.classList.toggle('visible', total === 0);
                 }
+                const countNode = document.getElementById('openCallsCount');
+                if (countNode && window.FinAssistCatalogPreview) {
+                    countNode.textContent = total === 0
+                        ? 'Trenutno nema potvrđenih otvorenih poziva.'
+                        : window.FinAssistCatalogPreview.countLabel(total);
+                }
                 renderSuggestionChips(buildSuggestionQuestions(grants));
             } catch (_error) {
                 // Ako lista nije dostupna, ostavi zadani uvod i neutralne prijedloge.
                 grantsListReady = false;
+                const countNode = document.getElementById('openCallsCount');
+                if (countNode) {
+                    countNode.textContent = 'Broj otvorenih poziva trenutno nije dostupan. Server se možda budi.';
+                }
                 renderSuggestionChips(FALLBACK_SUGGESTIONS);
             }
         }
