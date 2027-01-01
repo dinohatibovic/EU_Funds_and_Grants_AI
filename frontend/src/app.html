@@ -114,8 +114,8 @@
            ============================================ */
         .welcome {
             flex: 1; display: flex; flex-direction: column;
-            align-items: center; justify-content: center;
-            text-align: center; padding: 40px 20px;
+            align-items: center; justify-content: flex-start;
+            text-align: center; padding: 28px 20px 20px;
             animation: fadeIn 0.5s ease;
         }
         @keyframes fadeIn {
@@ -128,7 +128,29 @@
             justify-content: center; font-size: 28px; margin-bottom: 20px;
         }
         .welcome h2 { font-size: 22px; font-weight: 700; color: var(--text); margin-bottom: 8px; letter-spacing: -0.5px; }
-        .welcome p  { font-size: 14px; color: var(--text-soft); max-width: 400px; line-height: 1.6; margin-bottom: 28px; }
+        .welcome p  { font-size: 14px; color: var(--text-soft); max-width: 460px; line-height: 1.6; margin-bottom: 20px; }
+        .welcome-block {
+            width: 100%;
+            max-width: 640px;
+            margin: 0 auto 18px;
+        }
+        .welcome-block h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        .welcome-block .hint {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin: -4px 0 10px;
+        }
+        .location-btn[aria-pressed="true"] {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-weight: 600;
+        }
         .welcome-empty {
             display: none; max-width: 460px; margin: 0 auto 24px;
             padding: 12px 14px; border-radius: 12px;
@@ -137,7 +159,7 @@
         }
         .welcome-empty.visible { display: block; }
 
-        .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 560px; }
+        .suggestions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 640px; }
         .suggestion-btn {
             background: var(--surface); border: 1px solid var(--border);
             border-radius: 24px; padding: 9px 16px; font-size: 13px;
@@ -288,11 +310,13 @@
             padding: 12px 14px 14px;
         }
         .profile-panel[hidden] { display: none !important; }
-        .profile-panel h2 {
+        .profile-panel h2,
+        .profile-panel summary {
             font-size: 13px;
             font-weight: 600;
             color: var(--text);
             margin-bottom: 10px;
+            cursor: pointer;
         }
         .profile-form {
             display: grid;
@@ -514,8 +538,11 @@
         }
 
         @media (max-width: 420px) {
-            .welcome { padding: 24px 8px; }
+            .welcome { padding: 16px 8px 12px; }
             .welcome h2 { font-size: 18px; }
+            .welcome-block h3 { font-size: 15px; }
+            .welcome-icon { width: 44px; height: 44px; font-size: 16px; margin-bottom: 10px; border-radius: 14px; }
+            .welcome p { margin-bottom: 12px; }
             .header-status { width: 100%; justify-content: space-between; }
             #statusText { white-space: nowrap; }
         }
@@ -589,11 +616,23 @@
                     Registruj se besplatno – 3 AI odgovora dnevno
                 </a>
             </div>
-            <div class="suggestions" id="suggestionList" role="list" aria-label="Prijedlozi pitanja">
-                <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Koji pozivi su trenutno otvoreni?</button>
-                <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Poticaji za male firme u Tešnju i ZDK</button>
-                <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Ko može aplicirati na trenutno otvorene pozive?</button>
-            </div>
+            <section class="welcome-block" aria-labelledby="sectorQuestion">
+                <h3 id="sectorQuestion">Koji vas sektor zanima?</h3>
+                <p class="hint">Odaberite oblast, a ja ću potražiti otvorene pozive širom BiH.</p>
+                <div class="suggestions" id="sectorList" role="list" aria-label="Sektori"></div>
+            </section>
+            <section class="welcome-block" aria-labelledby="locationQuestion">
+                <h3 id="locationQuestion">Gdje tražite pozive?</h3>
+                <div class="suggestions" id="locationList" role="list" aria-label="Lokacija"></div>
+            </section>
+            <section class="welcome-block" aria-labelledby="currentCallsHeading">
+                <h3 id="currentCallsHeading">Aktuelni pozivi</h3>
+                <div class="suggestions" id="suggestionList" role="list" aria-label="Aktuelni pozivi">
+                    <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Koji pozivi su trenutno otvoreni?</button>
+                    <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Poticaji za male firme u Tešnju i ZDK</button>
+                    <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Ko može aplicirati na trenutno otvorene pozive?</button>
+                </div>
+            </section>
         </div>
     </main>
 
@@ -629,8 +668,8 @@
             FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti. Iznos, rok i uslovi prikazuju se samo uz službeni izvor i ljudsku potvrdu. EU sadržaj: CC BY 4.0.
             <a href="admin.html">Admin pregled</a>
         </div>
-        <section class="profile-panel" id="profilePanel" hidden>
-            <h2>Moj profil</h2>
+        <details class="profile-panel" id="profilePanel" hidden open>
+            <summary>Moj profil</summary>
             <form id="profileForm" class="profile-form">
                 <label class="profile-field">
                     <span>Djelatnost</span>
@@ -647,7 +686,7 @@
                 <button type="submit" class="profile-save">Sačuvaj profil</button>
                 <p class="profile-status" id="profileStatus" hidden></p>
             </form>
-        </section>
+        </details>
     </div>
 
 
@@ -1069,7 +1108,8 @@
                     '<p class="results-meta">' +
                     'Trenutno nema potvrđenih otvorenih poziva koji odgovaraju ovom upitu. ' +
                     'Iznos, rok i uslovi se navode samo uz službeni izvor.' +
-                    '</p>';
+                    '</p>' +
+                    reminderHintHtml();
             }
 
             html += '<details class="technical-details">';
@@ -1362,11 +1402,17 @@
         }
 
         function askSuggestion(btn) {
+            askPreparedQuestion(btn && btn.textContent ? btn.textContent.trim() : '');
+        }
+
+        function askPreparedQuestion(query) {
             if (!isLoggedIn) {
                 goToRegistration();
                 return;
             }
-            userInput.value = btn.textContent.trim();
+            const text = String(query || '').trim();
+            if (!text) return;
+            userInput.value = text;
             autoResizeInput();
             sendBtn.disabled = false;
             sendMessage();
@@ -1424,6 +1470,198 @@
             'Poticaji za male firme u Tešnju i ZDK',
             'Ko može aplicirati na trenutno otvorene pozive?',
         ];
+
+        const SECTOR_OPTIONS = [
+            { id: 'poljoprivreda', label: 'Poljoprivreda', queryLabel: 'poljoprivredu', activity: 'poljoprivreda', keywords: ['poljoprivred', 'agriculture', 'ruraln', 'agro', 'farm'] },
+            { id: 'proizvodnja', label: 'Proizvodnja i industrija', queryLabel: 'proizvodnju i industriju', activity: 'proizvodnja i industrija', keywords: ['proizvod', 'industr', 'manufactur', 'fabri'] },
+            { id: 'obrt', label: 'Obrt i male firme', queryLabel: 'obrt i male firme', activity: 'obrt i male firme', keywords: ['obrt', 'msp', 'mmsp', 'malo preduze', 'male firme', 'sme', 'mikro'] },
+            { id: 'digitalizacija', label: 'Digitalizacija i IT', queryLabel: 'digitalizaciju i IT', activity: 'digitalizacija i IT', keywords: ['digital', ' it', 'informati', 'softver', 'software'] },
+            { id: 'turizam', label: 'Turizam', queryLabel: 'turizam', activity: 'turizam', keywords: ['turizam', 'turist', 'ugostitelj'] },
+            { id: 'energija', label: 'Energija i okoliš', queryLabel: 'energiju i okoliš', activity: 'energija i okoliš', keywords: ['energ', 'okoli', 'solar', 'obnovljiv', 'green', 'klima'] },
+            { id: 'zaposljavanje', label: 'Zapošljavanje i mladi', queryLabel: 'zapošljavanje i mlade', activity: 'zapošljavanje i mladi', keywords: ['zapošljav', 'zaposljav', 'mladi', 'pripravn', 'nezaposlen'] },
+            { id: 'kultura', label: 'Kultura i sport', queryLabel: 'kulturu i sport', activity: 'kultura i sport', keywords: ['kultur', 'sport', 'umjetn'] },
+            { id: 'nvo', label: 'NVO i udruženja', queryLabel: 'NVO i udruženja', activity: 'NVO i udruženja', keywords: ['nvo', 'udružen', 'udruzen', 'civiln', 'nevladin'] },
+            { id: 'obrazovanje', label: 'Obrazovanje i nauka', queryLabel: 'obrazovanje i nauku', activity: 'obrazovanje i nauka', keywords: ['obrazovan', 'nauk', 'istraživ', 'istraziv', 'škol', 'skol', 'student'] },
+            { id: 'startup', label: 'Start-up / pokretanje biznisa', queryLabel: 'start-up i pokretanje biznisa', activity: 'start-up / pokretanje biznisa', keywords: ['startup', 'start-up', 'start up', 'pokretanj', 'novoosnov', 'poduzetni'] },
+        ];
+
+        const LOCATION_OPTIONS = [
+            { id: 'bih', label: 'Cijela BiH' },
+            { id: 'fbih', label: 'FBiH', keywords: ['fbih', 'federacij'] },
+            { id: 'rs', label: 'RS', keywords: ['republika srpska', 'republike srpske'] },
+            { id: 'brcko', label: 'Brčko', keywords: ['brčko', 'brcko'] },
+            { id: 'profile', label: 'Moja općina' },
+        ];
+
+        let lastVisibleGrants = [];
+        let grantsListReady = false;
+        let selectedLocationId = 'bih';
+
+        function reminderHintHtml() {
+            return (
+                '<p class="results-meta">' +
+                'Ako želite, sačuvajte djelatnost i općinu u Moj profil. ' +
+                'Tako vas možemo obavijestiti kad se otvori odgovarajući poziv.' +
+                '</p>'
+            );
+        }
+
+        function grantSearchText(grant) {
+            const sectors = Array.isArray(grant && grant.sectors) ? grant.sectors.join(' ') : '';
+            const regions = Array.isArray(grant && grant.regions) ? grant.regions.join(' ') : '';
+            return [
+                grant && grant.title,
+                grant && grant.description,
+                grant && grant.category,
+                grant && grant.eligibility,
+                grant && grant.target_group,
+                sectors,
+                regions,
+            ].join(' ').toLowerCase();
+        }
+
+        function findSector(sectorId) {
+            return SECTOR_OPTIONS.find((item) => item.id === sectorId) || null;
+        }
+
+        function grantMatchesSector(grant, sector) {
+            if (!grant || !sector) return false;
+            const haystack = grantSearchText(grant);
+            return sector.keywords.some((keyword) => haystack.includes(String(keyword).toLowerCase()));
+        }
+
+        function grantsForSector(grants, sectorId) {
+            const sector = findSector(sectorId);
+            const list = Array.isArray(grants) ? grants : [];
+            if (!sector) return [];
+            return list.filter((grant) => grantMatchesSector(grant, sector));
+        }
+
+        function selectedLocationLabel() {
+            if (selectedLocationId === 'profile') {
+                const municipality = (
+                    document.getElementById('profileMunicipality') || {}
+                ).value;
+                const place = String(municipality || '').trim();
+                return place ? place : 'mojoj općini';
+            }
+            const location = LOCATION_OPTIONS.find((item) => item.id === selectedLocationId);
+            if (!location || location.id === 'bih') {
+                return 'Bosni i Hercegovini';
+            }
+            return location.label;
+        }
+
+        function buildSectorQuestion(sectorId) {
+            const sector = findSector(sectorId);
+            if (!sector) return '';
+            return (
+                'Koji su trenutno otvoreni pozivi za ' +
+                sector.queryLabel +
+                ' u ' +
+                selectedLocationLabel() +
+                '?'
+            );
+        }
+
+        function fillActivityIfEmpty(activity) {
+            const input = document.getElementById('profileActivity');
+            if (!input || !isLoggedIn) return;
+            if (String(input.value || '').trim()) return;
+            input.value = String(activity || '').trim();
+            if (typeof window.saveClientProfile === 'function') {
+                window.saveClientProfile();
+            }
+        }
+
+        function showHonestEmptyAnswer(query, detail) {
+            const ws = document.getElementById('welcomeScreen');
+            if (ws) ws.remove();
+            addUserMessage(query);
+            addBotMessage(
+                '<div class="ai-answer-text">' +
+                escapeHtml(detail) +
+                '</div>' +
+                reminderHintHtml()
+            );
+        }
+
+        function renderSectorChips() {
+            const container = document.getElementById('sectorList');
+            if (!container) return;
+            container.replaceChildren();
+            SECTOR_OPTIONS.forEach((sector) => {
+                const button = document.createElement('button');
+                button.className = 'suggestion-btn';
+                button.type = 'button';
+                button.setAttribute('role', 'listitem');
+                button.textContent = sector.label;
+                button.addEventListener('click', () => onSectorChipClick(sector.id));
+                container.appendChild(button);
+            });
+        }
+
+        function renderLocationChips() {
+            const container = document.getElementById('locationList');
+            if (!container) return;
+            container.replaceChildren();
+            LOCATION_OPTIONS.forEach((location) => {
+                const button = document.createElement('button');
+                button.className = 'suggestion-btn location-btn';
+                button.type = 'button';
+                button.setAttribute('role', 'listitem');
+                button.setAttribute('aria-pressed', String(location.id === selectedLocationId));
+                if (location.id === 'profile') {
+                    const municipality = String(
+                        ((document.getElementById('profileMunicipality') || {}).value) || ''
+                    ).trim();
+                    button.textContent = municipality
+                        ? 'Moja općina: ' + municipality
+                        : 'Moja općina';
+                } else {
+                    button.textContent = location.label;
+                }
+                button.addEventListener('click', () => onLocationChipClick(location.id));
+                container.appendChild(button);
+            });
+        }
+
+        function onSectorChipClick(sectorId) {
+            if (!isLoggedIn) {
+                goToRegistration();
+                return;
+            }
+            const sector = findSector(sectorId);
+            const query = buildSectorQuestion(sectorId);
+            if (!sector || !query) return;
+            fillActivityIfEmpty(sector.activity);
+
+            if (grantsListReady && grantsForSector(lastVisibleGrants, sectorId).length === 0) {
+                showHonestEmptyAnswer(
+                    query,
+                    'Trenutno nema potvrđenog otvorenog poziva za ' +
+                    sector.queryLabel +
+                    '. Ne navodim pozive, iznose ni rokove bez službenog izvora.'
+                );
+                return;
+            }
+
+            askPreparedQuestion(query);
+        }
+
+        function onLocationChipClick(locationId) {
+            selectedLocationId = locationId;
+            renderLocationChips();
+            if (locationId === 'profile') {
+                const municipality = String(
+                    ((document.getElementById('profileMunicipality') || {}).value) || ''
+                ).trim();
+                if (!municipality) {
+                    const field = document.getElementById('profileMunicipality');
+                    if (field) field.focus();
+                }
+            }
+        }
 
         function extractPlaceName(grant) {
             const category = String((grant && grant.category) || '');
@@ -1519,12 +1757,15 @@
                 const data = await response.json();
                 const grants = Array.isArray(data.grants) ? data.grants : [];
                 const total = Number(data.total || grants.length || 0);
+                lastVisibleGrants = grants;
+                grantsListReady = true;
                 if (notice) {
                     notice.classList.toggle('visible', total === 0);
                 }
                 renderSuggestionChips(buildSuggestionQuestions(grants));
             } catch (_error) {
                 // Ako lista nije dostupna, ostavi zadani uvod i neutralne prijedloge.
+                grantsListReady = false;
                 renderSuggestionChips(FALLBACK_SUGGESTIONS);
             }
         }
@@ -1532,6 +1773,8 @@
         // ============================================
         // POKRETANJE
         // ============================================
+        renderSectorChips();
+        renderLocationChips();
         checkHealth();
         refreshOpenCallsNotice();
         refreshFreeUsage();
@@ -1615,16 +1858,14 @@
     if (panel) panel.hidden = true;
     return;
   }
-  if (panel) panel.hidden = false;
+  if (panel) {
+    panel.hidden = false;
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      panel.open = false;
+    }
+  }
   const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
-  fetch(API_BASE + '/profile', { headers }).then((response) => response.ok ? response.json() : null).then((profile) => {
-    if (!profile) return;
-    document.getElementById('profileActivity').value = profile.activity || '';
-    document.getElementById('profileMunicipality').value = profile.municipality || '';
-    document.getElementById('profileSize').value = profile.company_size || '';
-  }).catch(() => {});
-  form.addEventListener('submit', async (event) => {
-    event.preventDefault();
+  async function saveClientProfile() {
     const status = document.getElementById('profileStatus');
     try {
       const response = await fetch(API_BASE + '/profile', {
@@ -1642,11 +1883,33 @@
           ? 'Profil je sačuvan.'
           : 'Profil nije sačuvan. Pokušajte ponovo.';
       }
+      return response.ok;
     } catch (_error) {
       if (status) {
         status.hidden = false;
         status.textContent = 'Profil nije sačuvan. Pokušajte ponovo.';
       }
+      return false;
+    }
+  }
+  window.saveClientProfile = saveClientProfile;
+  fetch(API_BASE + '/profile', { headers }).then((response) => response.ok ? response.json() : null).then((profile) => {
+    if (!profile) return;
+    const activityInput = document.getElementById('profileActivity');
+    const municipalityInput = document.getElementById('profileMunicipality');
+    const sizeInput = document.getElementById('profileSize');
+    if (activityInput && !activityInput.value) activityInput.value = profile.activity || '';
+    if (municipalityInput && !municipalityInput.value) municipalityInput.value = profile.municipality || '';
+    if (sizeInput && !sizeInput.value) sizeInput.value = profile.company_size || '';
+    if (typeof renderLocationChips === 'function') {
+      renderLocationChips();
+    }
+  }).catch(() => {});
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await saveClientProfile();
+    if (typeof renderLocationChips === 'function') {
+      renderLocationChips();
     }
   });
 })();

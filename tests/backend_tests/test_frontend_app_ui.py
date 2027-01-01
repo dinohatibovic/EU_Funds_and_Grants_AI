@@ -192,6 +192,64 @@ def test_auth_and_index_headers_drop_eu_badge():
     assert "FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti." in pitch
 
 
+def test_empty_state_asks_for_sector_and_keeps_current_calls():
+    source = APP_HTML.read_text(encoding="utf-8")
+    assert "Koji vas sektor zanima?" in source
+    assert "Aktuelni pozivi" in source
+    assert 'id="sectorList"' in source
+    assert 'id="locationList"' in source
+    assert "Poljoprivreda" in source
+    assert "Proizvodnja i industrija" in source
+    assert "Obrt i male firme" in source
+    assert "Digitalizacija i IT" in source
+    assert "Turizam" in source
+    assert "Energija i okoliš" in source
+    assert "Zapošljavanje i mladi" in source
+    assert "Kultura i sport" in source
+    assert "NVO i udruženja" in source
+    assert "Obrazovanje i nauka" in source
+    assert "Start-up / pokretanje biznisa" in source
+    assert "Cijela BiH" in source
+    assert "button.textContent = sector.label" in source
+    assert "Registruj se besplatno – 3 AI odgovora dnevno" in source
+    assert "goToRegistration()" in source
+
+
+def test_sector_matching_and_honest_empty_copy():
+    source = APP_HTML.read_text(encoding="utf-8")
+    helpers = _extract_function(
+        source,
+        "const SECTOR_OPTIONS",
+        "function fillActivityIfEmpty(activity)",
+    )
+    expertnet = {
+        "title": "TRA Tešanj EXPERTNET — sufinansiranje digitalizacije MMSP",
+        "category": "Lokalni (Tešanj)",
+        "description": "Sufinansira usluge digitalizacije za MMSP.",
+        "sectors": ["digitalization"],
+        "regions": ["BiH"],
+    }
+    script = (
+        "global.document = { getElementById() { return { value: '' }; } };\n"
+        + helpers
+        + "\nconst grants = "
+        + json.dumps([expertnet], ensure_ascii=False)
+        + ";\nprocess.stdout.write(JSON.stringify({"
+        + "digital: grantsForSector(grants, 'digitalizacija').map(g => g.title),"
+        + "agro: grantsForSector(grants, 'poljoprivreda').map(g => g.title),"
+        + "question: buildSectorQuestion('poljoprivreda')"
+        + "}));\n"
+    )
+    result = _run_js(script)
+    assert result["digital"] == [expertnet["title"]]
+    assert result["agro"] == []
+    assert "poljoprivredu" in result["question"]
+    assert "Bosni i Hercegovini" in result["question"]
+    assert "Trenutno nema potvrđenog otvorenog poziva za" in source
+    assert "sačuvajte djelatnost i općinu u Moj profil" in source
+    assert "fillActivityIfEmpty(sector.activity)" in source
+
+
 def test_index_hero_uses_bih_flag_map():
     index = INDEX_HTML.read_text(encoding="utf-8")
     assert 'id="bih-map-title"' in index
