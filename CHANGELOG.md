@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Restored broken `${...}` interpolations on the login page so sign-in
+  requests reach the API again.
+- Admin review page now offers a Prijava link when the visitor is logged
+  out, and an Odjava action when the account is not in `ADMIN_EMAILS`.
+  After login, a safe `next` parameter can return the user to `admin.html`.
+
 ### Security
 
 - Replaced interpolated SQL in the catalog, ingestion, review and auth paths

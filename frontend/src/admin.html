@@ -8,34 +8,42 @@
         :root { --bg:#f7f8fa; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e2e8f0; --accent:#1a4b8c; --ok:#166534; --bad:#b91c1c; }
         * { box-sizing: border-box; }
         body { margin:0; font-family: 'DM Sans', sans-serif; background:var(--bg); color:var(--text); }
-        header { background:#fff; border-bottom:1px solid var(--line); padding:16px 20px; display:flex; justify-content:space-between; gap:12px; }
+        header { background:#fff; border-bottom:1px solid var(--line); padding:16px 20px; display:flex; justify-content:space-between; gap:12px; align-items:center; flex-wrap:wrap; }
+        header .session { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
         main { max-width: 1100px; margin: 0 auto; padding: 20px; }
         .call { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
         .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
         mark { background:#fef3c7; padding:0 2px; }
         label { display:block; font-size:13px; color:var(--muted); margin-top:8px; }
         input, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; }
-        button { border:0; border-radius:8px; padding:8px 12px; cursor:pointer; margin-right:8px; }
+        button, a.button { border:0; border-radius:8px; padding:8px 12px; cursor:pointer; margin-right:8px; display:inline-block; text-decoration:none; font:inherit; }
         .ok { background:var(--ok); color:#fff; }
         .bad { background:var(--bad); color:#fff; }
         .edit { background:var(--accent); color:#fff; }
         .muted { color:var(--muted); }
+        #status { margin-bottom:12px; }
+        #status-actions { margin: 8px 0 16px; }
         @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
     </style>
 </head>
 <body>
 <header>
     <strong>FinAssistBH — ljudski pregled poziva</strong>
-    <a href="app.html">Nazad na aplikaciju</a>
+    <div class="session">
+        <span id="session-email" class="muted"></span>
+        <a href="app.html">Nazad na aplikaciju</a>
+    </div>
 </header>
 <main>
     <p class="muted">Samo administratori iz ADMIN_EMAILS. Nijedan poziv nije vidljiv korisnicima dok ga ne odobrite. FinAssistBH nije povezan s EU ni s organima vlasti. EU sadržaj: CC BY 4.0.</p>
     <div id="status" class="muted">Učitavanje...</div>
+    <div id="status-actions"></div>
     <div id="list"></div>
 </main>
 <script>
 const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
 const API_BASE = IS_LOCAL ? 'http://127.0.0.1:8000' : 'https://eu-funds-and-grants-ai.onrender.com';
+const AUTH_NEXT = 'auth.html?next=admin.html';
 const token = localStorage.getItem('finassist_token');
 
 function escapeHtml(text) {
@@ -45,6 +53,62 @@ function escapeHtml(text) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;')
         .replace(/'/g, '&#39;');
+}
+
+function showSessionEmail() {
+    const emailEl = document.getElementById('session-email');
+    const email = localStorage.getItem('finassist_email');
+    emailEl.textContent = email ? email : '';
+}
+
+function clearFinAssistSession() {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('finassist_')) keys.push(key);
+    }
+    keys.forEach((key) => localStorage.removeItem(key));
+    localStorage.removeItem('supabase_token');
+    localStorage.removeItem('user_email');
+}
+
+function setStatus(message) {
+    document.getElementById('status').textContent = message;
+}
+
+function clearStatusActions() {
+    document.getElementById('status-actions').replaceChildren();
+}
+
+function showLoginPrompt(message) {
+    setStatus(message);
+    clearStatusActions();
+    const link = document.createElement('a');
+    link.href = AUTH_NEXT;
+    link.className = 'button edit';
+    link.textContent = 'Prijava';
+    document.getElementById('status-actions').appendChild(link);
+}
+
+function showForbiddenPrompt() {
+    setStatus('Ovaj nalog nije u ADMIN_EMAILS');
+    clearStatusActions();
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'bad';
+    button.textContent = 'Odjava';
+    button.addEventListener('click', () => {
+        clearFinAssistSession();
+        window.location.href = AUTH_NEXT;
+    });
+    document.getElementById('status-actions').appendChild(button);
+}
+
+class ApiError extends Error {
+    constructor(message, status) {
+        super(message);
+        this.status = status;
+    }
 }
 
 async function api(path, options = {}) {
@@ -57,7 +121,10 @@ async function api(path, options = {}) {
         },
     });
     const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.detail || ('Greška ' + response.status));
+    if (!response.ok) {
+        const detail = typeof data.detail === 'string' ? data.detail : ('Greška ' + response.status);
+        throw new ApiError(detail, response.status);
+    }
     return data;
 }
 
@@ -98,44 +165,73 @@ function renderCall(call) {
 
 function cardEl(button) { return button.closest('.call'); }
 
+function handleApiError(error) {
+    if (error && error.status === 401) {
+        clearFinAssistSession();
+        showSessionEmail();
+        showLoginPrompt('Prijavite se kao administrator.');
+        return;
+    }
+    if (error && error.status === 403) {
+        showForbiddenPrompt();
+        return;
+    }
+    setStatus(error && error.message ? error.message : 'Greška pri učitavanju.');
+    clearStatusActions();
+}
+
 async function editCall(button) {
     const card = cardEl(button);
     const payload = {};
     card.querySelectorAll('[data-field]').forEach((input) => { payload[input.dataset.field] = input.value; });
-    await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/edit', { method:'POST', body: JSON.stringify(payload) });
-    await loadPending();
+    try {
+        await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/edit', { method:'POST', body: JSON.stringify(payload) });
+        await loadPending();
+    } catch (error) {
+        handleApiError(error);
+    }
 }
 
 async function approveCall(button) {
     const card = cardEl(button);
-    await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/approve', { method:'POST', body: JSON.stringify({ notes: '' }) });
-    await loadPending();
+    try {
+        await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/approve', { method:'POST', body: JSON.stringify({ notes: '' }) });
+        await loadPending();
+    } catch (error) {
+        handleApiError(error);
+    }
 }
 
 async function rejectCall(button) {
     const card = cardEl(button);
-    await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/reject', { method:'POST', body: JSON.stringify({ notes: '' }) });
-    await loadPending();
+    try {
+        await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/reject', { method:'POST', body: JSON.stringify({ notes: '' }) });
+        await loadPending();
+    } catch (error) {
+        handleApiError(error);
+    }
 }
 
 async function loadPending() {
-    const status = document.getElementById('status');
     const list = document.getElementById('list');
+    list.replaceChildren();
+    showSessionEmail();
     if (!token) {
-        status.textContent = 'Prijavite se kao administrator.';
+        showLoginPrompt('Prijavite se kao administrator.');
         return;
     }
     try {
         const me = await api('/auth/me');
         if (!me.is_admin) {
-            status.textContent = 'Samo administrator može pregledati pozive.';
+            showForbiddenPrompt();
             return;
         }
         const data = await api('/admin/pending');
-        status.textContent = data.calls.length ? (data.calls.length + ' poziva čeka pregled.') : 'Nema poziva na čekanju.';
+        clearStatusActions();
+        setStatus(data.calls.length ? (data.calls.length + ' poziva čeka pregled.') : 'Nema poziva na čekanju.');
         list.innerHTML = data.calls.map(renderCall).join('');
     } catch (error) {
-        status.textContent = error.message;
+        handleApiError(error);
     }
 }
 
