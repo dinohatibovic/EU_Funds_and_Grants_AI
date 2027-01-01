@@ -28,6 +28,7 @@ with `/render.yaml`.
 | `DATABASE_URL` | Production | PostgreSQL connection |
 | `WEB_CONCURRENCY` | Yes | Keep at `1` for current process-local state |
 | `GEMINI_MODEL` | Optional | Generation model, default `gemini-3.5-flash-lite` |
+| `GEMINI_TIMEOUT_MS` | Optional | Gemini HTTP timeout in milliseconds, default `60000` |
 | `ADMIN_EMAILS` | Production | Comma-separated admin emails allowed to call `POST /ingest` |
 | `DB_PATH` | Optional | SQLite path for local development only |
 | `RATE_LIMIT_REQUESTS` | Optional | Request limit |

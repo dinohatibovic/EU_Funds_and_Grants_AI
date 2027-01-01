@@ -183,9 +183,10 @@ class _CapturingGenAI:
         self.prompt = ""
         self.calls = 0
 
-    def generate(self, prompt):
+    def generate(self, prompt, system_prompt=None):
         self.calls += 1
         self.prompt = prompt
+        self.system_prompt = system_prompt
         return (
             "Otvoren je TRA EXPERTNET. "
             "Izvor: https://tra.ba/poziv"

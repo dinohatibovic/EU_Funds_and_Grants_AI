@@ -55,7 +55,19 @@ def health_check():
         "vector_backend": "pgvector" if config.DATABASE_URL else "sqlite",
         "database": "connected" if store else "disconnected",
         "db_type": "postgresql" if config.DATABASE_URL else "sqlite",
-        "ai_engine": "ready" if ai_services.embedding_client else "offline",
+        "ai_engine": (
+            "ready"
+            if (
+                ai_services.embedding_client
+                and getattr(
+                    ai_services.embedding_client,
+                    "client",
+                    ai_services.embedding_client,
+                )
+                is not None
+            )
+            else "offline"
+        ),
         "grants_total": len(grants_cache),
         "grants_in_vector_db": vector_docs,
         "grants_urgent_30d": len(urgent),

@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Gemini embedding and generation clients now use an HTTP timeout
+  (`GEMINI_TIMEOUT_MS`, default 60000). Search and AI-answer endpoints run
+  blocking Gemini and database work in a thread pool.
+
 ### Changed
 
 - Web-stack dependencies now have upper bounds (`fastapi`, `uvicorn`,
@@ -14,6 +20,12 @@ versions follow [Semantic Versioning](https://semver.org/).
   so Render and CI resolve the same versions. Regenerate with
   `make constraints`. The Render `buildCommand` change applies on the next
   deploy.
+- Retrieved grant context is passed to Gemini as delimited untrusted data;
+  grounding rules travel in `system_instruction`.
+- Missing `GEMINI_API_KEY` no longer aborts GenAI client construction.
+  `/ai-answer` returns 503 while generation is unavailable.
+- Production grant retrieval computes cosine distance in PostgreSQL/pgvector
+  instead of transferring every embedding to Python.
 
 ### Fixed
 

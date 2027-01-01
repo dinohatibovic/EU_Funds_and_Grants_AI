@@ -88,7 +88,7 @@ class DummyGenAIClient:
     def __init__(self):
         self.calls = 0
 
-    def generate(self, prompt):
+    def generate(self, prompt, system_prompt=None):
         self.calls += 1
         assert "digitalizacija MSP ZDK" in prompt
         return "Testni verificirani AI odgovor."

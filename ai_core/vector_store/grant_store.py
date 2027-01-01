@@ -67,6 +67,17 @@ def decode_embedding(value: Any) -> list[float]:
     return []
 
 
+def _safe_cosine_distance(value) -> float:
+    """pgvector cosine distance; NaN/Inf (npr. nulti vektori) tretiraj kao 1."""
+    try:
+        distance = float(value)
+    except (TypeError, ValueError):
+        return 1.0
+    if math.isnan(distance) or math.isinf(distance):
+        return 1.0
+    return distance
+
+
 def cosine_similarity(left: list[float], right: list[float]) -> float:
     if not left or not right or len(left) != len(right):
         return 0.0
@@ -139,14 +150,24 @@ class GrantVectorStore:
     def get(self, ids=None, include=None):
         include = include or ["documents", "metadatas"]
         with db_ctx() as (conn, cursor_factory):
-            rows = db_exec(
-                conn,
-                cursor_factory,
-                """
-                SELECT call_id, document_text, metadata, embedding
-                FROM call_embeddings
-                """,
-            ).fetchall()
+            if "embeddings" in include:
+                rows = db_exec(
+                    conn,
+                    cursor_factory,
+                    """
+                    SELECT call_id, document_text, metadata, embedding
+                    FROM call_embeddings
+                    """,
+                ).fetchall()
+            else:
+                rows = db_exec(
+                    conn,
+                    cursor_factory,
+                    """
+                    SELECT call_id, document_text, metadata
+                    FROM call_embeddings
+                    """,
+                ).fetchall()
         records = [_row_to_dict(row) for row in rows]
         if ids:
             wanted = set(ids)
@@ -359,6 +380,32 @@ class GrantVectorStore:
 
     def query(self, query_embeddings, n_results=5):
         query_vector = (query_embeddings or [[]])[0]
+        limit = max(1, n_results)
+        if config.DATABASE_URL:
+            return self._query_postgres(query_vector, limit)
+        return self._query_sqlite(query_vector, limit)
+
+    def _empty_query_result(self):
+        return {
+            "ids": [[]],
+            "documents": [[]],
+            "metadatas": [[]],
+            "distances": [[]],
+        }
+
+    def _format_query_result(self, scored, limit):
+        scored.sort(key=lambda item: item[0], reverse=True)
+        top = scored[:limit] if scored else []
+        if not top:
+            return self._empty_query_result()
+        return {
+            "ids": [[item[1] for item in top]],
+            "documents": [[item[2] for item in top]],
+            "metadatas": [[item[3] for item in top]],
+            "distances": [[1.0 - item[0] for item in top]],
+        }
+
+    def _query_sqlite(self, query_vector, limit):
         scored = []
         for call_id, embedding, document, metadata in self._all_vectors():
             scored.append(
@@ -369,13 +416,71 @@ class GrantVectorStore:
                     metadata,
                 )
             )
-        scored.sort(key=lambda item: item[0], reverse=True)
-        top = scored[: max(1, n_results)] if scored else []
+        return self._format_query_result(scored, limit)
+
+    def _query_postgres(self, query_vector, limit):
+        unusable_query = (
+            not query_vector
+            or len(query_vector) != EMBEDDING_DIMENSIONS
+            or all(float(value) == 0.0 for value in query_vector)
+        )
+        with db_ctx() as (conn, cursor_factory):
+            if unusable_query:
+                rows = db_exec(
+                    conn,
+                    cursor_factory,
+                    q("""
+                    SELECT call_id, document_text, metadata
+                    FROM call_embeddings
+                    """),
+                ).fetchall()
+                scored = []
+                for raw in rows:
+                    row = _row_to_dict(raw)
+                    scored.append(
+                        (
+                            0.0,
+                            row.get("call_id"),
+                            row.get("document_text") or "",
+                            _json_load(row.get("metadata"), {}),
+                        )
+                    )
+                return self._format_query_result(scored, limit)
+
+            encoded = encode_embedding(list(query_vector))
+            rows = db_exec(
+                conn,
+                cursor_factory,
+                q("""
+                SELECT call_id, document_text, metadata,
+                       (embedding <=> ?::vector) AS distance
+                FROM call_embeddings
+                ORDER BY distance
+                """),
+                (encoded,),
+            ).fetchall()
+
+        ranked = []
+        for raw in rows:
+            row = _row_to_dict(raw)
+            distance = _safe_cosine_distance(row.get("distance"))
+            ranked.append(
+                (
+                    distance,
+                    row.get("call_id"),
+                    row.get("document_text") or "",
+                    _json_load(row.get("metadata"), {}),
+                )
+            )
+        ranked.sort(key=lambda item: item[0])
+        top = ranked[:limit] if ranked else []
+        if not top:
+            return self._empty_query_result()
         return {
             "ids": [[item[1] for item in top]],
             "documents": [[item[2] for item in top]],
             "metadatas": [[item[3] for item in top]],
-            "distances": [[1.0 - item[0] for item in top]],
+            "distances": [[item[0] for item in top]],
         }
 
     def query_hybrid(
