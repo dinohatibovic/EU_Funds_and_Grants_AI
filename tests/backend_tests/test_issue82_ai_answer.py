@@ -155,6 +155,7 @@ def test_build_grant_results_normalizes_metadata():
         "relevance": "",
         "verified_score": None,
         "source_priority": 80,
+        "last_checked_at": None,
     }]
 
 

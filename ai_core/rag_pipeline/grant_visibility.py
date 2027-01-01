@@ -131,6 +131,14 @@ def is_user_visible_grant(
     if is_expired_grant(record, today=today):
         return False
 
+    verification_status = str(record.get("verification_status") or "").strip().lower()
+    if verification_status and verification_status != "approved":
+        return False
+
+    lifecycle_status = str(record.get("lifecycle_status") or "").strip().lower()
+    if lifecycle_status == "closed":
+        return False
+
     return True
 
 

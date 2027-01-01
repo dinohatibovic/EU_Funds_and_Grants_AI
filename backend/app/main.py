@@ -16,7 +16,9 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from backend.app.api import auth, grants, search, system, webhooks
 from backend.app.core import config, rate_limit
 from backend.app.core.database import init_user_db
+from backend.app.db.migrate import migrate_catalog
 from backend.app.services import ai as ai_services
+from backend.app.services.catalog import auto_close_expired_calls, import_grants_from_file
 from contextlib import asynccontextmanager
 
 # --- KONFIGURACIJA LOGOVANJA ---
@@ -76,6 +78,18 @@ async def lifespan(app: FastAPI):
         config.use_sqlite_fallback()
         init_user_db()
         logger.info("✅ SQLite fallback baza korisnika inicijalizovana.")
+
+    try:
+        migrate_catalog()
+        if config.GRANTS_FILE.exists():
+            import_grants_from_file(config.GRANTS_FILE)
+        auto_close_expired_calls()
+        logger.info("✅ Katalog poziva migriran i usklađen.")
+    except Exception as e:
+        if config.is_production():
+            logger.critical("❌ Katalog poziva nije mogao biti pripremljen (%s).", e)
+            raise
+        logger.warning("⚠️ Katalog poziva nije dostupan (%s) — nastavljam s JSON fallbackom.", e)
 
     ai_services.load_grants_cache()
 

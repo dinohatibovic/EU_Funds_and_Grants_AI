@@ -51,6 +51,7 @@ def health_check():
         "git_commit": config.GIT_COMMIT,
         "chroma_collection": DEFAULT_CHROMA_COLLECTION,
         "chroma_documents": chroma_docs,
+        "vector_backend": "pgvector" if config.DATABASE_URL else "sqlite",
         "database": "connected" if ai_services.chroma_client else "disconnected",
         "db_type": "postgresql" if config.DATABASE_URL else "sqlite",
         "ai_engine": "ready" if ai_services.embedding_client else "offline",
