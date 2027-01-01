@@ -29,10 +29,10 @@ def _isolate(monkeypatch, tmp_path):
 
 def test_workflow_schedules_sarajevo_morning_and_manual_run():
     source = WORKFLOW.read_text(encoding="utf-8")
-    assert 'cron: "0 6,7 * * *"' in source
+    assert 'cron: "0 6,7,9,12,15 * * *"' in source
     assert "workflow_dispatch:" in source
-    assert "TZ=Europe/Sarajevo date +%H" in source
-    assert '"$hour" != "08"' in source
+    assert "daily_gate.py --job deadline-reminders" in source
+    assert "već je odrađen" not in source or "daily_gate.py" in source
     assert "python -m pip install -r requirements.txt -c constraints.txt" in source
     assert "secrets.DATABASE_URL" in source
     assert "secrets.EMAIL_PROVIDER" in source

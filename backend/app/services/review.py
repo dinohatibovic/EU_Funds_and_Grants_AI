@@ -246,6 +246,25 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
     return call_to_grant_record(_row(updated))
 
 
+def bulk_review(call_ids: list[str], reviewer: str, decision: str, notes: str = "") -> dict[str, Any]:
+    if decision not in {"approve", "reject"}:
+        raise ValueError("Odluka mora biti approve ili reject.")
+    updated = []
+    missing = []
+    for call_id in call_ids:
+        cleaned = str(call_id or "").strip()
+        if not cleaned:
+            continue
+        try:
+            if decision == "approve":
+                updated.append(approve_call(cleaned, reviewer, notes))
+            else:
+                updated.append(reject_call(cleaned, reviewer, notes))
+        except KeyError:
+            missing.append(cleaned)
+    return {"updated": updated, "missing": missing, "count": len(updated)}
+
+
 def reject_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]:
     with db_ctx() as (conn, cursor_factory):
         row = db_exec(

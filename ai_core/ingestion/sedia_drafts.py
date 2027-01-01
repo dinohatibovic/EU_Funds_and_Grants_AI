@@ -1,0 +1,158 @@
+"""Turn official SEDIA records into unpublished draft calls."""
+
+from __future__ import annotations
+
+from datetime import date, datetime, timezone
+from typing import Any, Iterable
+from urllib.parse import quote
+
+from ai_core.rag_pipeline.ingestion.sedia_adapter import (
+    SediaAdapterError,
+    sedia_record_to_grant_metadata,
+)
+
+BIH_PROGRAMME_HINTS = (
+    "horizon",
+    "life",
+    "interreg",
+    "creative europe",
+    "creative_europe",
+    "erasmus",
+    "digital europe",
+    "digital_europe",
+    "single market",
+    "smp",
+    "cosme",
+)
+PORTAL_TOPIC = (
+    "https://ec.europa.eu/info/funding-tenders/opportunities/"
+    "portal/screen/opportunities/topic-details/"
+)
+
+
+def programme_relevant(category: str) -> bool:
+    haystack = (category or "").casefold()
+    return any(hint in haystack for hint in BIH_PROGRAMME_HINTS)
+
+
+def official_topic_url(record_id: str, raw_url: str = "") -> str:
+    url = (raw_url or "").strip()
+    if url.startswith("https://") and "europa.eu" in url:
+        return url
+    identifier = (record_id or "").strip()
+    if not identifier:
+        return ""
+    return PORTAL_TOPIC + quote(identifier, safe="-_.")
+
+
+def _countries(record: dict[str, Any]) -> list[str]:
+    metadata = record.get("metadata") if isinstance(record.get("metadata"), dict) else {}
+    values: list[str] = []
+    for key in ("countries", "eligibleCountries", "country"):
+        raw = metadata.get(key)
+        if isinstance(raw, list):
+            values.extend(str(item) for item in raw if item)
+        elif raw:
+            values.append(str(raw))
+    return values
+
+
+def bih_not_excluded(record: dict[str, Any]) -> bool:
+    countries = [item.casefold() for item in _countries(record)]
+    if not countries:
+        return True
+    blocked_only = all(
+        token in {"us", "usa", "united states", "china", "cn"}
+        for token in countries
+    )
+    if blocked_only:
+        return False
+    allowed = (
+        "ba",
+        "bih",
+        "bosnia",
+        "western balkans",
+        "associated",
+        "eu",
+        "horizon",
+    )
+    return any(any(token in country for token in allowed) for country in countries)
+
+
+def sedia_record_to_draft(
+    record: dict[str, Any],
+    *,
+    today: date | None = None,
+) -> dict[str, Any] | None:
+    try:
+        meta = sedia_record_to_grant_metadata(record)
+    except SediaAdapterError:
+        return None
+    if str(meta.status or "").lower() != "open":
+        return None
+    if not programme_relevant(meta.category):
+        return None
+    if not bih_not_excluded(record):
+        return None
+    deadline = meta.deadline
+    as_of = today or datetime.now(timezone.utc).date()
+    if isinstance(deadline, datetime):
+        deadline = deadline.date()
+    if isinstance(deadline, date) and deadline < as_of:
+        return None
+    url = official_topic_url(meta.id, meta.url)
+    if not url:
+        return None
+    deadline_text = deadline.isoformat() if isinstance(deadline, date) else ""
+    quote_bits = [meta.title]
+    if deadline_text:
+        quote_bits.append(deadline_text)
+    if meta.budget:
+        quote_bits.append(str(meta.budget))
+    quote = " | ".join(quote_bits)
+    return {
+        "title": meta.title,
+        "url": url,
+        "source_url": url,
+        "institution": "European Commission Funding & Tenders Portal",
+        "deadline": deadline_text,
+        "amount": str(meta.budget or ""),
+        "beneficiaries": "",
+        "sectors": "",
+        "region": "",
+        "description": (meta.description or "")[:2000],
+        "fields": {
+            "title": {"value": meta.title, "quote": meta.title, "confidence": 0.95},
+            "deadline": {
+                "value": deadline_text,
+                "quote": deadline_text or quote,
+                "confidence": 0.9 if deadline_text else 0,
+            },
+            "amount": {
+                "value": str(meta.budget or ""),
+                "quote": str(meta.budget or quote),
+                "confidence": 0.85 if meta.budget else 0,
+            },
+            "institution": {
+                "value": "European Commission Funding & Tenders Portal",
+                "quote": "European Commission",
+                "confidence": 0.8,
+            },
+        },
+        "note": "Izvor: EU Funding & Tenders Portal. CC BY 4.0. FinAssistBH nije povezan s EU.",
+    }
+
+
+def drafts_from_sedia_records(
+    records: Iterable[dict[str, Any]],
+    *,
+    today: date | None = None,
+) -> list[dict[str, Any]]:
+    drafts = []
+    for record in records:
+        if not isinstance(record, dict):
+            continue
+        draft = sedia_record_to_draft(record, today=today)
+        if draft:
+            drafts.append(draft)
+    return drafts

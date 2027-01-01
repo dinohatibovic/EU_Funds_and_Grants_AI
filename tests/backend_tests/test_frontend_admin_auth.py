@@ -32,6 +32,10 @@ def test_admin_html_offers_login_and_logout_in_bosnian():
     assert "Odobri" in source
     assert "Odbij" in source
     assert "/admin/drafts" in source
+    assert "Odaberi sve" in source
+    assert "Odobri odabrane" in source
+    assert "/admin/calls/bulk-approve" in source
+    assert "filter-deadline" in source
 
 
 def test_auth_html_keeps_working_template_strings_and_safe_next():
