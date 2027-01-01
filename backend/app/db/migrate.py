@@ -22,6 +22,7 @@ MIGRATION_AI_USAGE = "003_ai_daily_usage"
 MIGRATION_CALENDAR_PUSH = "004_calendar_push"
 MIGRATION_HARVEST_QUEUE = "005_harvest_queue"
 MIGRATION_HARVEST_RLS = "006_harvest_rls"
+MIGRATION_HARVEST_STATE = "007_harvest_state"
 
 
 def _is_postgres() -> bool:
@@ -377,6 +378,14 @@ def migrate_catalog() -> None:
         else:
             logger.info("Catalog migration %s already applied.", MIGRATION_HARVEST_RLS)
 
+        state_applied = _migration_applied(conn, cursor_factory, MIGRATION_HARVEST_STATE)
+        _create_harvest_tables(conn, cursor_factory)
+        if not state_applied:
+            _mark_applied(conn, cursor_factory, MIGRATION_HARVEST_STATE)
+            logger.info("Catalog migration %s applied.", MIGRATION_HARVEST_STATE)
+        else:
+            logger.info("Catalog migration %s already applied.", MIGRATION_HARVEST_STATE)
+
 
 def _create_profile_tables(conn, cursor_factory) -> None:
     if _is_postgres():
@@ -482,6 +491,7 @@ def catalog_table_names() -> tuple[str, ...]:
         "push_subscriptions",
         "harvest_queue",
         "job_runs",
+        "harvest_state",
     )
 
 
@@ -597,6 +607,13 @@ def _create_harvest_tables(conn, cursor_factory) -> None:
             PRIMARY KEY (job_name, run_date)
         )
         """,
+        f"""
+        CREATE TABLE IF NOT EXISTS harvest_state (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL,
+            updated_at {timestamp}
+        )
+        """,
         "CREATE INDEX IF NOT EXISTS idx_harvest_queue_status ON harvest_queue (status, priority)",
     ]
     for statement in statements:
@@ -613,7 +630,7 @@ def _enable_harvest_rls(conn, cursor_factory) -> None:
     """
     if not _is_postgres():
         return
-    for table in ("harvest_queue", "job_runs"):
+    for table in ("harvest_queue", "job_runs", "harvest_state"):
         db_exec(
             conn,
             cursor_factory,

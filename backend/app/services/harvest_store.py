@@ -149,6 +149,41 @@ def mark_queue_retry(item_id: str, error: str) -> None:
         )
 
 
+def get_harvest_state(key: str) -> str:
+    with db_ctx() as (conn, cursor_factory):
+        row = db_exec(
+            conn,
+            cursor_factory,
+            q("SELECT value FROM harvest_state WHERE key = ?"),
+            (key,),
+        ).fetchone()
+    return str(_row(row).get("value") or "")
+
+
+def set_harvest_state(key: str, value: str) -> None:
+    with db_ctx() as (conn, cursor_factory):
+        existing = db_exec(
+            conn,
+            cursor_factory,
+            q("SELECT key FROM harvest_state WHERE key = ?"),
+            (key,),
+        ).fetchone()
+        if existing:
+            db_exec(
+                conn,
+                cursor_factory,
+                q("UPDATE harvest_state SET value = ?, updated_at = ? WHERE key = ?"),
+                (value, utc_now_iso(), key),
+            )
+            return
+        db_exec(
+            conn,
+            cursor_factory,
+            q("INSERT INTO harvest_state (key, value, updated_at) VALUES (?, ?, ?)"),
+            (key, value, utc_now_iso()),
+        )
+
+
 def queue_counts() -> dict[str, int]:
     with db_ctx() as (conn, cursor_factory):
         rows = db_exec(

@@ -5,14 +5,23 @@ from __future__ import annotations
 from datetime import date
 from pathlib import Path
 
-from ai_core.ingestion.sedia_drafts import drafts_from_sedia_records
+from ai_core.ingestion.sedia_drafts import (
+    bih_open_forthcoming_query,
+    drafts_from_sedia_records,
+    programme_relevant,
+)
 from ai_core.rag_pipeline.grant_visibility import is_user_visible_grant
 from backend.app.core import config
 from backend.app.db.migrate import migrate_catalog
 from backend.app.services.catalog import get_catalog_grant
-from backend.app.services.harvest_store import job_already_ran, mark_job_ran, queue_counts
+from backend.app.services.harvest_store import (
+    get_harvest_state,
+    job_already_ran,
+    mark_job_ran,
+    queue_counts,
+)
 from infrastructure.scripts.daily_gate import main as daily_gate_main
-from infrastructure.scripts.harvest_calls import run_harvest
+from infrastructure.scripts.harvest_calls import SEDIA_CURSOR_KEY, run_harvest
 
 LISTING = Path(__file__).resolve().parents[1] / "monitor_tests" / "fixtures" / "listing.html"
 LISTING_HTML = LISTING.read_text(encoding="utf-8")
@@ -184,6 +193,113 @@ def test_sedia_fixture_creates_only_open_relevant_drafts():
     assert drafts[0]["url"].startswith("https://ec.europa.eu/")
     assert drafts[0]["deadline"] == "2027-06-30"
     assert "CC BY 4.0" in drafts[0]["note"]
+    assert programme_relevant("43108390") is True
+    query = bih_open_forthcoming_query(today=date(2027, 1, 1))
+    must = query["bool"]["must"]
+    assert {"terms": {"status": ["31094501", "31094502"]}} in must
+    assert any("frameworkProgramme" in item.get("terms", {}) for item in must)
+
+
+def _horizon_record(reference: str, title: str) -> dict:
+    return {
+        "reference": reference,
+        "summary": title,
+        "url": f"https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/{reference}",
+        "metadata": {
+            "title": [title],
+            "identifier": [reference],
+            "frameworkProgramme": ["43108390"],
+            "status": ["31094502"],
+            "deadlineDate": ["2027-06-30T17:00:00Z"],
+        },
+    }
+
+
+def test_sedia_max_pages_keeps_listing_drafts_and_resumes(monkeypatch, tmp_path):
+    _isolate(monkeypatch, tmp_path)
+    pages = {
+        1: [_horizon_record("HORIZON-PAGE-1", "Clean hydrogen valleys for Western Balkans")],
+        2: [_horizon_record("HORIZON-PAGE-2", "Digital Europe cybersecurity scholarships")],
+    }
+
+    def fetch(max_pages, today=None):
+        start = int(get_harvest_state(SEDIA_CURSOR_KEY) or "1")
+        records = []
+        page = start
+        fetched = 0
+        while fetched < max_pages and page in pages:
+            records.extend(pages[page])
+            page += 1
+            fetched += 1
+        next_page = page if page in pages or page <= 2 else 1
+        if page > 2:
+            next_page = 1
+        return records, {
+            "start_page": start,
+            "pages_fetched": fetched,
+            "next_page": next_page,
+            "termination_reason": "max_pages" if next_page != 1 else "short_page",
+        }
+
+    first = run_harvest(
+        fetch_page=_fetch,
+        extractor=_extract,
+        sedia_fetch=fetch,
+        include_sedia=True,
+        max_listings=1,
+        max_pages=10,
+        max_ai_calls=10,
+        max_sedia_pages=1,
+        delay=0,
+        today=date(2027, 1, 1),
+        config=_config(),
+    )
+    assert len(first["created"]) == 2
+    assert first["sedia_created"] == 1
+    assert first["sedia_progress"]["termination_reason"] == "max_pages"
+    assert get_harvest_state(SEDIA_CURSOR_KEY) == "2"
+
+    second = run_harvest(
+        fetch_page=_fetch,
+        extractor=_extract,
+        sedia_fetch=fetch,
+        include_sedia=True,
+        max_listings=1,
+        max_pages=10,
+        max_ai_calls=10,
+        max_sedia_pages=1,
+        delay=0,
+        today=date(2027, 1, 1),
+        config=_config(),
+    )
+    assert second["sedia_created"] == 1
+    assert get_harvest_state(SEDIA_CURSOR_KEY) == "1"
+    titles = {item["title"] for item in second["created"]}
+    assert "Digital Europe cybersecurity scholarships" in titles
+
+
+def test_sedia_failure_does_not_fail_listing_harvest(monkeypatch, tmp_path):
+    _isolate(monkeypatch, tmp_path)
+
+    def boom(max_pages, today=None):
+        raise RuntimeError("SEDIA pagination reached max_pages before deterministic completion")
+
+    result = run_harvest(
+        fetch_page=_fetch,
+        extractor=_extract,
+        sedia_fetch=boom,
+        include_sedia=True,
+        max_listings=1,
+        max_pages=10,
+        max_ai_calls=10,
+        delay=0,
+        today=date(2027, 1, 1),
+        config=_config(),
+    )
+    assert len(result["created"]) == 1
+    assert result["created"][0]["url"].startswith("https://tra.ba/")
+    assert result["sedia_created"] == 0
+    assert any(str(item.get("reason") or "").startswith("sedia_failed:") for item in result["skipped"])
 
 
 def test_daily_gate_runs_once_per_day(monkeypatch, tmp_path):
