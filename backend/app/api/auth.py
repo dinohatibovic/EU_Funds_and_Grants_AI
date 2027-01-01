@@ -74,4 +74,11 @@ async def auth_me(request: Request):
         row = db_exec(conn, cf, f"SELECT email, subscription_tier, created_at FROM users WHERE email = {ph()}", (email,)).fetchone()  # nosec B608 — ph() je placeholder, upit je parametrizovan
     if not row:
         raise HTTPException(status_code=404, detail="Korisnik ne postoji.")
-    return {"email": row["email"], "plan": row["subscription_tier"], "created_at": row["created_at"]}
+    from backend.app.core import config
+
+    return {
+        "email": row["email"],
+        "plan": row["subscription_tier"],
+        "created_at": row["created_at"],
+        "is_admin": config.is_admin_email(row["email"]),
+    }
