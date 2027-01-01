@@ -9,7 +9,7 @@ import unicodedata
 import uuid
 from functools import partial
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
@@ -19,17 +19,10 @@ from ai_core.rag_pipeline.grant_visibility import (
 from backend.app.api.schemas import (
     AIAnswerRequest,
     AIAnswerResponse,
-    DemoAIAnswerResponse,
-    DemoQuota,
     SearchRequest,
     SearchResponse,
 )
-from backend.app.core.rate_limit import (
-    consume_guest_quota,
-    derive_guest_client_key,
-    inspect_guest_quota,
-)
-from backend.app.core.security import get_current_admin, get_current_user
+from backend.app.core.security import get_current_admin, get_registered_query_user
 from backend.app.services import ai as ai_services
 from backend.app.services.ai_usage import (
     daily_limit_message,
@@ -866,7 +859,10 @@ async def manual_ingest(current_user: str = Depends(get_current_admin)):
 
 
 @router.post("/search", response_model=SearchResponse)
-async def search_endpoint(request: SearchRequest, current_user: str = Depends(get_current_user)):
+async def search_endpoint(
+    request: SearchRequest,
+    current_user: str = Depends(get_registered_query_user),
+):
     """
     Glavni endpoint za pretragu.
     1. Prima tekst.
@@ -1079,7 +1075,7 @@ async def _execute_ai_answer(
 @router.post("/ai-answer", response_model=AIAnswerResponse)
 async def ai_answer_endpoint(
     request: AIAnswerRequest,
-    current_user: str = Depends(get_current_user),
+    current_user: str = Depends(get_registered_query_user),
 ):
     """JWT-protected AI answer with a persistent free-tier daily quota."""
     usage = inspect_ai_usage(current_user)
@@ -1102,43 +1098,3 @@ async def ai_answer_endpoint(
     if should_count_ai_answer(result):
         record_ai_answer(current_user)
     return result
-
-
-@router.post("/demo/ai-answer", response_model=DemoAIAnswerResponse)
-async def demo_ai_answer_endpoint(
-    request: AIAnswerRequest,
-    http_request: Request,
-):
-    """Public rate-limited Guest Demo AI endpoint."""
-    client_key = derive_guest_client_key(http_request)
-    quota = inspect_guest_quota(client_key)
-
-    if not quota["allowed"]:
-        raise HTTPException(
-            status_code=429,
-            detail=(
-                "Demo limit je dostignut. "
-                "Registrujte se za nastavak pretrage."
-            ),
-            headers={
-                "Retry-After": str(quota["reset_after_seconds"]),
-            },
-        )
-
-    result = await _execute_ai_answer(request)
-    updated_quota = consume_guest_quota(client_key)
-
-    return DemoAIAnswerResponse(
-        answer=result.answer,
-        results=result.results,
-        sources=result.sources,
-        request_id=result.request_id,
-        processing_time=result.processing_time,
-        demo=DemoQuota(
-            limit=updated_quota["limit"],
-            remaining=updated_quota["remaining"],
-            reset_after_seconds=updated_quota[
-                "reset_after_seconds"
-            ],
-        ),
-    )

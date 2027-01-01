@@ -38,6 +38,10 @@ def test_workflow_schedules_sarajevo_morning_and_manual_run():
     assert "secrets.EMAIL_PROVIDER" in source
     assert "secrets.SMTP_HOST" in source
     assert "secrets.SMTP_PASSWORD" in source
+    assert "secrets.SMTP_USERNAME" in source
+    assert "secrets.SMTP_FROM" in source
+    assert "secrets.SMTP_FROM_NAME" in source
+    assert "secrets.BREVO_API_KEY" in source
     assert "Preskačem slanje podsjetnika: nedostaju tajne" in source
     assert "python infrastructure/scripts/send_reminders.py" in source
 
@@ -52,6 +56,10 @@ def test_script_skips_cleanly_without_secrets():
         "SMTP_USERNAME",
         "SMTP_PASSWORD",
         "SMTP_FROM",
+        "SMTP_FROM_NAME",
+        "BREVO_API_KEY",
+        "EMAIL_FROM_ADDRESS",
+        "EMAIL_FROM_NAME",
     ):
         env.pop(key, None)
     env["PYTHONPATH"] = str(ROOT)

@@ -83,12 +83,30 @@ def decode_jwt(token: str) -> dict:
 
 
 _http_bearer = HTTPBearer()
+_optional_bearer = HTTPBearer(auto_error=False)
+
+QUERY_REGISTRATION_REQUIRED = (
+    "Za slanje upita potrebna je besplatna registracija e-mailom."
+)
 
 
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials = Depends(_http_bearer),
 ) -> str:
     """JWT dependency — provjera Bearer tokena na zaštićenim endpointima."""
+    payload = decode_jwt(credentials.credentials)
+    return payload["sub"]
+
+
+async def get_registered_query_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(_optional_bearer),
+) -> str:
+    """Require a registered JWT before search or AI answers."""
+    if credentials is None or not str(credentials.credentials or "").strip():
+        raise HTTPException(
+            status_code=401,
+            detail=QUERY_REGISTRATION_REQUIRED,
+        )
     payload = decode_jwt(credentials.credentials)
     return payload["sub"]
 

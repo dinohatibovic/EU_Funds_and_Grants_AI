@@ -399,6 +399,19 @@
             white-space: pre-wrap;
             overflow-wrap: anywhere;
         }
+        .register-cta {
+            margin: 16px 0 8px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            background: var(--surface);
+            text-align: center;
+        }
+        .register-cta p {
+            margin: 0 0 10px;
+            color: var(--text);
+            font-size: 14px;
+        }
         .technical-details {
             margin-top: 10px;
             color: var(--text-muted);
@@ -547,11 +560,6 @@
             <span class="status-dot" id="statusDot" aria-hidden="true"></span>
             <span id="statusText">Provjera...</span>
             <span
-                id="guestDemoBadge"
-                hidden
-                style="font-size:11px;font-weight:600;color:#1a4b8c;background:#e8f0fe;padding:2px 8px;border-radius:999px;"
-            >Demo · 3 AI odgovora</span>
-            <span
                 id="freeUsageBadge"
                 hidden
                 style="font-size:11px;font-weight:600;color:#1a4b8c;background:#e8f0fe;padding:2px 8px;border-radius:999px;"
@@ -573,6 +581,12 @@
                 Trenutno nema potvrđenih otvorenih poziva. Iznosi, rokovi i
                 uslovi se ne prikazuju bez službenog izvora i ljudske provjere.
                 Pokušajte kasnije ili pratite službene stranice institucija.
+            </div>
+            <div class="register-cta" id="registerCta" hidden>
+                <p>Za slanje upita potrebna je besplatna registracija e-mailom.</p>
+                <a class="grant-action primary" href="auth.html?next=app.html">
+                    Registruj se besplatno – 3 AI odgovora dnevno
+                </a>
             </div>
             <div class="suggestions" id="suggestionList" role="list" aria-label="Prijedlozi pitanja">
                 <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Koji pozivi su trenutno otvoreni?</button>
@@ -685,20 +699,16 @@
         const HEALTH_CHECK_INTERVAL = 5 * 60 * 1000;
 
         // ============================================
-        // AUTHENTICATED OR EXPLICIT GUEST DEMO MODE
+        // AUTHENTICATED CHAT — registration required
         // ============================================
-        const _pageParams = new URLSearchParams(window.location.search);
+        const REGISTER_URL = 'auth.html?next=app.html';
         const _token = localStorage.getItem('finassist_token');
-        const _requestedDemo = _pageParams.get('mode') === 'demo';
-        const isDemoMode = !_token && _requestedDemo;
+        const isLoggedIn = Boolean(_token);
+        const AI_ENDPOINT = `${API_BASE}/ai-answer`;
 
-        if (!_token && !_requestedDemo) {
-            window.location.href = 'auth.html';
+        function goToRegistration() {
+            window.location.href = REGISTER_URL;
         }
-
-        const AI_ENDPOINT = isDemoMode
-            ? `${API_BASE}/demo/ai-answer`
-            : `${API_BASE}/ai-answer`;
 
         // ============================================
         // STATE
@@ -716,11 +726,11 @@
         const sendBtn     = document.getElementById('sendBtn');
         const statusDot   = document.getElementById('statusDot');
         const statusText  = document.getElementById('statusText');
-        const guestDemoBadge = document.getElementById('guestDemoBadge');
         const freeUsageBadge = document.getElementById('freeUsageBadge');
+        const registerCta = document.getElementById('registerCta');
 
-        if (isDemoMode && guestDemoBadge) {
-            guestDemoBadge.hidden = false;
+        if (!isLoggedIn && registerCta) {
+            registerCta.hidden = false;
         }
 
         function extractErrorDetail(errData, fallback) {
@@ -739,7 +749,7 @@
         }
 
         function updateFreeUsageBadge(usage) {
-            if (!freeUsageBadge || isDemoMode) return;
+            if (!freeUsageBadge || !isLoggedIn) return;
             if (!usage || !usage.limited || !Number.isInteger(usage.remaining)) {
                 freeUsageBadge.hidden = true;
                 return;
@@ -749,7 +759,7 @@
         }
 
         async function refreshFreeUsage() {
-            if (isDemoMode || !_token) return;
+            if (!isLoggedIn) return;
             try {
                 const res = await fetch(`${API_BASE}/me/usage`, {
                     headers: { 'Authorization': `Bearer ${_token}` }
@@ -810,6 +820,11 @@
         // SLANJE PORUKE
         // ============================================
         async function sendMessage() {
+            if (!isLoggedIn) {
+                goToRegistration();
+                return;
+            }
+
             const query = userInput.value.trim();
             if (!query || isWaiting) return;
 
@@ -855,32 +870,13 @@
                 if (!res.ok) {
                     const errData = await res.json().catch(() => ({}));
 
-                    if (res.status === 401 && !isDemoMode) {
+                    if (res.status === 401) {
                         localStorage.removeItem('finassist_token');
-                        window.location.href = 'auth.html';
+                        goToRegistration();
                         return;
                     }
 
-                    if (res.status === 429 && isDemoMode) {
-                        removeMessage(loadingId);
-                        const detail = extractErrorDetail(
-                            errData,
-                            'Demo limit je dostignut.'
-                        );
-
-                        addBotMessage(
-                            '<div class="ai-answer-text">' +
-                            escapeHtml(detail) +
-                            '</div>' +
-                            '<div class="grant-actions">' +
-                            '<a class="grant-action primary" ' +
-                            'href="auth.html">Registrujte se</a>' +
-                            '</div>'
-                        );
-                        return;
-                    }
-
-                    if (res.status === 429 && !isDemoMode) {
+                    if (res.status === 429) {
                         removeMessage(loadingId);
                         const detail = extractErrorDetail(
                             errData,
@@ -925,31 +921,6 @@
                 removeMessage(loadingId);
                 displayResults(query, data);
                 refreshFreeUsage();
-
-                if (
-                    isDemoMode &&
-                    data.demo &&
-                    Number.isInteger(data.demo.remaining)
-                ) {
-                    const remaining = Math.max(
-                        0,
-                        data.demo.remaining
-                    );
-
-                    addBotMessage(
-                        '<div class="ai-answer-text">' +
-                        `Demo: preostalo AI odgovora: ${remaining}.` +
-                        '</div>' +
-                        (
-                            remaining === 0
-                                ? '<div class="grant-actions">' +
-                                  '<a class="grant-action primary" ' +
-                                  'href="auth.html">Registrujte se</a>' +
-                                  '</div>'
-                                : ''
-                        )
-                    );
-                }
 
             } catch (err) {
                 removeMessage(loadingId);
@@ -1390,6 +1361,10 @@
         }
 
         function askSuggestion(btn) {
+            if (!isLoggedIn) {
+                goToRegistration();
+                return;
+            }
             userInput.value = btn.textContent.trim();
             autoResizeInput();
             sendBtn.disabled = false;

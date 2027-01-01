@@ -15,9 +15,15 @@
 - [ ] `JWT_SECRET` is stable and configured outside the repository.
 - [ ] `DATABASE_URL` points to the production PostgreSQL database.
 - [ ] Optional `FREE_DAILY_AI_LIMIT` (default 3) for free registered users.
-- [ ] GitHub Actions secrets for deadline reminders: `DATABASE_URL`,
-      `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_FROM` (or `SMTP_USERNAME`),
-      and `SMTP_PASSWORD` / `SMTP_PORT` as required by the mail provider.
+- [ ] GitHub Actions secrets for deadline reminders (Gmail SMTP):
+      `DATABASE_URL`, `EMAIL_PROVIDER=smtp`, `SMTP_HOST=smtp.gmail.com`,
+      `SMTP_PORT=587`, `SMTP_USERNAME`, `SMTP_PASSWORD` (Google App Password),
+      `SMTP_FROM`, and optional `SMTP_FROM_NAME` / `EMAIL_FROM_NAME`
+      (default `GrantAsistent`).
+- [ ] Render free plan blocks outbound SMTP 465/587, so in-app reminder
+      mail from the web service will not send over SMTP. GitHub Actions
+      can still send. Optional `EMAIL_PROVIDER=brevo` remains available
+      if HTTPS sending from Render is needed later.
 - [ ] `WEB_CONCURRENCY=1` is retained while using process-local state.
 - [ ] Python runtime settings match the deployed application.
 - [ ] The Render start command launches `backend.app.main:app`.

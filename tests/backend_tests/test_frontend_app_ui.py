@@ -152,8 +152,20 @@ def test_profile_fields_keep_ids_and_are_styled():
     assert "/me/usage" in source
     assert "pitch.html#cijene" in source
     assert "Pogledaj pakete" in source
-    assert "Demo · 3 AI odgovora" in source
+    assert "Demo · 3 AI odgovora" not in source
+    assert "demo/ai-answer" not in source
+    assert "Registruj se besplatno – 3 AI odgovora dnevno" in source
+    assert "auth.html?next=app.html" in source
+    assert "Za slanje upita potrebna je besplatna registracija e-mailom." in source
     assert "refreshFreeUsage()" in source
+    pitch = PITCH_HTML.read_text(encoding="utf-8")
+    assert "Besplatna registracija e-mailom – 3 AI odgovora dnevno" in pitch
+    auth = AUTH_HTML.read_text(encoding="utf-8")
+    index = INDEX_HTML.read_text(encoding="utf-8")
+    assert "app.html?mode=demo" not in auth
+    assert "app.html?mode=demo" not in index
+    assert "Isprobaj demo" not in auth
+    assert "Isprobaj demo" not in index
 
 
 def test_auth_and_index_headers_drop_eu_badge():
