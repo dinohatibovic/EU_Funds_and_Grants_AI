@@ -174,6 +174,11 @@
         }
         .badge-kind { background: var(--gold-soft); color: #6b5300; }
         .badge-place { background: var(--primary-soft); color: var(--primary); }
+        .badge-featured {
+            background: transparent; color: var(--navy);
+            border: 1px solid rgba(0, 35, 149, 0.28);
+        }
+        .call-card.featured { border-color: rgba(0, 35, 149, 0.28); }
         .call-card h2 { font-size: 18px; line-height: 1.35; margin-bottom: 8px; }
         .meta-line { font-size: 13px; color: var(--text-soft); margin-top: 4px; line-height: 1.45; }
         .meta-line strong { color: var(--text); font-weight: 600; }
@@ -353,6 +358,7 @@
                     <label>
                         <span class="sr-only">Sortiraj</span>
                         <select class="sort-select" id="sortSelect">
+                            <option value="recommended">Preporučeno</option>
                             <option value="newest">Najnoviji</option>
                             <option value="deadline">Rok najbliži</option>
                             <option value="amount">Iznos</option>
@@ -535,6 +541,46 @@
             return 'javni';
         }
 
+        function isFeatured(grant) {
+            const value = grant && grant.featured;
+            if (typeof value === 'string') {
+                return ['1', 'true', 'yes', 'da'].indexOf(value.trim().toLowerCase()) !== -1;
+            }
+            return Boolean(value) || String((grant && grant.catalog_group) || '') === 'featured';
+        }
+
+        function isUpcoming(grant) {
+            const status = String((grant && grant.status) || '').trim().toLowerCase();
+            const lifecycle = String((grant && grant.lifecycle_status) || '').trim().toLowerCase();
+            return status === 'u_pripremi' || status === 'upcoming' || lifecycle === 'upcoming';
+        }
+
+        function catalogGroup(grant) {
+            if (isFeatured(grant)) {
+                return 'featured';
+            }
+            const stamped = String((grant && grant.catalog_group) || '').trim().toLowerCase();
+            if (stamped === 'domestic' || stamped === 'international') {
+                return stamped;
+            }
+            const kind = callKind(grant);
+            if (kind === 'eu' || kind === 'medjunarodni') {
+                return 'international';
+            }
+            const institution = String((grant && grant.institution) || '').toLowerCase();
+            if (/funding & tenders|european commission/.test(institution)) {
+                return 'international';
+            }
+            return 'domestic';
+        }
+
+        function catalogGroupRank(grant) {
+            const group = catalogGroup(grant);
+            if (group === 'featured') return 0;
+            if (group === 'domestic') return 1;
+            return 2;
+        }
+
         function audienceKeys(grant) {
             const raw = []
                 .concat(Array.isArray(grant && grant.beneficiary_types) ? grant.beneficiary_types : [])
@@ -635,6 +681,14 @@
         function sortGrants(grants, sortKey) {
             const list = Array.isArray(grants) ? grants.slice() : [];
             list.sort((left, right) => {
+                const groupDiff = catalogGroupRank(left) - catalogGroupRank(right);
+                if (groupDiff) {
+                    return groupDiff;
+                }
+                const upcomingDiff = Number(isUpcoming(left)) - Number(isUpcoming(right));
+                if (upcomingDiff) {
+                    return upcomingDiff;
+                }
                 if (sortKey === 'deadline') {
                     const leftDays = daysUntilDeadline(left.deadline, '1970-01-01');
                     const rightDays = daysUntilDeadline(right.deadline, '1970-01-01');
@@ -722,7 +776,7 @@
         const state = {
             grants: [],
             filters: defaultFilters(),
-            sortKey: 'newest',
+            sortKey: 'recommended',
             view: 'list',
             saved: loadSaved()
         };
@@ -884,11 +938,18 @@
             const today = todayIsoDate();
             grants.forEach((grant) => {
                 const card = document.createElement('article');
-                card.className = 'call-card';
+                card.className = isFeatured(grant) ? 'call-card featured' : 'call-card';
 
                 const main = document.createElement('div');
                 const badges = document.createElement('div');
                 badges.className = 'badges';
+
+                if (isFeatured(grant)) {
+                    const featuredBadge = document.createElement('span');
+                    featuredBadge.className = 'badge badge-featured';
+                    featuredBadge.textContent = 'Izdvojeno';
+                    badges.appendChild(featuredBadge);
+                }
 
                 const kindBadge = document.createElement('span');
                 kindBadge.className = 'badge badge-kind';

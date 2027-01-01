@@ -95,9 +95,63 @@
         return count + ' potvrđenih otvorenih poziva';
     }
 
+    function isFeatured(grant) {
+        const value = grant && grant.featured;
+        if (typeof value === 'string') {
+            return ['1', 'true', 'yes', 'da'].indexOf(value.trim().toLowerCase()) !== -1;
+        }
+        return Boolean(value) || String((grant && grant.catalog_group) || '') === 'featured';
+    }
+
+    function isUpcoming(grant) {
+        const status = String((grant && grant.status) || '').trim().toLowerCase();
+        const lifecycle = String((grant && grant.lifecycle_status) || '').trim().toLowerCase();
+        return status === 'u_pripremi' || status === 'upcoming' || lifecycle === 'upcoming';
+    }
+
+    function isInternational(grant) {
+        const stamped = String((grant && grant.catalog_group) || '').trim().toLowerCase();
+        if (stamped === 'international') {
+            return true;
+        }
+        if (stamped === 'domestic' || stamped === 'featured') {
+            return false;
+        }
+        const category = String((grant && grant.category) || '').toLowerCase();
+        const title = String((grant && grant.title) || '').toLowerCase();
+        const url = String((grant && grant.url) || '').toLowerCase();
+        const institution = String((grant && grant.institution) || '').toLowerCase();
+        const combined = category + ' ' + title + ' ' + url + ' ' + institution;
+        if (/\bprivat/.test(combined)) {
+            return false;
+        }
+        if (
+            category.indexOf('eu') !== -1 ||
+            /horizont|horizon|erasmus|interreg|life programme|digitalna evropa|digital europe|single market|eic |europa\.eu|ec\.europa|funding & tenders|european commission/.test(combined)
+        ) {
+            return true;
+        }
+        return /undp|giz|ebrd|western balkans|švicar|svicar|swiss|niras/.test(combined);
+    }
+
+    function catalogGroupRank(grant) {
+        if (isFeatured(grant)) {
+            return 0;
+        }
+        return isInternational(grant) ? 2 : 1;
+    }
+
     function previewCalls(grants, todayIso, limit) {
         const list = Array.isArray(grants) ? grants.slice() : [];
         list.sort((left, right) => {
+            const groupDiff = catalogGroupRank(left) - catalogGroupRank(right);
+            if (groupDiff) {
+                return groupDiff;
+            }
+            const upcomingDiff = Number(isUpcoming(left)) - Number(isUpcoming(right));
+            if (upcomingDiff) {
+                return upcomingDiff;
+            }
             const leftDays = daysUntilDeadline(left && left.deadline, todayIso);
             const rightDays = daysUntilDeadline(right && right.deadline, todayIso);
             if (leftDays === null && rightDays === null) {
@@ -160,7 +214,13 @@
         listNode.replaceChildren();
         previewCalls(grants, todayIso, PREVIEW_LIMIT).forEach((grant) => {
             const item = root.document.createElement('article');
-            item.className = 'catalog-preview-card';
+            item.className = isFeatured(grant) ? 'catalog-preview-card featured' : 'catalog-preview-card';
+            if (isFeatured(grant)) {
+                const badge = root.document.createElement('span');
+                badge.className = 'catalog-preview-badge';
+                badge.textContent = 'Izdvojeno';
+                item.appendChild(badge);
+            }
             const title = root.document.createElement('h3');
             title.textContent = String((grant && grant.title) || 'Poziv');
             const meta = root.document.createElement('p');
@@ -223,6 +283,8 @@
         institutionLabel: institutionLabel,
         deadlineLabel: deadlineLabel,
         countLabel: countLabel,
+        isFeatured: isFeatured,
+        catalogGroupRank: catalogGroupRank,
         previewCalls: previewCalls,
         mountCatalogPreview: mountCatalogPreview,
     };

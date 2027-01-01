@@ -72,6 +72,8 @@ def test_pozivi_page_keeps_fa_branding_and_public_catalog():
     assert "Samo novi" in source
     assert "Ističe uskoro" in source
     assert "Poništi" in source
+    assert "Preporučeno" in source
+    assert "Izdvojeno" in source
     assert "finassist_saved_calls" in source
     assert "Dodaj u kalendar" in source
     assert "calendar.js" in source
@@ -101,6 +103,7 @@ def test_catalog_helpers_escape_filter_sort_and_export():
             "sectors": ["digitalization"],
             "regions": ["BiH"],
             "last_checked_at": "2027-01-01T00:21:45+00:00",
+            "featured": True,
         },
         {
             "id": "eu-1",
@@ -145,6 +148,8 @@ process.stdout.write(JSON.stringify({
   filteredIds: filteredLocal.map((grant) => grant.id),
   sortedDeadline: sortGrants(grants, 'deadline').map((grant) => grant.id),
   sortedAmount: sortGrants(grants, 'amount').map((grant) => grant.id),
+  recommended: sortGrants(grants, 'recommended').map((grant) => grant.id),
+  featured: isFeatured(grants[0]),
   csvHasHeader: csv.split('\\n')[0],
   csvHasTitle: csv.includes('TRA Tešanj EXPERTNET'),
   csvOmitsUnsafe: !csv.includes('javascript:alert(1)')
@@ -170,6 +175,80 @@ process.stdout.write(JSON.stringify({
     assert result["filteredIds"] == ["local_grant_009"]
     assert result["sortedDeadline"] == ["local_grant_009", "eu-1"]
     assert result["sortedAmount"][0] == "local_grant_009"
+    assert result["recommended"] == ["local_grant_009", "eu-1"]
+    assert result["featured"] is True
     assert result["csvHasHeader"].startswith("Naziv,Kategorija")
     assert result["csvHasTitle"] is True
     assert result["csvOmitsUnsafe"] is True
+
+
+def test_catalog_sort_keeps_featured_domestic_then_eu_and_upcoming_last():
+    helpers = _helpers()
+    grants = [
+        {
+            "id": "eu-soon",
+            "title": "Horizon Europe topic",
+            "category": "Horizon Europe",
+            "deadline": "2027-01-10",
+            "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/HORIZON-1",
+            "institution": "European Commission Funding & Tenders Portal",
+            "status": "otvoren",
+            "last_checked_at": "2027-01-02T00:00:00+00:00",
+        },
+        {
+            "id": "bih-later",
+            "title": "ZEDA refundacija",
+            "category": "Kantonalni (ZDK)",
+            "deadline": "2027-03-01",
+            "url": "https://zeda.ba/javni-pozivi/",
+            "status": "otvoren",
+            "last_checked_at": "2026-12-20T00:00:00+00:00",
+        },
+        {
+            "id": "bih-upcoming",
+            "title": "FMRPO najava",
+            "category": "Federalni",
+            "deadline": "2027-04-01",
+            "url": "https://javnipozivi.fmrpo.gov.ba/",
+            "status": "u_pripremi",
+            "lifecycle_status": "upcoming",
+            "last_checked_at": "2027-01-03T00:00:00+00:00",
+        },
+        {
+            "id": "local_grant_009",
+            "title": "TRA Tešanj EXPERTNET — sufinansiranje digitalizacije MMSP",
+            "category": "Lokalni (Tešanj)",
+            "deadline": "2027-01-28",
+            "url": "https://tra.ba/poziv",
+            "featured": True,
+            "status": "otvoren",
+            "last_checked_at": "2027-01-01T00:00:00+00:00",
+        },
+    ]
+    script = (
+        helpers
+        + "\nconst grants = "
+        + json.dumps(grants, ensure_ascii=False)
+        + """
+;
+process.stdout.write(JSON.stringify({
+  recommended: sortGrants(grants, 'recommended').map((grant) => grant.id),
+  deadline: sortGrants(grants, 'deadline').map((grant) => grant.id),
+  groups: grants.map((grant) => catalogGroup(grant))
+}));
+"""
+    )
+    result = _run_js(script)
+    assert result["recommended"] == [
+        "local_grant_009",
+        "bih-later",
+        "bih-upcoming",
+        "eu-soon",
+    ]
+    assert result["deadline"] == [
+        "local_grant_009",
+        "bih-later",
+        "bih-upcoming",
+        "eu-soon",
+    ]
+    assert result["groups"] == ["international", "domestic", "domestic", "featured"]

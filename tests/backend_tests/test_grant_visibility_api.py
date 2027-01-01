@@ -67,6 +67,11 @@ def test_list_endpoints_hide_stale_closed_and_unverified(
         "_grants_cache",
         cache,
     )
+    monkeypatch.setattr(
+        grants_api.ai_services,
+        "ensure_grants_cache",
+        lambda: None,
+    )
 
     listed = grants_api.list_grants()
     local = grants_api.list_local_grants()

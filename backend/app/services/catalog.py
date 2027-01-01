@@ -455,6 +455,7 @@ def call_to_grant_record(row: dict[str, Any]) -> dict[str, Any]:
     record["call_type"] = row.get("call_type") or "grant"
     record["verification_status"] = row.get("verification_status")
     record["lifecycle_status"] = row.get("lifecycle_status")
+    record["featured"] = bool(record.get("featured"))
     record["total_budget"] = row.get("total_budget")
     record["per_beneficiary_amount"] = row.get("per_beneficiary_amount")
     last_checked = row.get("last_checked_at")
