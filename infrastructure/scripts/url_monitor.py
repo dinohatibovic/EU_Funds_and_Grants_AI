@@ -32,6 +32,22 @@ DEFAULT_STATE_FILE = REPO_ROOT / "data" / "url_monitor_state.json"
 DEFAULT_TIMEOUT = 20
 DEFAULT_RETRIES = 3
 DEFAULT_DELAY = 1.0
+NON_RETRYABLE_HTTP = {401, 403, 412}
+# Competitor/aggregator hosts must not be added as monitored publishers.
+# Existing monitor entries that predate this list stay until an owner removes them.
+BLOCKED_SOURCE_HOSTS = (
+    "bhgrant.ba",
+    "grantedai.com",
+    "mreza-mira.net",
+    "studomat.ba",
+    "eumogucnosti.rs",
+    "star.study",
+)
+DISCOURAGED_AGGREGATOR_HOSTS = (
+    "webalkans.eu",
+    "euresurs.ba",
+    "eufondovikonkursi.com",
+)
 USER_AGENT_FALLBACK = (
     "FinAssistBH-url-monitor/1.0 "
     "(+https://github.com/dinohatibovic/EU_Funds_and_Grants_AI; javni pozivi)"
@@ -112,14 +128,75 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
+def _hostname(url: str) -> str:
+    host = (urlparse(url).hostname or "").lower()
+    if host.startswith("www."):
+        return host[4:]
+    return host
+
+
+def _host_matches(url: str, hosts: tuple[str, ...]) -> bool:
+    host = _hostname(url)
+    return any(host == blocked or host.endswith("." + blocked) for blocked in hosts)
+
+
+def is_blocked_source_url(url: str) -> bool:
+    return _host_matches(url, BLOCKED_SOURCE_HOSTS)
+
+
+def is_discouraged_aggregator_url(url: str) -> bool:
+    return _host_matches(url, DISCOURAGED_AGGREGATOR_HOSTS)
+
+
+def site_is_fetchable(site: dict) -> bool:
+    """Return True when the daily monitor may request this source."""
+    if site.get("enabled") is False:
+        return False
+    if site.get("needs_manual_check") is True:
+        return False
+    url = (site.get("url") or "").strip()
+    return bool(url)
+
+
+def fetchable_sites(config: dict) -> list[dict]:
+    return [site for site in config.get("sites") or [] if site_is_fetchable(site)]
+
+
 def load_monitor_config(path: Path = DEFAULT_URLS_FILE) -> dict:
     payload = json.loads(path.read_text(encoding="utf-8"))
     sites = payload.get("sites")
     if not isinstance(sites, list) or not sites:
         raise ValueError("monitor_urls.json mora sadržavati listu sites")
-    ids = [site["id"] for site in sites]
+    ids = [site.get("id") for site in sites]
+    if any(not site_id for site_id in ids):
+        raise ValueError("monitor_urls.json ima zapis bez id vrijednosti")
     if len(ids) != len(set(ids)):
         raise ValueError("monitor_urls.json ima duplicirane id vrijednosti")
+
+    seen_urls: set[str] = set()
+    for site in sites:
+        url = (site.get("url") or "").strip()
+        fetchable = site_is_fetchable(site)
+        if fetchable and not url:
+            raise ValueError(f"{site['id']}: uključeni izvor mora imati URL")
+        if url:
+            if is_blocked_source_url(url):
+                raise ValueError(f"{site['id']}: agregator ili zabranjeni izvor nije dozvoljen")
+            parsed = urlparse(url)
+            if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+                raise ValueError(f"{site['id']}: URL mora biti http(s)")
+            if fetchable and parsed.scheme != "https":
+                raise ValueError(f"{site['id']}: automatsko praćenje zahtijeva https URL")
+            normalized = normalize_url(url)
+            if normalized in seen_urls:
+                raise ValueError(f"{site['id']}: duplicirani URL {url}")
+            seen_urls.add(normalized)
+        elif fetchable:
+            raise ValueError(f"{site['id']}: uključeni izvor mora imati URL")
+        if site.get("enabled") is False and not site.get("needs_manual_check"):
+            raise ValueError(
+                f"{site['id']}: isključeni izvor mora biti označen needs_manual_check"
+            )
     return payload
 
 
@@ -259,7 +336,12 @@ def fetch_with_retries(
     for attempt in range(1, retries + 1):
         try:
             return fetch_fn(url, user_agent, timeout)
-        except (HTTPError, URLError, TimeoutError, ssl.SSLError, OSError) as exc:
+        except HTTPError as exc:
+            last_error = exc
+            if exc.code in NON_RETRYABLE_HTTP or attempt == retries:
+                break
+            sleeper(min(2 ** (attempt - 1), 8))
+        except (URLError, TimeoutError, ssl.SSLError, OSError) as exc:
             last_error = exc
             if attempt == retries:
                 break
@@ -458,9 +540,15 @@ def discover_feed_entries(
     user_agent: str,
     timeout: float,
     fetch_fn: FetchFn,
+    robots: RobotsCache | None = None,
+    delay: float = 0.0,
+    sleeper: Callable[[float], None] = time.sleep,
 ) -> list[CallEntry]:
     found: dict[str, CallEntry] = {}
-    for feed_url in _feed_candidates(page_url):
+    candidates = _feed_candidates(page_url)
+    for index, feed_url in enumerate(candidates):
+        if robots is not None and not robots.allowed(feed_url):
+            continue
         try:
             _status, final_url, body = fetch_fn(feed_url, user_agent, timeout)
         except Exception:
@@ -469,6 +557,8 @@ def discover_feed_entries(
             continue
         for entry in parse_feed_entries(body, final_url or feed_url):
             found[entry.url] = entry
+        if delay and index < len(candidates) - 1:
+            sleeper(delay)
     return list(found.values())
 
 
@@ -532,11 +622,20 @@ def check_site(
     fetch_fn: FetchFn,
     robots: RobotsCache,
     sleeper: Callable[[float], None] = time.sleep,
+    delay: float = 0.0,
 ) -> SiteResult:
     site_id = site["id"]
     name = site.get("name") or site_id
-    url = site["url"]
+    url = (site.get("url") or "").strip()
     fetch_url = urldefrag(url)[0]
+    if not site_is_fetchable(site):
+        return SiteResult(
+            site_id=site_id,
+            name=name,
+            url=url or "",
+            ok=False,
+            error="izvor je isključen iz automatskog dohvata; potrebna ručna provjera",
+        )
     if not robots.allowed(fetch_url):
         return SiteResult(
             site_id=site_id,
@@ -563,6 +662,9 @@ def check_site(
                 user_agent=user_agent,
                 timeout=timeout,
                 fetch_fn=fetch_fn,
+                robots=robots,
+                delay=delay,
+                sleeper=sleeper,
             )
         )
         deduped: dict[str, CallEntry] = {}
@@ -715,7 +817,8 @@ def run_monitor(
 
     def bound_fetch(url: str, agent: str, request_timeout: float) -> tuple[int, str, str]:
         allow = any(
-            site.get("tls_incomplete_chain") and urlparse(site["url"]).hostname == urlparse(url).hostname
+            site.get("tls_incomplete_chain")
+            and urlparse(site.get("url") or "").hostname == urlparse(url).hostname
             for site in config["sites"]
         ) or urlparse(url).hostname == "fmpvs.gov.ba"
         if fetch_fn is not None:
@@ -729,7 +832,11 @@ def run_monitor(
 
     robots = RobotsCache(user_agent, timeout, bound_fetch)
     results: list[SiteResult] = []
-    for index, site in enumerate(config["sites"]):
+    active_sites = fetchable_sites(config)
+    skipped = len(config["sites"]) - len(active_sites)
+    if skipped:
+        logger.info("Preskočeno izvora za ručnu provjeru: %s", skipped)
+    for index, site in enumerate(active_sites):
         result = check_site(
             site,
             user_agent=user_agent,
@@ -738,14 +845,15 @@ def run_monitor(
             fetch_fn=bound_fetch,
             robots=robots,
             sleeper=sleeper,
+            delay=delay,
         )
         results.append(result)
         if result.ok:
             logger.info("%s: %s poziva", site["id"], len(result.entries))
         else:
             logger.warning("%s: %s", site["id"], result.error)
-        if index < len(config["sites"]) - 1:
-            wait = robots.crawl_delay(site["url"]) or delay
+        if index < len(active_sites) - 1:
+            wait = robots.crawl_delay(site.get("url") or "") or delay
             sleeper(wait)
 
     state, report = diff_against_state(results, previous)

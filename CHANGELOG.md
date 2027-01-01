@@ -12,6 +12,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Javna stranica `pozivi.html` prikazuje potvrđene otvorene pozive u
   katalogu sa filterima, sortiranjem, izvozom u CSV i čuvanjem omiljenih
   poziva u pregledniku. AI pretraga i dalje zahtijeva registraciju.
+- Monitor javnih poziva sada prati 206 uključenih službenih stranica.
+  Dodano je 167 novih izvora s metapodacima; 22 izvora ostaju isključena
+  dok se ručno ne provjere. Lista je u `data/monitor_urls.json`, a
+  isključeni izvori su opisani u `docs/MONITOR_SOURCES.md`.
 - SMTP poruke koriste prikazno ime pošiljaoca (`SMTP_FROM_NAME` /
   `EMAIL_FROM_NAME`, podrazumijevano `GrantAsistent`). Opcionalni
   `EMAIL_PROVIDER=brevo` šalje preko HTTPS API-ja.
