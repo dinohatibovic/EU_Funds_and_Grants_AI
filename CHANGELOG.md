@@ -24,6 +24,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Harvest calls workflow radi i na push `data/harvest_trigger.txt`, dnevno
+  u 05:30 UTC, i može sam pokrenuti sljedeće ograničeno pokretanje dok red
+  čekanja ima pending stavke.
 - Harvest listinga i SEDIA portala puni nacrte otvorenih poziva. Red čekanja
   je u bazi, pa se neobrađene stranice nastavljaju u sljedećem pokretanju.
   Admin može grupno odobriti ili odbiti nacrte. Dnevni workflowi rade jednom

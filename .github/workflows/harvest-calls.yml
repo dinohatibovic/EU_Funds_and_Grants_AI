@@ -19,9 +19,21 @@ on:
         description: "Uključi otvorene EU pozive sa SEDIA portala"
         type: boolean
         default: true
+      chain_runs:
+        description: "Koliko dodatnih pokretanja ako red još ima pending stavke"
+        type: string
+        default: "0"
+  push:
+    branches: [main]
+    paths:
+      - data/harvest_trigger.txt
+  schedule:
+    # Nakon URL monitora (~05:00 UTC). Dnevni gate i dalje dozvoljava samo jedan scheduled harvest dnevno.
+    - cron: "30 5 * * *"
 
 permissions:
   contents: read
+  actions: write
 
 concurrency:
   group: harvest-calls
@@ -74,19 +86,51 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install -r requirements.txt -c constraints.txt
 
+      - name: Skip if today's scheduled harvest already finished
+        id: gate
+        if: steps.secrets.outputs.skip != 'true' && github.event_name == 'schedule'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: |
+          set -euo pipefail
+          output="$(python infrastructure/scripts/daily_gate.py --job harvest-calls)"
+          echo "$output"
+          echo "$output" | awk -F= '/^skip=/{print "skip="$2}' >> "$GITHUB_OUTPUT"
+
+      - name: Resolve run limits
+        id: limits
+        if: steps.secrets.outputs.skip != 'true' && (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true')
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "max_listings=${{ inputs.max_listings }}" >> "$GITHUB_OUTPUT"
+            echo "max_pages=${{ inputs.max_pages }}" >> "$GITHUB_OUTPUT"
+            echo "max_ai_calls=${{ inputs.max_ai_calls }}" >> "$GITHUB_OUTPUT"
+            echo "include_sedia=${{ inputs.include_sedia }}" >> "$GITHUB_OUTPUT"
+            echo "chain_runs=${{ inputs.chain_runs }}" >> "$GITHUB_OUTPUT"
+          else
+            echo "max_listings=40" >> "$GITHUB_OUTPUT"
+            echo "max_pages=60" >> "$GITHUB_OUTPUT"
+            echo "max_ai_calls=60" >> "$GITHUB_OUTPUT"
+            echo "include_sedia=true" >> "$GITHUB_OUTPUT"
+            echo "chain_runs=5" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Harvest pending drafts
-        if: steps.secrets.outputs.skip != 'true'
+        id: harvest
+        if: steps.secrets.outputs.skip != 'true' && (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true')
         env:
           PYTHONPATH: ${{ github.workspace }}
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-          SEDIA_DRAFTS_ENABLED: ${{ inputs.include_sedia && '1' || '0' }}
+          SEDIA_DRAFTS_ENABLED: ${{ steps.limits.outputs.include_sedia == 'true' && '1' || '0' }}
         run: |
           python infrastructure/scripts/harvest_calls.py \
-            --max-listings "${{ inputs.max_listings }}" \
-            --max-pages "${{ inputs.max_pages }}" \
-            --max-ai-calls "${{ inputs.max_ai_calls }}" \
+            --max-listings "${{ steps.limits.outputs.max_listings }}" \
+            --max-pages "${{ steps.limits.outputs.max_pages }}" \
+            --max-ai-calls "${{ steps.limits.outputs.max_ai_calls }}" \
             --require-secrets \
             --report-json /tmp/harvest-report.json
           python - <<'PY'
@@ -97,3 +141,33 @@ jobs:
           print("sedia", report.get("sedia_created"))
           print("queue", report.get("queue"))
           PY
+
+      - name: Mark today's scheduled harvest
+        if: github.event_name == 'schedule' && steps.harvest.outcome == 'success'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: python infrastructure/scripts/daily_gate.py --job harvest-calls --mark
+
+      - name: Chain next harvest if queue still has pending items
+        if: steps.harvest.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PYTHONPATH: ${{ github.workspace }}
+        run: |
+          set -euo pipefail
+          output="$(python infrastructure/scripts/harvest_chain.py --report-json /tmp/harvest-report.json --chain-runs "${{ steps.limits.outputs.chain_runs }}")"
+          echo "$output"
+          if ! echo "$output" | grep -qx "chain=true"; then
+            echo "Nema lančanog pokretanja."
+            exit 0
+          fi
+          next="$(echo "$output" | awk -F= '/^next_chain_runs=/{print $2}')"
+          gh workflow run harvest-calls.yml \
+            --ref "${{ github.ref_name }}" \
+            -f max_listings="${{ steps.limits.outputs.max_listings }}" \
+            -f max_pages="${{ steps.limits.outputs.max_pages }}" \
+            -f max_ai_calls="${{ steps.limits.outputs.max_ai_calls }}" \
+            -f include_sedia="${{ steps.limits.outputs.include_sedia }}" \
+            -f chain_runs="$next"
+          echo "Pokrenut sljedeći harvest, preostalo lanaca: $next"

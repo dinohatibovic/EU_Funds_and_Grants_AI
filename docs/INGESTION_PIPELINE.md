@@ -10,6 +10,9 @@ kao `pending_review`.
    `harvest_calls.py` prolazi listing stranice iz reda čekanja i, ako je uključeno, SEDIA portal.
    SEDIA upit je sužen na otvorene/forthcoming grant teme iz BiH-relevantnih programa.
    Ako se dosegne limit stranica, harvest sprema kursor i nastavlja sljedeći put.
+   Workflow `harvest-calls.yml` radi na ručni dispatch, na izmjenu `data/harvest_trigger.txt`
+   i dnevno u 05:30 UTC. Ako red još ima pending stavke i `chain_runs` nije 0,
+   isti workflow se ponovo pokreće s manjim brojačem lanca.
    Nacrt se pravi samo za stvarni otvoreni poziv s originalnim URL-om.
    Postojeći junk nacrti: `python infrastructure/scripts/reject_junk_drafts.py` (dry-run), zatim `--apply`.
 3. `ingest_calls.py` preuzima HTML/PDF/DOCX.
