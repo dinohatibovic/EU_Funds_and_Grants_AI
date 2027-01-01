@@ -8,7 +8,7 @@ This directory documents the verified production deployment contract.
 | Setting | Value |
 |---|---|
 | Service | `finassistbh-api` |
-| Runtime | Python |
+| Runtime | Python 3.12 (`.python-version`; Render ignores `runtime.txt`) |
 | Build | `pip install -r requirements.txt` |
 | Start | `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT` |
 | Health check | `/health` |
@@ -30,7 +30,6 @@ with `/render.yaml`.
 | `GEMINI_MODEL` | Optional | Generation model, default `gemini-3.5-flash-lite` |
 | `ADMIN_EMAILS` | Production | Comma-separated admin emails allowed to call `POST /ingest` |
 | `DB_PATH` | Optional | SQLite path for local development only |
-| `CHROMA_DB_PATH` | Optional | ChromaDB persistence path |
 | `RATE_LIMIT_REQUESTS` | Optional | Request limit |
 | `RATE_LIMIT_WINDOW` | Optional | Rate-limit window |
 
@@ -48,7 +47,7 @@ Startup performs:
 3. abort startup if PostgreSQL initialization fails in production
 4. use SQLite only for local development and tests
 5. load the grant cache
-6. initialize Gemini and Chroma clients
+6. initialize Gemini and the persistent vector store
 7. generate embedding batches
 8. synchronize collection eu_grants
 9. complete application startup
@@ -61,11 +60,11 @@ Model:      gemini-embedding-001
 Dimensions: 3072
 ```
 
-Chroma contract:
+Vector-store contract:
 
 ```text
 Collection: eu_grants
-Documents:  30
+Backend:    pgvector in production, SQLite locally
 ```
 
 ## Production health verification
@@ -85,12 +84,13 @@ status=healthy
 version=2.2.1
 git_commit=<currently deployed main commit>
 chroma_collection=eu_grants
-chroma_documents=30
+chroma_documents=<same as grants_total>
+vector_backend=pgvector
 database=connected
 db_type=postgresql
 ai_engine=ready
-grants_total=30
-grants_in_vector_db=30
+grants_total>0
+grants_in_vector_db=<same as grants_total>
 ```
 
 The deployed `git_commit` changes after every successful post-release
@@ -104,11 +104,12 @@ The Production Health Check workflow verifies:
 - HTTP health availability
 - application version
 - deployed Git commit identity
-- Chroma collection name
-- indexed document count
+- vector collection name
+- indexed document count matching the loaded catalogue
 - database status
+- vector backend
 - AI engine readiness
-- loaded grant count
+- loaded grant count greater than zero
 
 Authenticated smoke testing additionally verifies registration, JWT issuance,
 `/auth/me`, `/search`, and `/ai-answer`.
@@ -118,7 +119,7 @@ Authenticated smoke testing additionally verifies registration, JWT issuance,
 - The service can sleep during inactivity.
 - The first request after sleep can take 50 seconds or more.
 - The filesystem is ephemeral.
-- ChromaDB is rebuilt from `data/grants.json` during startup.
+- Embeddings persist in PostgreSQL/pgvector across Render restarts.
 - PostgreSQL remains external and persistent.
 - Local `users.db` is only a fallback and is not persistent on the free
   filesystem.

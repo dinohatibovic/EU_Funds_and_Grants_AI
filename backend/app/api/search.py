@@ -792,7 +792,7 @@ def _build_grant_results(
 
 @router.post("/ingest")
 async def manual_ingest(current_user: str = Depends(get_current_admin)):
-    """Manualni re-ingest grantova u ChromaDB bez restarta servera. Samo admin."""
+    """Manualni re-ingest grantova u vector store bez restarta servera. Samo admin."""
     if not ai_services.embedding_client or not ai_services.chroma_client:
         raise HTTPException(status_code=503, detail="AI sistem nije spreman.")
     try:
@@ -815,7 +815,7 @@ async def search_endpoint(request: SearchRequest, current_user: str = Depends(ge
     Glavni endpoint za pretragu.
     1. Prima tekst.
     2. Pretvara ga u vektor (Gemini).
-    3. Traži u bazi (Chroma).
+    3. Traži u vector storeu.
     4. Vraća rezultate.
     """
     start_time = time.time()
@@ -924,7 +924,7 @@ async def _execute_ai_answer(
         )
 
         # Structured results use the existing reranked metadata.
-        # No additional embedding or ChromaDB query is performed.
+        # No additional embedding or vector-store query is performed.
         results = _build_grant_results(
             documents,
             metadatas,

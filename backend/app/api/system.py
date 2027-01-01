@@ -9,7 +9,7 @@ from fastapi import APIRouter
 from ai_core.rag_pipeline.grant_visibility import (
     filter_user_visible_grants,
 )
-from ai_core.vector_store.chroma_client import DEFAULT_CHROMA_COLLECTION
+from ai_core.vector_store.grant_store import DEFAULT_VECTOR_COLLECTION
 from backend.app.core import config
 from backend.app.services import ai as ai_services
 
@@ -28,10 +28,11 @@ def root():
 @router.get("/health")
 def health_check():
     """System Health Check za Render — prošireni status."""
-    chroma_docs = 0
+    vector_docs = 0
+    store = ai_services.vector_store or ai_services.chroma_client
     try:
-        if ai_services.chroma_client:
-            chroma_docs = ai_services.chroma_client.collection.count()
+        if store:
+            vector_docs = store.collection.count()
     except Exception:
         pass
 
@@ -49,14 +50,14 @@ def health_check():
         "status": "healthy",
         "version": config.APP_VERSION,
         "git_commit": config.GIT_COMMIT,
-        "chroma_collection": DEFAULT_CHROMA_COLLECTION,
-        "chroma_documents": chroma_docs,
+        "chroma_collection": DEFAULT_VECTOR_COLLECTION,
+        "chroma_documents": vector_docs,
         "vector_backend": "pgvector" if config.DATABASE_URL else "sqlite",
-        "database": "connected" if ai_services.chroma_client else "disconnected",
+        "database": "connected" if store else "disconnected",
         "db_type": "postgresql" if config.DATABASE_URL else "sqlite",
         "ai_engine": "ready" if ai_services.embedding_client else "offline",
         "grants_total": len(grants_cache),
-        "grants_in_vector_db": chroma_docs,
+        "grants_in_vector_db": vector_docs,
         "grants_urgent_30d": len(urgent),
         "timestamp": datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
     }

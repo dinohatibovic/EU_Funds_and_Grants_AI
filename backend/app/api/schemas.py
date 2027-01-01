@@ -50,7 +50,7 @@ class SearchRequest(BaseModel):
 class SearchResponse(BaseModel):
     """Format odgovora koji Frontend očekuje."""
     results: List[str]                       # Jednostavna lista za prikaz na karticama
-    documents: List[List[str]]               # Raw dokumenti iz ChromaDB (za debug)
+    documents: List[List[str]]               # Raw dokumenti iz vector storea (za debug)
     metadatas: List[List[Dict[str, Any]]]    # Metapodaci (Izvor, Godina, Kategorija)
     request_id: str
     processing_time: float

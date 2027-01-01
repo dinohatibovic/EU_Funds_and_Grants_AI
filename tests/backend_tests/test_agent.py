@@ -24,9 +24,8 @@ TEST_EMBEDDING_DIMENSION = 3072
 
 @pytest.fixture(scope="module")
 def client(tmp_path_factory):
-    """FastAPI TestClient s mockiranim embedding i ChromaDB klijentima."""
-    with patch("ai_core.embeddings.embedding_client.genai"), \
-         patch("ai_core.vector_store.chroma_client.chromadb"):
+    """FastAPI TestClient s mockiranim embedding i vector store klijentima."""
+    with patch("ai_core.embeddings.embedding_client.genai"):
         from backend.app import main as app_module
         from backend.app.core import config
         from backend.app.core.database import init_user_db
@@ -293,14 +292,16 @@ def test_agent_answer_returns_string():
     with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), \
          patch("ai_core.agent.genai_client.genai") as mock_genai, \
          patch("ai_core.rag_pipeline.pipeline.EmbeddingClient") as mock_emb, \
-         patch("ai_core.rag_pipeline.pipeline.ChromaDBClient") as mock_db:
+         patch("ai_core.rag_pipeline.pipeline.GrantVectorStore") as mock_db, \
+         patch("ai_core.rag_pipeline.pipeline.migrate_catalog"):
 
         mock_response = MagicMock()
         mock_response.text = "Ovo je testni odgovor o grantovima."
         mock_genai.Client.return_value.models.generate_content.return_value = mock_response
 
         mock_emb.return_value.generate_embeddings.return_value = [[0.1] * TEST_EMBEDDING_DIMENSION]
-        mock_db.return_value.client.get_or_create_collection.return_value.query.return_value = {
+        mock_db.return_value.collection.count.return_value = 1
+        mock_db.return_value.collection.query.return_value = {
             "ids": [["test_id"]],
             "documents": [["Test grant dokument."]],
             "metadatas": [[{"title": "Test Grant", "category": "Test"}]],
@@ -319,14 +320,16 @@ def test_agent_answer_handles_no_context():
     with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), \
          patch("ai_core.agent.genai_client.genai") as mock_genai, \
          patch("ai_core.rag_pipeline.pipeline.EmbeddingClient") as mock_emb, \
-         patch("ai_core.rag_pipeline.pipeline.ChromaDBClient") as mock_db:
+         patch("ai_core.rag_pipeline.pipeline.GrantVectorStore") as mock_db, \
+         patch("ai_core.rag_pipeline.pipeline.migrate_catalog"):
 
         mock_response = MagicMock()
         mock_response.text = "Nema specifičnih podataka, ali evo opštih informacija."
         mock_genai.Client.return_value.models.generate_content.return_value = mock_response
 
         mock_emb.return_value.generate_embeddings.return_value = [[0.1] * TEST_EMBEDDING_DIMENSION]
-        mock_db.return_value.client.get_or_create_collection.return_value.query.return_value = {
+        mock_db.return_value.collection.count.return_value = 0
+        mock_db.return_value.collection.query.return_value = {
             "ids": [[]],
             "documents": [[]],
             "metadatas": [[]],
@@ -344,14 +347,16 @@ def test_agent_answer_english():
     with patch.dict(os.environ, {"GEMINI_API_KEY": "test-key"}), \
          patch("ai_core.agent.genai_client.genai") as mock_genai, \
          patch("ai_core.rag_pipeline.pipeline.EmbeddingClient") as mock_emb, \
-         patch("ai_core.rag_pipeline.pipeline.ChromaDBClient") as mock_db:
+         patch("ai_core.rag_pipeline.pipeline.GrantVectorStore") as mock_db, \
+         patch("ai_core.rag_pipeline.pipeline.migrate_catalog"):
 
         mock_response = MagicMock()
         mock_response.text = "Here are EU grants available in BiH."
         mock_genai.Client.return_value.models.generate_content.return_value = mock_response
 
         mock_emb.return_value.generate_embeddings.return_value = [[0.1] * TEST_EMBEDDING_DIMENSION]
-        mock_db.return_value.client.get_or_create_collection.return_value.query.return_value = {
+        mock_db.return_value.collection.count.return_value = 1
+        mock_db.return_value.collection.query.return_value = {
             "ids": [["id1"]],
             "documents": [["EU grant document."]],
             "metadatas": [[{"title": "EU Grant", "category": "EU"}]],

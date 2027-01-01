@@ -15,7 +15,7 @@ below are retained as historical grant-source and monitoring documentation.
 ### Grant dataset and vector store
 
 - Dataset: 31 unique grant records (`data/grants.json`, uključujući TRA EXPERTNET)
-- Vector database: ChromaDB
+- Vector database: PostgreSQL/pgvector in production, SQLite locally
 - Collection: `eu_grants`
 - Embeddings: Gemini vectors with 3072 dimensions
 - Production ingestion paths use the same structured metadata model
@@ -30,7 +30,7 @@ below are retained as historical grant-source and monitoring documentation.
 Grant data
   -> structured metadata validation
   -> Gemini embedding generation
-  -> ChromaDB collection eu_grants
+  -> pgvector collection eu_grants
   -> vector candidate retrieval
   -> deterministic grant quality scoring
   -> quality-aware reranking
@@ -56,7 +56,7 @@ MRR@10:    0.7622
 NDCG@10:   0.6293
 ```
 
-Future changes affecting embeddings, ingestion, ChromaDB metadata,
+Future changes affecting embeddings, ingestion, vector-store metadata,
 retrieval, quality scoring or reranking must be compared with this
 baseline.
 
@@ -73,7 +73,7 @@ baseline.
 ## PROJEKAT
 
 - Naziv: EU_Funds_and_Grants_AI (FinAssistBH)
-- Stack: FastAPI + ChromaDB + Google Gemini Embeddings + RAG
+- Stack: FastAPI + pgvector + Google Gemini Embeddings + RAG
 - Frontend: https://dinohatibovic.github.io/EU_Funds_and_Grants_AI/
 - OS: Ubuntu 24.04.1 LTS (WSL2) | Python 3.13
 

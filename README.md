@@ -56,7 +56,7 @@ Under development, not yet in production: company-profile matching, deadline ale
 
 ## Quick start
 
-Requirements: Python 3.12+ (or Docker) and a [Gemini API key](https://aistudio.google.com/app/apikey).
+Requirements: Python 3.12 (pinned in `.python-version`; or Docker) and a [Gemini API key](https://aistudio.google.com/app/apikey).
 
 ```bash
 git clone https://github.com/dinohatibovic/EU_Funds_and_Grants_AI.git
@@ -89,7 +89,7 @@ docker pull ghcr.io/dinohatibovic/finassistbh-backend:2.2.1
 
 | Endpoint | Auth | Purpose |
 |---|---|---|
-| `GET /health` | none | status, git commit, Chroma, database |
+| `GET /health` | none | status, git commit, vector store, database |
 | `GET /grants` | none | list with filters |
 | `GET /grants/local` | none | Zenica-Doboj and Tešanj |
 | `GET /grants/urgent` | none | deadlines approaching |
@@ -110,7 +110,7 @@ Each record should contain: title, amount if known, deadline or `null`, URL and 
 ## Limitations
 
 - 30 grants: a production catalogue, not the whole EU funding space.
-- Render free tier: cold starts; Chroma is rebuilt at startup.
+- Render free tier: cold starts; embeddings persist in PostgreSQL/pgvector.
 - Rate limiting is in-memory, single worker (`WEB_CONCURRENCY=1`).
 - Stripe subscriptions and SMTP alerts are not yet a production flow.
 - AI answers are informational. They are not legal advice or an application to a fund.

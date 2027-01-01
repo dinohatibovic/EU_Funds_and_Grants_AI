@@ -21,7 +21,7 @@ FastAPI backend
   +--> AI service bridge
           |
           +--> Gemini embeddings
-          +--> ChromaDB retrieval
+          +--> pgvector retrieval
           +--> deterministic reranking
           +--> Gemini answer generation
 ```
@@ -91,7 +91,7 @@ ai_core/
 Responsibilities:
 
 - Gemini embedding generation
-- ChromaDB management
+- pgvector / SQLite vector-store management
 - ingestion normalization
 - RAG retrieval
 - metadata-aware reranking
@@ -122,7 +122,7 @@ data/grants.json
 
 The v2.2.1 baseline contains 30 unique structured grant records.
 
-Each Chroma record uses a stable grant identifier and structured metadata for
+Each vector record uses a stable grant identifier and structured metadata for
 retrieval and reranking.
 
 The synchronization strategy is failure-safe:
@@ -175,7 +175,7 @@ without importing the FastAPI backend.
 POST /search
   -> JWT validation
   -> Gemini query embedding
-  -> ChromaDB candidate retrieval
+  -> pgvector candidate retrieval
   -> metadata-aware reranking
   -> requested result limit
   -> SearchResponse
@@ -190,7 +190,7 @@ deterministic quality-aware reranking.
 POST /ai-answer
   -> JWT validation
   -> query embedding
-  -> ChromaDB candidate retrieval
+  -> pgvector candidate retrieval
   -> rerank to top five
   -> build grant context
   -> Gemini 2.5 Flash generation
@@ -206,6 +206,7 @@ version
 git_commit
 chroma_collection
 chroma_documents
+vector_backend
 database
 db_type
 ai_engine
@@ -220,9 +221,9 @@ commit and runtime data match the intended release.
 
 - Render free instances can sleep during inactivity.
 - Cold starts can exceed 50 seconds.
-- ChromaDB storage is ephemeral on the current Render plan.
-- Automatic startup synchronization rebuilds the vector collection.
-- PostgreSQL is used for production users.
+- Production embeddings persist in PostgreSQL/pgvector.
+- Automatic startup synchronization updates the vector collection in place.
+- PostgreSQL is used for production users and grant embeddings.
 - SQLite remains a failure fallback.
 - `WEB_CONCURRENCY=1` avoids inconsistent process-local state.
 - The current in-memory rate limiter is not intended for horizontal scaling.
@@ -234,7 +235,7 @@ commit and runtime data match the intended release.
 Release commit:       f8355363ef9ea16ce8fd4a376c57fd6144511c33
 Grant records:        30
 Embedding dimensions: 3072
-Chroma documents:     30
+Vector documents:     30
 Automated tests:      87
 ```
 

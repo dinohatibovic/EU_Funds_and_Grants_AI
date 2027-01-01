@@ -9,6 +9,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Production Health no longer requires an exact grant count of 31. The
+  catalogue can change through auto-close and admin review, so the check
+  now requires `grants_total > 0` and `grants_in_vector_db == grants_total`.
+- Removed the unused ChromaDB dependency. Production retrieval uses
+  PostgreSQL/pgvector; local development and tests use the SQLite catalog.
+- Render Python is pinned with committed `.python-version` (`3.12`).
+  `runtime.txt` is unused by the native Render Python runtime.
 - Restored broken `${...}` interpolations on the login page so sign-in
   requests reach the API again.
 - Admin review page now offers a Prijava link when the visitor is logged

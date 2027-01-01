@@ -14,7 +14,11 @@ if os.getenv("ALLOW_SAMPLE") != "1":
         "Postavi ALLOW_SAMPLE=1 ako namjerno pokrećeš u dev okruženju."
     )
 from ai_core.embeddings.embedding_client import EmbeddingClient
-from ai_core.vector_store.chroma_client import ChromaDBClient, DEFAULT_CHROMA_COLLECTION
+from ai_core.vector_store.grant_store import (
+    DEFAULT_VECTOR_COLLECTION,
+    GrantVectorStore,
+)
+from backend.app.db.migrate import migrate_catalog
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -31,8 +35,9 @@ def main():
         embedding_client = EmbeddingClient()
         logger.info("✅ EmbeddingClient initialized")
         
-        db_client = ChromaDBClient()
-        logger.info("✅ ChromaDBClient initialized")
+        migrate_catalog()
+        db_client = GrantVectorStore()
+        logger.info("✅ GrantVectorStore initialized")
     except Exception as e:
         logger.error(f"❌ Error: {e}")
         return False
@@ -139,12 +144,13 @@ def main():
         logger.error(f"❌ Error: {e}")
         return False
     
-    # STEP 4: Store in ChromaDB
-    print("\n📌 STEP 4: Store in ChromaDB")
+    # STEP 4: Store in the persistent vector store
+    print("\n📌 STEP 4: Store in vector store")
     print("-" * 70)
     
     try:
-        collection = db_client.client.get_or_create_collection(DEFAULT_CHROMA_COLLECTION)
+        collection = db_client.collection
+        logger.info("Collection: %s", DEFAULT_VECTOR_COLLECTION)
         
         # Add documents with embeddings
         ids = [doc["id"] for doc in documents]
@@ -158,10 +164,10 @@ def main():
         )
         
         count = collection.count()
-        logger.info(f"✅ {count} documents stored in ChromaDB")
+        logger.info(f"✅ {count} documents stored in vector store")
         
     except Exception as e:
-        logger.error(f"❌ Error storing in ChromaDB: {e}")
+        logger.error(f"❌ Error storing in vector store: {e}")
         return False
     
     # STEP 5: Test Search

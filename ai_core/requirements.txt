@@ -1,6 +1,5 @@
-# AI Core Layer — Gemini, ChromaDB, RAG pipeline
+# AI Core Layer — Gemini, pgvector/SQLite retrieval, RAG pipeline
 google-genai==3.6.1
-chromadb==1.5.9
 python-dotenv>=1.2.4
 requests>=2.34.2
 beautifulsoup4>=4.15.0

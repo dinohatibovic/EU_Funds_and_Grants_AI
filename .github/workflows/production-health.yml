@@ -20,7 +20,7 @@ jobs:
       HEALTH_URL: https://eu-funds-and-grants-ai.onrender.com/health
       EXPECTED_VERSION: "2.2.1"
       EXPECTED_COLLECTION: "eu_grants"
-      EXPECTED_DOCUMENTS: "31"
+      EXPECTED_VECTOR_BACKEND: "pgvector"
 
     steps:
       - name: Check out repository
@@ -90,18 +90,16 @@ jobs:
           expected_sha = os.environ["EXPECTED_SHA"]
           expected_version = os.environ["EXPECTED_VERSION"]
           expected_collection = os.environ["EXPECTED_COLLECTION"]
-          expected_documents = int(os.environ["EXPECTED_DOCUMENTS"])
+          expected_vector_backend = os.environ["EXPECTED_VECTOR_BACKEND"]
 
           expected = {
               "status": "healthy",
               "version": expected_version,
               "git_commit": expected_sha,
               "chroma_collection": expected_collection,
-              "chroma_documents": expected_documents,
               "database": "connected",
               "ai_engine": "ready",
-              "grants_total": 31,
-              "grants_in_vector_db": 31,
+              "vector_backend": expected_vector_backend,
           }
 
           failures = []
@@ -112,6 +110,33 @@ jobs:
               print(f"{key}={'PASS' if passed else 'WAIT'}")
               if not passed:
                   failures.append(f"{key}: expected={value!r}, actual={actual!r}")
+
+          grants_total = payload.get("grants_total")
+          grants_in_vector_db = payload.get("grants_in_vector_db")
+          chroma_documents = payload.get("chroma_documents")
+
+          grants_total_ok = isinstance(grants_total, int) and grants_total > 0
+          print(f"grants_total={'PASS' if grants_total_ok else 'WAIT'}")
+          if not grants_total_ok:
+              failures.append(
+                  f"grants_total: expected>0, actual={grants_total!r}"
+              )
+
+          vector_count = grants_in_vector_db
+          if vector_count is None:
+              vector_count = chroma_documents
+
+          counts_match = (
+              isinstance(grants_total, int)
+              and isinstance(vector_count, int)
+              and vector_count == grants_total
+          )
+          print(f"grants_in_vector_db={'PASS' if counts_match else 'WAIT'}")
+          if not counts_match:
+              failures.append(
+                  "grants_in_vector_db: expected==grants_total, "
+                  f"actual={vector_count!r}, grants_total={grants_total!r}"
+              )
 
           if failures:
               print("[WAIT] Production is not current:")
@@ -159,9 +184,11 @@ jobs:
           print(f"- Status: `{payload['status']}`")
           print(f"- Version: `{payload['version']}`")
           print(f"- Git commit: `{payload['git_commit']}`")
-          print(f"- Chroma collection: `{payload['chroma_collection']}`")
-          print(f"- Chroma documents: `{payload['chroma_documents']}`")
+          print(f"- Vector collection: `{payload['chroma_collection']}`")
+          print(f"- Vector documents: `{payload['chroma_documents']}`")
+          print(f"- Vector backend: `{payload.get('vector_backend')}`")
           print(f"- Grants loaded: `{payload['grants_total']}`")
+          print(f"- Grants in vector DB: `{payload['grants_in_vector_db']}`")
           print(f"- AI engine: `{payload['ai_engine']}`")
           print()
           print(f"Expected commit: `{os.environ['EXPECTED_SHA']}`")

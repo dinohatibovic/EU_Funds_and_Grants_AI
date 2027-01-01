@@ -8,7 +8,8 @@ from ai_core.rag_pipeline.grant_visibility import (
     grant_record_from_metadata,
     is_user_visible_grant,
 )
-from ai_core.vector_store.chroma_client import ChromaDBClient, DEFAULT_CHROMA_COLLECTION
+from ai_core.vector_store.grant_store import GrantVectorStore
+from backend.app.db.migrate import migrate_catalog
 import logging
 
 logging.basicConfig(level=logging.INFO)
@@ -21,8 +22,9 @@ class RAGPipeline:
         """Initialize RAG pipeline."""
         try:
             self.embedding_client = EmbeddingClient()
-            self.db_client = ChromaDBClient()
-            self.collection = self.db_client.client.get_or_create_collection(DEFAULT_CHROMA_COLLECTION)
+            migrate_catalog()
+            self.db_client = GrantVectorStore()
+            self.collection = self.db_client.collection
             logger.info("✅ RAG Pipeline initialized")
         except Exception as e:
             logger.error(f"❌ Error: {e}")
@@ -36,7 +38,7 @@ class RAGPipeline:
             # Generate query embedding
             query_embedding = self.embedding_client.generate_embeddings([query])[0]
             
-            # Search in ChromaDB, then keep only confirmed open calls.
+            # Search the persistent vector store, then keep only confirmed open calls.
             try:
                 doc_count = int(self.collection.count())
             except (TypeError, ValueError):

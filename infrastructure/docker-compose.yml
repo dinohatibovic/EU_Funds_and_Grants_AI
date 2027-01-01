@@ -12,8 +12,10 @@ services:
     env_file:
       - ../.env
     volumes:
-      # Perzistentna ChromaDB baza između restartova
-      - chroma_data:/app/vector_db/chroma_db_data
+      # Lokalni SQLite katalog i vektori između restartova
+      - sqlite_data:/app/data_store
+    environment:
+      DB_PATH: /app/data_store/users.db
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
@@ -31,4 +33,4 @@ services:
       - backend
 
 volumes:
-  chroma_data:
+  sqlite_data:

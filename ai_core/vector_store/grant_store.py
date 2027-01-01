@@ -1,6 +1,6 @@
 """Persistent grant embeddings in PostgreSQL/pgvector or local SQLite.
 
-The store keeps the previous Chroma client surface so search, health and
+The store keeps a collection-like surface so search, health and
 existing tests can keep using ``collection.count()`` and ``query_hybrid``.
 Embeddings survive process restarts, so a Render cold start does not
 rebuild the collection from Gemini.
@@ -91,6 +91,17 @@ class _CollectionView:
 
     def get(self, ids=None, include=None):
         return self._store.get(ids=ids, include=include)
+
+    def query(self, query_embeddings, n_results=5):
+        return self._store.query(query_embeddings, n_results=n_results)
+
+    def add(self, documents, metadatas, ids, embeddings):
+        return self._store.add_documents(
+            documents=documents,
+            metadatas=metadatas,
+            ids=ids,
+            embeddings=embeddings,
+        )
 
 
 class GrantVectorStore:
@@ -228,6 +239,70 @@ class GrantVectorStore:
 
         self._rebuild_bm25()
         return self.count()
+
+    def add_documents(self, documents, metadatas, ids, embeddings):
+        """Insert or update the given records without deleting others."""
+        lengths = {len(documents), len(metadatas), len(ids), len(embeddings)}
+        if not ids:
+            raise ValueError(
+                "At least one document is required for insertion."
+            )
+        if len(lengths) != 1:
+            raise ValueError(
+                "Documents, metadatas, ids and embeddings "
+                "must have equal lengths."
+            )
+        if len(set(ids)) != len(ids):
+            raise ValueError("Document IDs must be unique.")
+
+        with db_ctx() as (conn, cursor_factory):
+            for call_id, document, metadata, embedding in zip(
+                ids, documents, metadatas, embeddings
+            ):
+                if len(embedding) != EMBEDDING_DIMENSIONS:
+                    raise ValueError(
+                        f"Embedding for {call_id} must have "
+                        f"{EMBEDDING_DIMENSIONS} dimensions."
+                    )
+                encoded = encode_embedding(list(embedding))
+                metadata_json = _json_dump(metadata or {})
+                content_hash = str((metadata or {}).get("content_hash") or "")
+                if config.DATABASE_URL:
+                    db_exec(
+                        conn,
+                        cursor_factory,
+                        q("""
+                        INSERT INTO call_embeddings (
+                            call_id, embedding, document_text, content_hash, metadata
+                        ) VALUES (?, ?::vector, ?, ?, ?::jsonb)
+                        ON CONFLICT (call_id) DO UPDATE SET
+                            embedding = EXCLUDED.embedding,
+                            document_text = EXCLUDED.document_text,
+                            content_hash = EXCLUDED.content_hash,
+                            metadata = EXCLUDED.metadata,
+                            updated_at = CURRENT_TIMESTAMP
+                        """),
+                        (call_id, encoded, document, content_hash, metadata_json),
+                    )
+                else:
+                    db_exec(
+                        conn,
+                        cursor_factory,
+                        q("""
+                        INSERT INTO call_embeddings (
+                            call_id, embedding, document_text, content_hash, metadata
+                        ) VALUES (?, ?, ?, ?, ?)
+                        ON CONFLICT (call_id) DO UPDATE SET
+                            embedding = excluded.embedding,
+                            document_text = excluded.document_text,
+                            content_hash = excluded.content_hash,
+                            metadata = excluded.metadata
+                        """),
+                        (call_id, encoded, document, content_hash, metadata_json),
+                    )
+
+        self._rebuild_bm25()
+        return True
 
     def upsert_one(
         self,

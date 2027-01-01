@@ -24,9 +24,9 @@
 - [ ] The deprecated FastAPI startup event handler remains removed.
 - [ ] Embedding model is `gemini-embedding-001`.
 - [ ] Embedding vectors use 3072 dimensions.
-- [ ] Chroma collection is `eu_grants`.
-- [ ] The source dataset contains 30 unique grant records.
-- [ ] Chroma synchronization is failure-safe.
+- [ ] Vector collection is `eu_grants`.
+- [ ] The source dataset contains unique grant records.
+- [ ] Vector-store synchronization is failure-safe.
 - [ ] Production startup fails when PostgreSQL is unavailable.
 - [ ] SQLite remains limited to local development and tests.
 
@@ -64,12 +64,13 @@ status=healthy
 version=2.2.1
 git_commit=<deployed main commit>
 chroma_collection=eu_grants
-chroma_documents=30
+chroma_documents=<same as grants_total>
+vector_backend=pgvector
 database=connected
 db_type=postgresql
 ai_engine=ready
-grants_total=30
-grants_in_vector_db=30
+grants_total>0
+grants_in_vector_db=<same as grants_total>
 ```
 
 The Render free instance can require 50 seconds or more to wake after

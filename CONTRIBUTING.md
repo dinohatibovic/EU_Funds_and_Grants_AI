@@ -57,7 +57,7 @@ frontend/src/          Static web interface and product UI
 backend/app/api/       FastAPI routes and request handling
 backend/app/core/      Configuration, database, JWT, and security primitives
 backend/app/services/  Backend service orchestration
-ai_core/               Embeddings, ChromaDB, retrieval, reranking, and AI
+ai_core/               Embeddings, pgvector retrieval, reranking, and AI
 data/grants.json       Structured grant source of truth
 infrastructure/        Deployment, Docker, Render, and operational tooling
 sdk/                   Python API client
@@ -109,7 +109,7 @@ shell-syntax, secret-path, and whitespace checks.
 Changes affecting any of the following areas require benchmark validation:
 
 - embeddings;
-- ChromaDB ingestion or metadata;
+- vector-store ingestion or metadata;
 - BM25 or dense retrieval;
 - reciprocal-rank fusion;
 - grant normalization;
@@ -331,8 +331,8 @@ The release workflow is expected to create the GitHub Release and publish the
 configured GHCR image.
 
 After deployment, verify the public health endpoint and confirm that the
-reported version, Git commit, database status, AI-engine status, ChromaDB
-collection, and document count match the intended release.
+reported version, Git commit, database status, AI-engine status, vector
+backend, and that the indexed grant count matches the loaded catalogue.
 
 ## Reporting ordinary issues
 

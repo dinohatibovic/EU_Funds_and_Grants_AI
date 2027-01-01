@@ -79,7 +79,7 @@ def init_ai_clients() -> None:
 async def auto_ingest_grants() -> None:
     """
     Upisuje embeddinge u katalog. Postojeći vektori se ne regenerišu ako se
-    tekst poziva nije promijenio — cold start više ne gradi ChromaDB iznova.
+    tekst poziva nije promijenio — cold start više ne gradi vektore iznova.
     """
     store = vector_store or chroma_client
     if store is None or embedding_client is None:
