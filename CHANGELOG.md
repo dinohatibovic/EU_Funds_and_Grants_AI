@@ -29,6 +29,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Javni katalog i početna lista izdvajaju označeni poziv na vrh, zatim
+  domaće pozive, pa EU i međunarodne. Unutar grupe ostaje izabrani sort,
+  a pozivi u pripremi idu iza otvorenih. Izdvojeni poziv ima oznaku
+  Izdvojeno.
 - Početna stranica, asistent i stranica usluga prikazuju uživo broj
   potvrđenih otvorenih poziva i nekoliko najbližih rokova iz `/grants`.
   Ako se server budi, stranica ne izmišlja brojke.

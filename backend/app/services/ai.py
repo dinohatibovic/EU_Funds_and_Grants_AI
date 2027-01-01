@@ -18,6 +18,7 @@ from ai_core.rag_pipeline.grant_metadata import (
 )
 from backend.app.core import config
 from backend.app.services import catalog as catalog_service
+from backend.app.services.catalog_order import apply_catalog_display_fields
 
 logger = logging.getLogger("eu_grants_api")
 
@@ -219,7 +220,7 @@ def load_grants_cache() -> None:
         catalog_records = []
 
     if catalog_records:
-        _grants_cache = catalog_records
+        _grants_cache = apply_catalog_display_fields(catalog_records)
         try:
             _grants_cache_stamp = catalog_service.catalog_updated_stamp()
         except Exception:
@@ -230,7 +231,7 @@ def load_grants_cache() -> None:
 
     if config.GRANTS_FILE.exists():
         with open(config.GRANTS_FILE, "r", encoding="utf-8") as f:
-            _grants_cache = json.load(f)
+            _grants_cache = apply_catalog_display_fields(json.load(f))
         logger.info("✅ Grants cache učitan iz JSON-a: %s grantova.", len(_grants_cache))
     else:
         _grants_cache = []

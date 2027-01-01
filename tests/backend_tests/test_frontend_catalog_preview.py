@@ -44,6 +44,7 @@ def test_public_pages_load_live_catalog_without_hardcoded_counts():
     assert "/grants?page=1&page_size=50" in preview
     assert "Server se možda budi" in preview
     assert "count + ' potvrđenih otvorenih poziva'" in preview
+    assert "Izdvojeno" in preview
 
 
 def test_catalog_preview_helpers_use_live_fields_only():
@@ -113,3 +114,54 @@ process.stdout.write(JSON.stringify({
     assert result["draftHost"] == "zeda.ba"
     assert result["unsafe"] is False
     assert result["escaped"] == "&lt;img src=x onerror=alert(1)&gt;"
+
+
+def test_catalog_preview_pins_featured_then_domestic_before_eu():
+    source = PREVIEW_JS.read_text(encoding="utf-8")
+    grants = [
+        {
+            "id": "eu-soon",
+            "title": "Horizon Europe topic",
+            "category": "Horizon Europe",
+            "deadline": "2027-01-10",
+            "url": "https://ec.europa.eu/info/funding-tenders/topic",
+            "institution": "European Commission Funding & Tenders Portal",
+            "status": "otvoren",
+        },
+        {
+            "id": "zeda",
+            "title": "ZEDA refundacija",
+            "category": "Kantonalni (ZDK)",
+            "deadline": "2027-03-01",
+            "url": "https://zeda.ba/javni-pozivi/",
+            "status": "otvoren",
+        },
+        {
+            "id": "local_grant_009",
+            "title": "TRA Tešanj EXPERTNET",
+            "category": "Lokalni (Tešanj)",
+            "deadline": "2027-01-28",
+            "url": "https://tra.ba/poziv",
+            "featured": True,
+            "status": "otvoren",
+        },
+    ]
+    script = (
+        "global.window = global;\n"
+        "global.location = { hostname: 'localhost' };\n"
+        "global.document = { getElementById() { return null; } };\n"
+        + source
+        + "\nconst preview = window.FinAssistCatalogPreview;\n"
+        + "const grants = "
+        + json.dumps(grants, ensure_ascii=False)
+        + """
+;
+process.stdout.write(JSON.stringify({
+  preview: preview.previewCalls(grants, '2027-01-01', 3).map((grant) => grant.id),
+  featured: preview.isFeatured(grants[2])
+}));
+"""
+    )
+    result = _run_js(script)
+    assert result["preview"] == ["local_grant_009", "zeda", "eu-soon"]
+    assert result["featured"] is True

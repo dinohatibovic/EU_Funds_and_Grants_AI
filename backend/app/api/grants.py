@@ -12,6 +12,10 @@ from ai_core.rag_pipeline.grant_visibility import (
     is_user_visible_grant,
 )
 from backend.app.services import ai as ai_services
+from backend.app.services.catalog_order import (
+    apply_catalog_display_fields,
+    sort_catalog_grants,
+)
 
 router = APIRouter()
 
@@ -36,13 +40,14 @@ def list_grants(
     Vraća listu svih dostupnih grantova iz baze.
     Parametri: category, relevance (High/Medium/Low), page, page_size.
     """
-    filtered = _visible_grants()
+    filtered = apply_catalog_display_fields(_visible_grants())
 
     if category:
         filtered = [g for g in filtered if category.lower() in g.get("category", "").lower()]
     if relevance:
         filtered = [g for g in filtered if g.get("relevance", "").lower() == relevance.lower()]
 
+    filtered = sort_catalog_grants(filtered, "recommended")
     total = len(filtered)
     start = (page - 1) * page_size
     paginated = filtered[start: start + page_size]
