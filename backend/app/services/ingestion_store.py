@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from backend.app.core.database import db_ctx, db_exec, ph
+from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.services.catalog import source_id_for_url, utc_now_iso
 
 
@@ -46,19 +46,19 @@ def insert_pending_call(
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO calls (
                 id, title, description, category, call_type, verification_status,
                 lifecycle_status, legacy_status, budget, deadline, last_checked_at,
                 url, verified_score, source_priority, regions, beneficiary_types,
                 sectors, payload
             ) VALUES (
-                {ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()},
-                {ph()}, {ph()}, {ph()}, {ph()}, {ph()},
-                {ph()}, {ph()}, {ph()}, {ph()}, {ph()},
-                {ph()}, {ph()}
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?,
+                ?, ?
             )
-            """,
+            """),
             (
                 call_id,
                 title,
@@ -95,17 +95,17 @@ def _attach_source(conn, cursor_factory, call_id: str, source_url: str, checked:
     existing = db_exec(
         conn,
         cursor_factory,
-        f"SELECT id FROM sources WHERE id = {ph()}",
+        q("SELECT id FROM sources WHERE id = ?"),
         (source_id,),
     ).fetchone()
     if not existing:
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO sources (id, name, homepage_url, listing_url, source_kind, last_checked_at)
-            VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()})
-            """,
+            VALUES (?, ?, ?, ?, ?, ?)
+            """),
             (source_id, source_id, source_url, source_url, "monitor", checked),
         )
     from backend.app.core import config
@@ -114,21 +114,21 @@ def _attach_source(conn, cursor_factory, call_id: str, source_url: str, checked:
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO call_sources (call_id, source_id, source_url)
-            VALUES ({ph()}, {ph()}, {ph()})
+            VALUES (?, ?, ?)
             ON CONFLICT (call_id, source_url) DO NOTHING
-            """,
+            """),
             (call_id, source_id, source_url),
         )
     else:
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT OR IGNORE INTO call_sources (call_id, source_id, source_url)
-            VALUES ({ph()}, {ph()}, {ph()})
-            """,
+            VALUES (?, ?, ?)
+            """),
             (call_id, source_id, source_url),
         )
 
@@ -138,15 +138,15 @@ def insert_document(record: dict[str, Any]) -> None:
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO documents (
                 id, call_id, source_id, url, filename, content_type,
                 storage_backend, storage_path, content_hash, extracted_text, page_count
             ) VALUES (
-                {ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()},
-                {ph()}, {ph()}, {ph()}, {ph()}, {ph()}
+                ?, ?, ?, ?, ?, ?,
+                ?, ?, ?, ?, ?
             )
-            """,
+            """),
             (
                 record["id"],
                 record.get("call_id"),
@@ -169,12 +169,12 @@ def insert_extracted_fields(call_id: str, fields: dict[str, Any]) -> None:
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 INSERT INTO extracted_fields (
                     call_id, field_name, field_value, document_id,
                     page_number, quoted_text, confidence
-                ) VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()})
-                """,
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
+                """),
                 (
                     call_id,
                     name,
@@ -200,11 +200,11 @@ def insert_chunk(
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO document_chunks (
                 id, document_id, call_id, page_number, chunk_index, chunk_text
-            ) VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()})
-            """,
+            ) VALUES (?, ?, ?, ?, ?, ?)
+            """),
             (chunk_id, document_id, call_id, page_number, chunk_index, chunk_text),
         )
 
@@ -214,15 +214,15 @@ def list_approved_chunks(call_id: str) -> list[dict[str, Any]]:
         rows = db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             SELECT c.chunk_text, c.page_number, d.url, calls.verification_status
             FROM document_chunks c
             JOIN calls ON calls.id = c.call_id
             LEFT JOIN documents d ON d.id = c.document_id
-            WHERE c.call_id = {ph()}
-              AND calls.verification_status = {ph()}
+            WHERE c.call_id = ?
+              AND calls.verification_status = ?
             ORDER BY c.page_number, c.chunk_index
-            """,
+            """),
             (call_id, "approved"),
         ).fetchall()
     result = []
@@ -253,7 +253,7 @@ def call_exists(call_id: str) -> bool:
         row = db_exec(
             conn,
             cursor_factory,
-            f"SELECT id FROM calls WHERE id = {ph()}",
+            q("SELECT id FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
     return row is not None

@@ -16,7 +16,7 @@ from typing import Any
 from ai_core.rag_pipeline.grant_metadata import build_chroma_metadata
 from ai_core.vector_store.bm25_index import BM25Index, reciprocal_rank_fusion
 from backend.app.core import config
-from backend.app.core.database import db_ctx, db_exec, ph
+from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.db.migrate import EMBEDDING_DIMENSIONS
 
 logger = logging.getLogger(__name__)
@@ -187,33 +187,33 @@ class GrantVectorStore:
                     db_exec(
                         conn,
                         cursor_factory,
-                        f"""
+                        q("""
                         INSERT INTO call_embeddings (
                             call_id, embedding, document_text, content_hash, metadata
-                        ) VALUES ({ph()}, {ph()}::vector, {ph()}, {ph()}, {ph()}::jsonb)
+                        ) VALUES (?, ?::vector, ?, ?, ?::jsonb)
                         ON CONFLICT (call_id) DO UPDATE SET
                             embedding = EXCLUDED.embedding,
                             document_text = EXCLUDED.document_text,
                             content_hash = EXCLUDED.content_hash,
                             metadata = EXCLUDED.metadata,
                             updated_at = CURRENT_TIMESTAMP
-                        """,
+                        """),
                         (call_id, encoded, document, content_hash, metadata_json),
                     )
                 else:
                     db_exec(
                         conn,
                         cursor_factory,
-                        f"""
+                        q("""
                         INSERT INTO call_embeddings (
                             call_id, embedding, document_text, content_hash, metadata
-                        ) VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()})
+                        ) VALUES (?, ?, ?, ?, ?)
                         ON CONFLICT (call_id) DO UPDATE SET
                             embedding = excluded.embedding,
                             document_text = excluded.document_text,
                             content_hash = excluded.content_hash,
                             metadata = excluded.metadata
-                        """,
+                        """),
                         (call_id, encoded, document, content_hash, metadata_json),
                     )
 
@@ -222,7 +222,7 @@ class GrantVectorStore:
                 db_exec(
                     conn,
                     cursor_factory,
-                    f"DELETE FROM call_embeddings WHERE call_id = {ph()}",
+                    q("DELETE FROM call_embeddings WHERE call_id = ?"),
                     (stale_id,),
                 )
 

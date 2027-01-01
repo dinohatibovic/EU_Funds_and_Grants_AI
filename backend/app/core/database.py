@@ -17,6 +17,16 @@ def ph() -> str:
     return "%s" if config.DATABASE_URL else "?"
 
 
+def q(sql: str) -> str:
+    """Vrati statički SQL predložak s placeholderima za aktivni dijalekt.
+
+    Predložak mora koristiti '?' i ne smije ubacivati korisničke vrijednosti.
+    """
+    if config.DATABASE_URL:
+        return sql.replace("?", "%s")
+    return sql
+
+
 @contextlib.contextmanager
 def db_ctx():
     """Konekcija ka bazi — PostgreSQL (Supabase) ili SQLite (lokalno)."""
@@ -61,22 +71,32 @@ def init_user_db() -> None:
     (poticaji-bih-eu): email, password_hash, full_name, is_active,
     subscription_tier, created_at, last_login.
     """
-    _id_col = (
-        "id SERIAL PRIMARY KEY"
+    create_sql = (
+        """
+        CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            full_name TEXT,
+            is_active BOOLEAN DEFAULT TRUE,
+            subscription_tier TEXT DEFAULT 'free',
+            created_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+            last_login TIMESTAMPTZ
+        )
+        """
         if config.DATABASE_URL
-        else "id INTEGER PRIMARY KEY AUTOINCREMENT"
+        else """
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            full_name TEXT,
+            is_active BOOLEAN DEFAULT TRUE,
+            subscription_tier TEXT DEFAULT 'free',
+            created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+            last_login TEXT
+        )
+        """
     )
-    _timestamp_type = "TIMESTAMPTZ" if config.DATABASE_URL else "TEXT"
     with db_ctx() as (conn, cf):
-        db_exec(conn, cf, f"""
-            CREATE TABLE IF NOT EXISTS users (
-                {_id_col},
-                email TEXT UNIQUE NOT NULL,
-                password_hash TEXT NOT NULL,
-                full_name TEXT,
-                is_active BOOLEAN DEFAULT TRUE,
-                subscription_tier TEXT DEFAULT 'free',
-                created_at {_timestamp_type} DEFAULT CURRENT_TIMESTAMP,
-                last_login {_timestamp_type}
-            )
-        """)
+        db_exec(conn, cf, create_sql)

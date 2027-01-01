@@ -7,6 +7,12 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Security
+
+- Replaced interpolated SQL in the catalog, ingestion, review and auth paths
+  with dialect-static statements and bound parameters. The only dynamic
+  `UPDATE` builds column names from a fixed allowlist.
+
 ### Added
 
 - PostgreSQL catalog is the source of truth for calls, sources, documents,

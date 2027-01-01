@@ -8,7 +8,7 @@ import sqlite3
 from fastapi import APIRouter, HTTPException, Request
 
 from backend.app.api.schemas import AuthResponse, LoginRequest, RegisterRequest
-from backend.app.core.database import db_ctx, db_exec, ph
+from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.core.security import (
     create_jwt,
     decode_jwt,
@@ -29,7 +29,7 @@ async def register(req: RegisterRequest):
     try:
         with db_ctx() as (conn, cf):
             db_exec(conn, cf,
-                f"INSERT INTO users (email, password_hash) VALUES ({ph()}, {ph()})",  # nosec B608 — ph() je samo placeholder (?/%s), vrijednosti su parametrizovane
+                q("INSERT INTO users (email, password_hash) VALUES (?, ?)"),
                 (email, hash_password(req.password))
             )
     except Exception as e:
@@ -45,18 +45,18 @@ async def login(req: LoginRequest):
     """Prijava korisnika."""
     email = req.email.strip().lower()
     with db_ctx() as (conn, cf):
-        row = db_exec(conn, cf, f"SELECT * FROM users WHERE email = {ph()}", (email,)).fetchone()  # nosec B608 — ph() je placeholder, upit je parametrizovan
+        row = db_exec(conn, cf, q("SELECT * FROM users WHERE email = ?"), (email,)).fetchone()
         if not row or not verify_password(req.password, row["password_hash"]):
             raise HTTPException(status_code=401, detail="Pogrešan email ili lozinka.")
         if password_needs_rehash(row["password_hash"]):
             db_exec(
                 conn,
                 cf,
-                f"UPDATE users SET password_hash = {ph()}, last_login = CURRENT_TIMESTAMP WHERE email = {ph()}",  # nosec B608 — ph() je placeholder, upit je parametrizovan
+                q("UPDATE users SET password_hash = ?, last_login = CURRENT_TIMESTAMP WHERE email = ?"),
                 (hash_password(req.password), email),
             )
         else:
-            db_exec(conn, cf, f"UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE email = {ph()}", (email,))  # nosec B608 — ph() je placeholder, upit je parametrizovan
+            db_exec(conn, cf, q("UPDATE users SET last_login = CURRENT_TIMESTAMP WHERE email = ?"), (email,))
     logger.info(f"🔑 Korisnik ulogovan: {email}")
     return AuthResponse(token=create_jwt(email), email=email, plan=row["subscription_tier"])
 
@@ -71,7 +71,7 @@ async def auth_me(request: Request):
     payload = decode_jwt(token)
     email = payload["sub"]
     with db_ctx() as (conn, cf):
-        row = db_exec(conn, cf, f"SELECT email, subscription_tier, created_at FROM users WHERE email = {ph()}", (email,)).fetchone()  # nosec B608 — ph() je placeholder, upit je parametrizovan
+        row = db_exec(conn, cf, q("SELECT email, subscription_tier, created_at FROM users WHERE email = ?"), (email,)).fetchone()
     if not row:
         raise HTTPException(status_code=404, detail="Korisnik ne postoji.")
     from backend.app.core import config

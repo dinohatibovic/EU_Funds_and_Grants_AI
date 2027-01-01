@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from typing import Any
 
 from ai_core.rag_pipeline.grant_visibility import parse_deadline
-from backend.app.core.database import db_ctx, db_exec, ph
+from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.services.catalog import list_catalog_grants
 from backend.app.services.emailer import send_email
 from ai_core.rag_pipeline.grant_visibility import is_user_visible_grant
@@ -23,29 +23,29 @@ def upsert_profile(email: str, activity: str, municipality: str, company_size: s
         existing = db_exec(
             conn,
             cursor_factory,
-            f"SELECT email FROM client_profiles WHERE email = {ph()}",
+            q("SELECT email FROM client_profiles WHERE email = ?"),
             (email,),
         ).fetchone()
         if existing:
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 UPDATE client_profiles
-                SET activity = {ph()}, municipality = {ph()}, company_size = {ph()},
-                    updated_at = {ph()}
-                WHERE email = {ph()}
-                """,
+                SET activity = ?, municipality = ?, company_size = ?,
+                    updated_at = ?
+                WHERE email = ?
+                """),
                 (activity, municipality, company_size, datetime.now(timezone.utc).isoformat(), email),
             )
         else:
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 INSERT INTO client_profiles (email, activity, municipality, company_size)
-                VALUES ({ph()}, {ph()}, {ph()}, {ph()})
-                """,
+                VALUES (?, ?, ?, ?)
+                """),
                 (email, activity, municipality, company_size),
             )
     return get_profile(email)
@@ -56,7 +56,7 @@ def get_profile(email: str) -> dict[str, Any] | None:
         row = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM client_profiles WHERE email = {ph()}",
+            q("SELECT * FROM client_profiles WHERE email = ?"),
             (email,),
         ).fetchone()
     return _row(row) if row else None
@@ -73,10 +73,10 @@ def _already_sent(email: str, call_id: str, kind: str) -> bool:
         row = db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             SELECT id FROM notification_log
-            WHERE email = {ph()} AND call_id = {ph()} AND kind = {ph()}
-            """,
+            WHERE email = ? AND call_id = ? AND kind = ?
+            """),
             (email, call_id, kind),
         ).fetchone()
     return row is not None
@@ -87,10 +87,10 @@ def _log_notification(email: str, call_id: str, kind: str, status: str, detail: 
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO notification_log (email, call_id, kind, status, detail)
-            VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()})
-            """,
+            VALUES (?, ?, ?, ?, ?)
+            """),
             (email, call_id, kind, status, detail),
         )
 
