@@ -75,6 +75,7 @@ jobs:
           echo "$output" | awk -F= '/^skip=/{print "skip="$2}' >> "$GITHUB_OUTPUT"
 
       - name: Run URL monitor
+        id: monitor
         if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         env:
           PYTHONPATH: ${{ github.workspace }}
@@ -106,6 +107,8 @@ jobs:
           fi
 
       - name: Create draft calls from monitor changes
+        id: drafts
+        continue-on-error: true
         if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.draft_secrets.outputs.skip != 'true'
         env:
           PYTHONPATH: ${{ github.workspace }}
@@ -118,6 +121,8 @@ jobs:
             --require-secrets
 
       - name: Continue harvest queue
+        id: harvest
+        continue-on-error: true
         if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.draft_secrets.outputs.skip != 'true' && (github.event_name == 'schedule' || inputs.harvest)
         env:
           PYTHONPATH: ${{ github.workspace }}
@@ -133,7 +138,7 @@ jobs:
             --require-secrets
 
       - name: Open or update GitHub issue
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        if: always() && steps.monitor.outcome == 'success' && (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -171,7 +176,7 @@ jobs:
           fi
 
       - name: Mark today's monitor run
-        if: github.event_name == 'schedule' && steps.gate.outputs.skip != 'true'
+        if: always() && github.event_name == 'schedule' && steps.gate.outputs.skip != 'true' && steps.monitor.outcome == 'success'
         env:
           PYTHONPATH: ${{ github.workspace }}
         run: |
@@ -181,7 +186,7 @@ jobs:
             --mark
 
       - name: Persist monitor state
-        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        if: always() && steps.monitor.outcome == 'success' && (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true')
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -204,3 +209,9 @@ jobs:
           fi
           git commit -m "Ažuriraj stanje url monitora"
           git push origin url-monitor-state
+
+      - name: Fail if draft or harvest step failed
+        if: always() && (steps.drafts.outcome == 'failure' || steps.harvest.outcome == 'failure')
+        run: |
+          echo "Nacrti ili harvest nisu uspjeli. Stanje monitora je sačuvano ako je monitor prošao."
+          exit 1

@@ -8,6 +8,9 @@ starlette>=1.11.2,<1.12
 PyJWT>=2.15.1
 argon2-cffi>=25.1.0
 psycopg2-binary>=2.9.13
+# SEDIA klijent koristi httpx. Workflowi instaliraju samo requirements.txt,
+# ne tests/requirements.txt gdje je httpx ranije bio samo za testove.
+httpx>=0.29.0
 stripe>=17.2.0
 python-dotenv>=1.2.5
 pywebpush>=2.0.0

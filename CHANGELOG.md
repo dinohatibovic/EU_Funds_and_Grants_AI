@@ -7,6 +7,13 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- Harvest više ne pada na startu jer SEDIA/`httpx` nije bio u workflow
+  instalaciji. `httpx` je runtime zavisnost backenda. Neuspjeli harvest više
+  ne sprječava spremanje stanja url monitora. `harvest_queue` i `job_runs`
+  dobijaju RLS.
+
 ### Added
 
 - Harvest listinga i SEDIA portala puni nacrte otvorenih poziva. Red čekanja
