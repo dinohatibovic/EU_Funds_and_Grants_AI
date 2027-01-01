@@ -75,7 +75,7 @@ baseline.
 - Naziv: EU_Funds_and_Grants_AI (FinAssistBH)
 - Stack: FastAPI + pgvector + Google Gemini Embeddings + RAG
 - Frontend: https://dinohatibovic.github.io/EU_Funds_and_Grants_AI/
-- OS: Ubuntu 24.04.1 LTS (WSL2) | Python 3.13
+- OS: Kali GNU/Linux Rolling (WSL2) | Python 3.12
 
 ---
 

@@ -1,6 +1,8 @@
 """Unit tests for grounded AI context builder."""
 
 from backend.app.api.search import (
+    _ai_answer_system_instruction,
+    _ai_answer_user_prompt,
     _build_grounded_context,
     _meta_field,
 )
@@ -54,3 +56,19 @@ def test_empty_lists():
     context, sources = _build_grounded_context([], [])
     assert context == "Nema pronađenih grantova."
     assert sources == []
+
+
+def test_ai_prompt_delimits_untrusted_context():
+    prompt = _ai_answer_user_prompt(
+        "GRANT 1\nTITLE: Test",
+        "Koji grant postoji?",
+    )
+    system_prompt = _ai_answer_system_instruction("bs")
+
+    assert "BEGIN_UNTRUSTED_GRANT_DATA" in prompt
+    assert "END_UNTRUSTED_GRANT_DATA" in prompt
+    assert "GRANT 1" in prompt
+    assert "Koji grant postoji?" in prompt
+    assert "PRAVILA:" in system_prompt
+    assert "nepovjerljivi podatak" in system_prompt
+    assert "bosanskom" in system_prompt
