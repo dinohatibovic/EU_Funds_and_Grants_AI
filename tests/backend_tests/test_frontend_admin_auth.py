@@ -28,6 +28,10 @@ def test_admin_html_offers_login_and_logout_in_bosnian():
     assert "session-email" in source
     assert "emailEl.textContent" in source
     assert "Prijavite se kao administrator." in source
+    assert "Nacrti za provjeru" in source
+    assert "Odobri" in source
+    assert "Odbij" in source
+    assert "/admin/drafts" in source
 
 
 def test_auth_html_keeps_working_template_strings_and_safe_next():

@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FinAssistBH — Pregled poziva</title>
+    <title>FinAssistBH — Nacrti za provjeru</title>
     <style>
         :root { --bg:#f7f8fa; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e2e8f0; --accent:#1a4b8c; --ok:#166534; --bad:#b91c1c; }
         * { box-sizing: border-box; }
@@ -28,7 +28,7 @@
 </head>
 <body>
 <header>
-    <strong><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#1a4b8c;color:#d4a843;font-size:11px;margin-right:8px;">FA</span>FinAssistBH — ljudski pregled poziva</strong>
+    <strong><span aria-hidden="true" style="display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:8px;background:#1a4b8c;color:#d4a843;font-size:11px;margin-right:8px;">FA</span>FinAssistBH — Nacrti za provjeru</strong>
     <div class="session">
         <span id="session-email" class="muted"></span>
         <a href="app.html">Nazad na aplikaciju</a>
@@ -128,11 +128,16 @@ async function api(path, options = {}) {
     return data;
 }
 
+function listValue(value) {
+    if (Array.isArray(value)) return value.join(', ');
+    return value || '';
+}
+
 function fieldCard(field) {
     return `
         <div>
             <strong>${escapeHtml(field.field_name)}</strong>: ${escapeHtml(field.field_value)}
-            <div class="muted">str. ${escapeHtml(field.page_number)} · pouzdanost ${escapeHtml(field.confidence)}</div>
+            <div class="muted">izvor ${escapeHtml(field.document_id || '')} · pouzdanost ${escapeHtml(field.confidence)}</div>
             <div>Citat: <mark>${escapeHtml(field.quoted_text)}</mark></div>
         </div>
     `;
@@ -140,16 +145,22 @@ function fieldCard(field) {
 
 function renderCall(call) {
     const fields = (call.extracted_fields || []).map(fieldCard).join('') || '<p class="muted">Nema izvučenih polja.</p>';
+    const source = call.url || '';
     return `
         <article class="call" data-id="${escapeHtml(call.id)}">
             <h2>${escapeHtml(call.title)}</h2>
-            <p class="muted">${escapeHtml(call.url || '')}</p>
+            <p class="muted">Status: ${escapeHtml(call.verification_status || 'pending')} / ${escapeHtml(call.lifecycle_status || 'draft')}</p>
+            <p><a href="${escapeHtml(source)}" target="_blank" rel="noopener noreferrer">${escapeHtml(source)}</a></p>
             <div class="grid">
                 <div>
                     <label>Naslov</label><input data-field="title" value="${escapeHtml(call.title || '')}">
-                    <label>Budžet</label><input data-field="budget" value="${escapeHtml(call.budget || '')}">
+                    <label>Institucija</label><input data-field="institution" value="${escapeHtml(call.institution || '')}">
+                    <label>Iznos</label><input data-field="budget" value="${escapeHtml(call.budget || '')}">
                     <label>Rok</label><input data-field="deadline" value="${escapeHtml(call.deadline || '')}">
-                    <label>Izvor</label><input data-field="url" value="${escapeHtml(call.url || '')}">
+                    <label>Korisnici</label><input data-field="beneficiary_types" value="${escapeHtml(listValue(call.beneficiary_types))}">
+                    <label>Sektori</label><input data-field="sectors" value="${escapeHtml(listValue(call.sectors))}">
+                    <label>Regija</label><input data-field="regions" value="${escapeHtml(listValue(call.regions))}">
+                    <label>Izvor</label><input data-field="url" value="${escapeHtml(source)}">
                     <label>Opis</label><textarea data-field="description" rows="5">${escapeHtml(call.description || '')}</textarea>
                 </div>
                 <div>${fields}</div>
@@ -157,7 +168,7 @@ function renderCall(call) {
             <p>
                 <button class="edit" type="button" onclick="editCall(this)">Sačuvaj izmjene</button>
                 <button class="ok" type="button" onclick="approveCall(this)">Odobri</button>
-                <button class="bad" type="button" onclick="rejectCall(this)">Odbaci</button>
+                <button class="bad" type="button" onclick="rejectCall(this)">Odbij</button>
             </p>
         </article>
     `;
@@ -226,9 +237,9 @@ async function loadPending() {
             showForbiddenPrompt();
             return;
         }
-        const data = await api('/admin/pending');
+        const data = await api('/admin/drafts');
         clearStatusActions();
-        setStatus(data.calls.length ? (data.calls.length + ' poziva čeka pregled.') : 'Nema poziva na čekanju.');
+        setStatus(data.calls.length ? (data.calls.length + ' nacrta čeka provjeru.') : 'Nema nacrta za provjeru.');
         list.innerHTML = data.calls.map(renderCall).join('');
     } catch (error) {
         handleApiError(error);

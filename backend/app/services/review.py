@@ -17,6 +17,12 @@ EDITABLE_CALL_COLUMNS = (
     "call_type",
     "category",
 )
+EDITABLE_LIST_COLUMNS = (
+    "regions",
+    "beneficiary_types",
+    "sectors",
+)
+PENDING_VERIFICATION_STATUSES = ("pending", "pending_review")
 
 
 def _row(row: Any) -> dict[str, Any]:
@@ -34,7 +40,7 @@ def list_pending_calls() -> list[dict[str, Any]]:
             cursor_factory,
             """
             SELECT * FROM calls
-            WHERE verification_status = 'pending_review'
+            WHERE verification_status IN ('pending', 'pending_review')
             ORDER BY updated_at DESC, id
             """,
         ).fetchall()
@@ -94,16 +100,29 @@ def _edit_update_sql(columns: list[str]) -> str:
     return q(sql)
 
 
+def _as_list(value: Any) -> list[str]:
+    if value is None:
+        return []
+    if isinstance(value, list):
+        return [str(item).strip() for item in value if str(item).strip()]
+    return [item.strip() for item in str(value).replace(";", ",").split(",") if item.strip()]
+
+
 def edit_call(call_id: str, reviewer: str, updates: dict[str, Any], notes: str = "") -> dict[str, Any]:
     cleaned = {
         key: value
         for key, value in updates.items()
         if key in EDITABLE_CALL_COLUMNS
     }
-    if not cleaned:
+    list_updates = {
+        key: _as_list(updates.get(key))
+        for key in EDITABLE_LIST_COLUMNS
+        if key in updates
+    }
+    institution = updates.get("institution")
+    if not cleaned and not list_updates and institution is None:
         raise ValueError("Nema polja za izmjenu.")
 
-    values = list(cleaned.values()) + [utc_now_iso(), call_id]
     with db_ctx() as (conn, cursor_factory):
         existing = db_exec(
             conn,
@@ -113,19 +132,61 @@ def edit_call(call_id: str, reviewer: str, updates: dict[str, Any], notes: str =
         ).fetchone()
         if not existing:
             raise KeyError(call_id)
-        db_exec(
-            conn,
-            cursor_factory,
-            _edit_update_sql(list(cleaned)),
-            tuple(values),
-        )
+        current = _row(existing)
+        payload = current.get("payload")
+        if isinstance(payload, str):
+            try:
+                payload = json.loads(payload)
+            except json.JSONDecodeError:
+                payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+        if cleaned:
+            values = list(cleaned.values()) + [utc_now_iso(), call_id]
+            db_exec(
+                conn,
+                cursor_factory,
+                _edit_update_sql(list(cleaned)),
+                tuple(values),
+            )
+            payload.update(cleaned)
+        for column, items in list_updates.items():
+            if column not in EDITABLE_LIST_COLUMNS:
+                raise ValueError("Nedozvoljena kolona za izmjenu.")
+            sql = "UPDATE calls SET " + column + " = ?, updated_at = ? WHERE id = ?"  # nosec B608
+            db_exec(
+                conn,
+                cursor_factory,
+                q(sql),
+                (json.dumps(items, ensure_ascii=False), utc_now_iso(), call_id),
+            )
+            payload[column] = items
+        if institution is not None:
+            payload["institution"] = str(institution)
+            db_exec(
+                conn,
+                cursor_factory,
+                q("UPDATE calls SET payload = ?, updated_at = ? WHERE id = ?"),
+                (json.dumps(payload, ensure_ascii=False), utc_now_iso(), call_id),
+            )
+        elif list_updates or cleaned:
+            db_exec(
+                conn,
+                cursor_factory,
+                q("UPDATE calls SET payload = ?, updated_at = ? WHERE id = ?"),
+                (json.dumps(payload, ensure_ascii=False), utc_now_iso(), call_id),
+            )
         row = db_exec(
             conn,
             cursor_factory,
             q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
-    _record_decision(call_id, reviewer, "edit", notes, cleaned)
+    recorded = dict(cleaned)
+    recorded.update(list_updates)
+    if institution is not None:
+        recorded["institution"] = institution
+    _record_decision(call_id, reviewer, "edit", notes, recorded)
     return call_to_grant_record(_row(row))
 
 
