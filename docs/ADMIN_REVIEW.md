@@ -1,8 +1,14 @@
 # Admin pregled i notifikacije
 
-Stranica `frontend/src/admin.html` prikazuje pozive sa statusom `pending_review`.
-Administrator iz `ADMIN_EMAILS` može urediti polja, odobriti ili odbaciti poziv.
-Samo odobreni pozivi postaju vidljivi korisnicima.
+Stranica `frontend/src/admin.html` prikazuje **Nacrti za provjeru**:
+pozive sa `verification_status` `pending` ili `pending_review` i
+`lifecycle_status` `draft` dok čekaju ljudski pregled.
+Administrator iz `ADMIN_EMAILS` može urediti polja, odobriti ili odbiti nacrt.
+Samo odobreni pozivi postaju vidljivi na `pozivi.html` i u AI asistentu.
+
+Dnevni workflow `url-monitor.yml` nakon detekcije izmjena pokreće
+`infrastructure/scripts/draft_calls.py`. Ako nedostaju `DATABASE_URL` ili
+`GEMINI_API_KEY`, korak se preskače i workflow izlazi uspješno.
 
 Ako posjetilac nije prijavljen, stranica nudi dugme **Prijava** koje vodi na
 `auth.html?next=admin.html`. Nakon uspješne prijave korisnik se vraća na

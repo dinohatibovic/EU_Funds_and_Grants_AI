@@ -71,6 +71,40 @@ jobs:
             --state-file data/url_monitor_state.json \
             --report-json /tmp/url-monitor-report.json
 
+      - name: Skip draft extraction when secrets are missing
+        id: draft_secrets
+        if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -euo pipefail
+          missing=""
+          if [ -z "${DATABASE_URL:-}" ]; then
+            missing="${missing} DATABASE_URL"
+          fi
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            missing="${missing} GEMINI_API_KEY"
+          fi
+          if [ -n "$missing" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Preskačem nacrte poziva: nedostaju tajne:${missing}."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create draft calls from monitor changes
+        if: (github.event_name != 'schedule' || steps.gate.outputs.skip != 'true') && steps.draft_secrets.outputs.skip != 'true'
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+        run: |
+          python infrastructure/scripts/draft_calls.py \
+            --report-json /tmp/url-monitor-report.json \
+            --require-secrets
+
       - name: Open or update GitHub issue
         if: github.event_name != 'schedule' || steps.gate.outputs.skip != 'true'
         env:

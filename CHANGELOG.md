@@ -9,6 +9,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Dnevni monitor sada iz izmjena službenih stranica pravi nacrte poziva
+  (`pending` / `draft`). Administrator ih na `admin.html` odobrava ili
+  odbija. Gemini izvlači samo citirana polja; nesigurna ostaju prazna.
 - Javna stranica `pozivi.html` prikazuje potvrđene otvorene pozive u
   katalogu sa filterima, sortiranjem, izvozom u CSV i čuvanjem omiljenih
   poziva u pregledniku. AI pretraga i dalje zahtijeva registraciju.

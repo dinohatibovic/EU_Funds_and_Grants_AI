@@ -6,13 +6,14 @@ kao `pending_review`.
 ## Tok
 
 1. `url_monitor.py` detektuje nove i izmijenjene pozive (hash sadržaja, RSS/sitemap gdje postoji). Lista izvora je `data/monitor_urls.json`; isključeni izvori se ne dohvaćaju.
-2. `ingest_calls.py` preuzima HTML/PDF/DOCX.
-3. Dokument se sprema lokalno ili u Supabase Storage.
-4. Tekst se vadi pdfplumberom, Gemini PDF čitanjem ako je dostupno, ili Tesseract OCR fallbackom.
-5. Klasifikacija: funding vs noise, grant vs credit.
-6. Svako polje mora imati citat: dokument, stranica, quoted text, confidence.
-7. Embedding dedup spaja isti poziv s više stranica u jedan zapis s više izvora.
-8. RAG koristi odobrene chunkove s brojem stranice kad postoje.
+2. `draft_calls.py` dohvaća izmijenjene službene stranice, izvlači polja Gemini modelom i sprema nacrte (`pending` / `draft`). Korisnici ih ne vide dok ih administrator ne odobri.
+3. `ingest_calls.py` preuzima HTML/PDF/DOCX.
+4. Dokument se sprema lokalno ili u Supabase Storage.
+5. Tekst se vadi pdfplumberom, Gemini PDF čitanjem ako je dostupno, ili Tesseract OCR fallbackom.
+6. Klasifikacija: funding vs noise, grant vs credit.
+7. Svako polje mora imati citat: dokument, stranica, quoted text, confidence.
+8. Embedding dedup spaja isti poziv s više stranica u jedan zapis s više izvora.
+9. RAG koristi odobrene chunkove s brojem stranice kad postoje.
 
 ## Cost guard
 
@@ -23,5 +24,6 @@ kao `pending_review`.
 
 ```bash
 PYTHONPATH=. python infrastructure/scripts/url_monitor.py --report-json /tmp/url-monitor-report.json
+PYTHONPATH=. python infrastructure/scripts/draft_calls.py --report-json /tmp/url-monitor-report.json
 PYTHONPATH=. python infrastructure/scripts/ingest_calls.py --report-json /tmp/url-monitor-report.json
 ```

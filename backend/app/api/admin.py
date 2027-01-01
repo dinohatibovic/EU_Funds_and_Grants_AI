@@ -32,6 +32,10 @@ class EditCallRequest(BaseModel):
     url: str | None = None
     call_type: str | None = None
     category: str | None = None
+    institution: str | None = None
+    regions: str | list[str] | None = None
+    beneficiary_types: str | list[str] | None = None
+    sectors: str | list[str] | None = None
     notes: str = ""
 
 
@@ -43,6 +47,11 @@ class ProfileRequest(BaseModel):
 
 @router.get("/admin/pending")
 def admin_pending(current_admin: str = Depends(get_current_admin)):
+    return {"reviewer": current_admin, "calls": list_pending_calls()}
+
+
+@router.get("/admin/drafts")
+def admin_drafts(current_admin: str = Depends(get_current_admin)):
     return {"reviewer": current_admin, "calls": list_pending_calls()}
 
 
