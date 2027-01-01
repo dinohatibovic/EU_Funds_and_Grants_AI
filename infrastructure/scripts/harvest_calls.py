@@ -17,6 +17,7 @@ from typing import Any, Callable
 from ai_core.ingestion.call_quality import (
     draft_rejection_reason,
     listing_link_is_junk,
+    listing_link_sort_key,
     normalize_deadline,
     page_is_rolling,
 )
@@ -29,11 +30,13 @@ from backend.app.db.migrate import migrate_catalog
 from backend.app.services.draft_store import insert_draft_call, list_calls_for_dedup
 from backend.app.services.harvest_store import (
     get_harvest_state,
+    get_queue_item,
     mark_queue_done,
     mark_queue_retry,
     next_pending,
     queue_counts,
     set_harvest_state,
+    touch_queue_item,
     upsert_queue_item,
 )
 from infrastructure.scripts.draft_calls import secrets_missing
@@ -50,6 +53,7 @@ DEFAULT_MAX_LISTINGS = 15
 DEFAULT_MAX_PAGES = 30
 DEFAULT_MAX_AI_CALLS = 30
 DEFAULT_MAX_SEDIA_PAGES = 3
+DEFAULT_LINKS_PER_LISTING = 8
 SEDIA_CURSOR_KEY = "sedia_next_page"
 SEDIA_QUERY_KEY = "sedia_query"
 LISTING_HINTS = (
@@ -261,6 +265,8 @@ def harvest_sedia_drafts(
             region=draft["region"],
             fields=draft["fields"],
             description=draft["description"],
+            lifecycle_status=str(draft.get("lifecycle_status") or "draft"),
+            opening_date=str(draft.get("opening_date") or ""),
         )
         record = {"id": call_id, "title": draft["title"], "url": draft["url"]}
         created.append(record)
@@ -314,6 +320,10 @@ def run_harvest(
             skipped.append({"url": candidate["url"], "reason": junk})
             mark_queue_done(str(item["id"]))
             return True
+        queued = get_queue_item(str(item.get("id") or ""))
+        if queued and str(queued.get("status") or "") in {"done", "failed"}:
+            skipped.append({"url": candidate["url"], "reason": "already_processed"})
+            return True
         duplicate = find_duplicate_call(url=candidate["url"], title=candidate["title"], existing=existing)
         if duplicate:
             skipped.append({"url": candidate["url"], "reason": "duplicate"})
@@ -345,14 +355,11 @@ def run_harvest(
             sleeper(delay)
         return True
 
-    for item in pending_calls:
-        if not process_call(item):
-            break
-
     for listing in listings:
         if pages_used >= max_pages or ai_used >= max_ai_calls:
             break
         listings_used += 1
+        touch_queue_item(str(listing["id"]))
         try:
             final_url, html = fetch_page(str(listing["url"]))
         except Exception as exc:
@@ -360,18 +367,32 @@ def run_harvest(
             skipped.append({"url": listing["url"], "reason": f"listing_failed:{exc}"})
             continue
         entries = extract_calls(html, final_url)
-        unfinished = False
+        candidates = []
         for entry in entries:
             junk = listing_link_is_junk(entry.title, entry.url, today=today)
             if junk:
                 skipped.append({"url": entry.url, "reason": junk})
                 continue
+            candidates.append(entry)
+        candidates.sort(key=lambda entry: listing_link_sort_key(entry.title, entry.url))
+        handled = 0
+        remaining_new = 0
+        for entry in candidates:
             call_item = {
                 "id": f"call:{entry.url}",
                 "url": entry.url,
                 "title": entry.title,
                 "institution": listing.get("institution") or listing.get("title") or "",
             }
+            queued = get_queue_item(call_item["id"])
+            if queued and str(queued.get("status") or "") in {"done", "failed"}:
+                skipped.append({"url": entry.url, "reason": "already_processed"})
+                continue
+            remaining_new += 1
+            if handled >= DEFAULT_LINKS_PER_LISTING:
+                continue
+            if pages_used >= max_pages or ai_used >= max_ai_calls or not guard.allow_document(2000):
+                break
             upsert_queue_item(
                 item_id=call_item["id"],
                 kind="call",
@@ -381,14 +402,19 @@ def run_harvest(
                 institution=str(call_item["institution"]),
                 priority=int(listing.get("priority") or 0),
             )
-            if pages_used >= max_pages or ai_used >= max_ai_calls or not guard.allow_document(2000):
-                unfinished = True
-                break
             process_call(call_item, site_url=str(listing["url"]))
-        if not unfinished:
+            handled += 1
+            remaining_new -= 1
+        if remaining_new <= 0:
             mark_queue_done(str(listing["id"]))
         if delay:
             sleeper(delay)
+
+    for item in pending_calls:
+        if pages_used >= max_pages or ai_used >= max_ai_calls:
+            break
+        if not process_call(item):
+            break
 
     sedia_created: list[dict[str, str]] = []
     sedia_progress: dict[str, Any] = {}

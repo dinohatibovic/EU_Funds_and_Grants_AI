@@ -52,6 +52,8 @@ def insert_draft_call(
     region: str = "",
     fields: dict[str, Any] | None = None,
     description: str = "",
+    lifecycle_status: str = DRAFT_LIFECYCLE,
+    opening_date: str = "",
 ) -> str:
     if not (url or "").strip():
         raise ValueError("Službeni URL izvora je obavezan.")
@@ -71,7 +73,9 @@ def insert_draft_call(
         "regions": _split_list(region),
         "beneficiary_types": _split_list(beneficiaries),
         "sectors": _split_list(sectors),
-        "category": "draft",
+        "category": institution or "draft",
+        "opening_date": opening_date or None,
+        "next_expected": opening_date or None,
     }
     with db_ctx() as (conn, cursor_factory):
         db_exec(
@@ -94,10 +98,10 @@ def insert_draft_call(
                 call_id,
                 title or url,
                 description,
-                "draft",
+                institution or "draft",
                 "grant",
                 DRAFT_VERIFICATION,
-                DRAFT_LIFECYCLE,
+                lifecycle_status or DRAFT_LIFECYCLE,
                 "needs_review",
                 amount or None,
                 deadline or None,

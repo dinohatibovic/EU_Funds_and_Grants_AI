@@ -9,6 +9,7 @@ ne preko from-importa, jer se klijenti inicijalizuju tek na startupu.
 import hashlib
 import json
 import logging
+import time
 from typing import Dict, List
 
 from ai_core.rag_pipeline.grant_metadata import (
@@ -28,6 +29,9 @@ genai_client = None
 
 # Cache grantova (učitava se iz kataloga, uz JSON fallback)
 _grants_cache: List[Dict] = []
+_grants_cache_stamp = ""
+_grants_cache_loaded_at = 0.0
+GRANTS_CACHE_TTL_SECONDS = 300
 
 _EMBED_BATCH_SIZE = 10  # Gemini ima rate limite — šaljemo u manjim grupama
 
@@ -192,9 +196,22 @@ def sync_catalog_call_embedding(call_id: str) -> None:
         )
 
 
+def ensure_grants_cache() -> None:
+    """Reload the in-memory catalog when the DB changed or the TTL expired."""
+    now = time.monotonic()
+    try:
+        stamp = catalog_service.catalog_updated_stamp()
+    except Exception:
+        stamp = _grants_cache_stamp
+    stale = (now - _grants_cache_loaded_at) >= GRANTS_CACHE_TTL_SECONDS
+    if _grants_cache_loaded_at and stamp == _grants_cache_stamp and not stale:
+        return
+    load_grants_cache()
+
+
 def load_grants_cache() -> None:
     """Učitava grantove iz kataloga; JSON ostaje fallback ako je katalog prazan."""
-    global _grants_cache
+    global _grants_cache, _grants_cache_stamp, _grants_cache_loaded_at
     try:
         catalog_records = catalog_service.list_catalog_grants()
     except Exception as exc:
@@ -203,6 +220,11 @@ def load_grants_cache() -> None:
 
     if catalog_records:
         _grants_cache = catalog_records
+        try:
+            _grants_cache_stamp = catalog_service.catalog_updated_stamp()
+        except Exception:
+            _grants_cache_stamp = ""
+        _grants_cache_loaded_at = time.monotonic()
         logger.info("✅ Grants cache učitan iz kataloga: %s grantova.", len(_grants_cache))
         return
 
@@ -213,6 +235,7 @@ def load_grants_cache() -> None:
     else:
         _grants_cache = []
         logger.warning("⚠️ data/grants.json nije pronađen — grants cache prazan.")
+    _grants_cache_loaded_at = time.monotonic()
 
 
 def init_ai_clients() -> None:

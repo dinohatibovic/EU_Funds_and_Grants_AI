@@ -70,6 +70,13 @@ JUNK_HINTS = (
     "koncesij",
     "odluka o utrošku",
     "odluka o utrosku",
+    "odluka",
+    "obrazac",
+    "pravilnik",
+    "rezultat",
+    "rang lista",
+    "konačna lista",
+    "konacna lista",
     "oglas za posao",
     "zapošljav",
     "zaposljav",
@@ -87,6 +94,7 @@ NAV_PATH_HINTS = (
     "/login",
 )
 DATE_PATH = re.compile(r"/(20\d{2})/(\d{2})/(\d{2})/")
+YEAR_PATH = re.compile(r"/(20\d{2})/")
 PAGINATION_TITLE = re.compile(r"^(?:\d+|sljedeća.*|sljedeca.*|prethodna.*|next|previous|»|«)$", re.I)
 
 
@@ -107,11 +115,26 @@ def listing_link_is_junk(title: str, url: str, *, today: date | None = None) -> 
     path = urlparse(clean_url).path.casefold()
     if any(hint in path for hint in NAV_PATH_HINTS) and not any(hint in path for hint in ("poziv", "natjec", "konkurs", "grant")):
         return "nav_or_category"
-    if url_is_stale(clean_url, today=today):
+    if url_is_stale(clean_url, today=today) or url_year_is_archive(clean_url, today=today):
         return "stale_url"
     if not any(hint in f"{clean_title} {path}" for hint in FUNDING_HINTS):
         return "no_call_keywords"
     return None
+
+
+def url_year_is_archive(url: str, *, today: date | None = None) -> bool:
+    as_of = today or datetime.now(timezone.utc).date()
+    years = [int(match.group(1)) for match in YEAR_PATH.finditer(urlparse(url or "").path)]
+    return any(year < as_of.year - 1 for year in years)
+
+
+def listing_link_sort_key(title: str, url: str) -> tuple:
+    match = DATE_PATH.search(urlparse(url or "").path)
+    stamp = "".join(match.groups()) if match else ""
+    year_match = YEAR_PATH.search(urlparse(url or "").path)
+    year = year_match.group(1) if year_match else ""
+    likely_open = 0 if any(token in _norm(title) for token in ("javni poziv", "javni konkurs", "javni natje")) else 1
+    return (likely_open, stamp == "" and year == "", -(int(stamp) if stamp.isdigit() else int(year or 0)), title)
 
 
 def url_is_stale(url: str, *, today: date | None = None, max_age_days: int = 365) -> bool:

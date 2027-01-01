@@ -209,8 +209,13 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
                 payload = {}
         if not isinstance(payload, dict):
             payload = {}
-        payload["status"] = "otvoren"
+        upcoming = str(current.get("lifecycle_status") or "").strip().lower() == "upcoming"
+        payload["status"] = "u_pripremi" if upcoming else "otvoren"
         payload["verified_score"] = max(int(current.get("verified_score") or 0), 80)
+        category = str(current.get("category") or "")
+        if category.strip().lower() in {"", "draft"}:
+            category = str(payload.get("institution") or payload.get("category") or "Javni poziv")
+        payload["category"] = category
         db_exec(
             conn,
             cursor_factory,
@@ -220,6 +225,7 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
                 lifecycle_status = ?,
                 legacy_status = ?,
                 verified_score = ?,
+                category = ?,
                 payload = ?,
                 last_checked_at = ?,
                 updated_at = ?
@@ -227,9 +233,10 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
             """),
             (
                 "approved",
-                "open",
-                "otvoren",
+                "upcoming" if upcoming else "open",
+                "u_pripremi" if upcoming else "otvoren",
                 payload["verified_score"],
+                category,
                 json.dumps(payload, ensure_ascii=False),
                 utc_now_iso(),
                 utc_now_iso(),

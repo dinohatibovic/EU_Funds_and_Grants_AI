@@ -9,6 +9,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- Harvest više ne zapinje na jednom listingu s mnogo linkova. Već obrađeni
+  pozivi se ne ponavljaju, po listingu se uzima ograničen broj novih linkova,
+  a listingi se rotiraju. Forthcoming SEDIA teme ostaju `upcoming`, otkazane
+  se preskaču, a generički naslovi dobijaju naziv poziva. Javni katalog se
+  osvježava kad se baza promijeni ili istekne kratki TTL.
 - SEDIA harvest više ne ruši cijeli posao kad dosegne limit stranica.
   Obrađuje dohvaćene zapise, pamti sljedeću stranicu i nastavlja u
   sljedećem pokretanju. Greška SEDIA dijela ne poništava listing nacrte.
