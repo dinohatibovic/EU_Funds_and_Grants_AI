@@ -9,7 +9,7 @@ This directory documents the verified production deployment contract.
 |---|---|
 | Service | `finassistbh-api` |
 | Runtime | Python 3.12 (`.python-version`; Render ignores `runtime.txt`) |
-| Build | `pip install -r requirements.txt` |
+| Build | `pip install -r requirements.txt -c constraints.txt` (applies on the next deploy after `render.yaml` is merged) |
 | Start | `uvicorn backend.app.main:app --host 0.0.0.0 --port $PORT` |
 | Health check | `/health` |
 | Worker count | `WEB_CONCURRENCY=1` |

@@ -1,4 +1,4 @@
-.PHONY: build up down logs dev test ai-test benchmark-test benchmark-syntax benchmark-run lint ingest check clean
+.PHONY: build up down logs dev test ai-test benchmark-test benchmark-syntax benchmark-run lint ingest check constraints clean
 
 COMPOSE = docker compose -f infrastructure/docker-compose.yml
 
@@ -15,7 +15,7 @@ logs:
 	$(COMPOSE) logs -f backend
 
 # Local development without Docker
-# Requires: pip install -r requirements.txt
+# Requires: pip install -r requirements.txt -c constraints.txt
 dev:
 	uvicorn backend.app.main:app --reload
 
@@ -41,6 +41,24 @@ ingest:
 	python3 ai_core/rag_pipeline/ingestion/ingest_local_grants.py
 
 check: lint test ai-test benchmark-test benchmark-syntax
+
+# Regeneriši constraints.txt iz čistog Python 3.12 venv-a.
+# Instalira requirements + test zavisnosti BEZ postojećih constraints,
+# zatim zamrzne riješeni skup. google-genai ostaje na pinu iz ai_core.
+constraints:
+	@set -eu; \
+	tmpdir=$$(mktemp -d); \
+	python3.12 -m venv "$$tmpdir/venv"; \
+	"$$tmpdir/venv/bin/python" -m pip install --upgrade pip; \
+	"$$tmpdir/venv/bin/python" -m pip install -r ai_core/requirements.txt -r backend/requirements.txt -r tests/requirements.txt; \
+	{ \
+	  echo "# Fully pinned install set for Python 3.12."; \
+	  echo "# Regeneriši: make constraints"; \
+	  echo "# Koristi: pip install -r requirements.txt -c constraints.txt"; \
+	  "$$tmpdir/venv/bin/python" -m pip freeze --exclude pip --exclude setuptools --exclude wheel; \
+	} > constraints.txt; \
+	rm -rf "$$tmpdir"; \
+	echo "Wrote constraints.txt"
 
 clean:
 	find . -type d -name "__pycache__" -exec rm -rf {} +

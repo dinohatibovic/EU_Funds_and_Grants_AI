@@ -1,12 +1,18 @@
 # Dependabot — automatski PR-ovi za update zavisnosti (sedmično)
-# `groups` + `directories` spajaju sve pip update-e (ai_core + backend) u JEDAN
-# zbirni PR → sedmično stiže maksimalno 3 PR-a (pip, actions, docker)
+# `groups` + `directories` spajaju sve pip update-e (root constraints,
+# ai_core, backend, tests) u JEDAN zbirni PR → sedmično stiže maksimalno
+# 3 PR-a (pip, actions, docker).
+# pip ekosistem ažurira requirements*.txt i constraints.txt. Nakon merge-a
+# Dependabot PR-a koji mijenja requirements, regeneriši constraints:
+#   make constraints
 version: 2
 updates:
   - package-ecosystem: pip
     directories:
+      - "/"
       - "/ai_core"
       - "/backend"
+      - "/tests"
     schedule:
       interval: weekly
     labels: ["dependencies", "python"]
