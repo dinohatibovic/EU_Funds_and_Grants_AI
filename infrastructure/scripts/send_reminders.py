@@ -16,14 +16,28 @@ def missing_reminder_secrets() -> list[str]:
         missing.append("DATABASE_URL")
 
     provider = (os.getenv("EMAIL_PROVIDER") or "").strip().lower()
+    if provider == "brevo":
+        if not (os.getenv("BREVO_API_KEY") or "").strip():
+            missing.append("BREVO_API_KEY")
+        if not (os.getenv("EMAIL_FROM_ADDRESS") or "").strip():
+            missing.append("EMAIL_FROM_ADDRESS")
+        return missing
+
     if provider != "smtp":
         missing.append("EMAIL_PROVIDER")
         return missing
 
     if not (os.getenv("SMTP_HOST") or "").strip():
         missing.append("SMTP_HOST")
+    if not (os.getenv("SMTP_USERNAME") or "").strip():
+        missing.append("SMTP_USERNAME")
+    if not (os.getenv("SMTP_PASSWORD") or "").strip():
+        missing.append("SMTP_PASSWORD")
     from_email = (
-        os.getenv("SMTP_FROM") or os.getenv("SMTP_USERNAME") or ""
+        os.getenv("SMTP_FROM")
+        or os.getenv("EMAIL_FROM_ADDRESS")
+        or os.getenv("SMTP_USERNAME")
+        or ""
     ).strip()
     if not from_email:
         missing.append("SMTP_FROM")

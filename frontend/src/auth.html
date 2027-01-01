@@ -150,19 +150,10 @@
             <div class="flex-1 h-px bg-gray-200"></div>
         </div>
 
-        <!-- Guest Demo entry point -->
-        <a
-            href="app.html?mode=demo"
-            class="flex flex-col items-center justify-center gap-1 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-center text-eu-blue hover:bg-blue-100 transition"
-        >
-            <span class="font-semibold">
-                <i class="fa-solid fa-play mr-1" aria-hidden="true"></i>
-                Isprobaj demo
-            </span>
-            <span class="text-xs text-gray-500">
-                3 besplatna AI upita · Bez registracije
-            </span>
-        </a>
+        <p class="text-center text-sm text-gray-600">
+            Za slanje upita potrebna je besplatna registracija e-mailom.
+            Besplatni nalog uključuje 3 AI odgovora dnevno.
+        </p>
     </div>
 
     <!-- Footer -->
@@ -286,6 +277,10 @@ if (existingToken) {
 // =============================================================
 // TAB SWITCHING
 // =============================================================
+if (new URLSearchParams(window.location.search).get('next') === 'app.html') {
+    showTab('register');
+}
+
 function showTab(tab) {
     const isLogin = tab === 'login';
     document.getElementById('form-login').classList.toggle('hidden', !isLogin);

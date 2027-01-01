@@ -9,6 +9,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- SMTP poruke koriste prikazno ime pošiljaoca (`SMTP_FROM_NAME` /
+  `EMAIL_FROM_NAME`, podrazumijevano `GrantAsistent`). Opcionalni
+  `EMAIL_PROVIDER=brevo` šalje preko HTTPS API-ja.
 - Besplatni registrovani korisnici imaju dnevni limit AI odgovora
   (`FREE_DAILY_AI_LIMIT`, podrazumijevano 3, dan po Europe/Sarajevo).
   Brojač je u bazi (`ai_daily_usage`). Preostali broj je na `GET /me/usage`.
@@ -20,6 +23,9 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Chat upiti (`/search` i `/ai-answer`) zahtijevaju besplatnu registraciju
+  e-mailom. Anonimni demo pristup je uklonjen. `GET /grants` i `/health`
+  ostaju javni.
 - Početna stranica (`frontend/src/index.html`) u hero sekciji prikazuje kartu
   Bosne i Hercegovine u bojama zastave, umjesto dekorativnog obrisa.
 - Javna stranica `pitch.html` je preuređena u „Usluge i cijene“ za građane

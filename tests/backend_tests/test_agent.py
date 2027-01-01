@@ -200,7 +200,10 @@ def _auth_headers(client) -> dict:
 
 def test_search_requires_auth(client):
     r = client.post("/search", json={"query": "EU grantovi za MSP"})
-    assert r.status_code in (401, 403)
+    assert r.status_code == 401
+    assert r.json()["detail"] == (
+        "Za slanje upita potrebna je besplatna registracija e-mailom."
+    )
 
 
 def test_search_returns_results(client):
