@@ -10,6 +10,7 @@ import uuid
 from functools import partial
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
 
 from ai_core.rag_pipeline.grant_visibility import (
@@ -30,6 +31,12 @@ from backend.app.core.rate_limit import (
 )
 from backend.app.core.security import get_current_admin, get_current_user
 from backend.app.services import ai as ai_services
+from backend.app.services.ai_usage import (
+    daily_limit_message,
+    inspect_ai_usage,
+    record_ai_answer,
+    should_count_ai_answer,
+)
 from backend.app.services.catalog import overlay_live_catalog_metadata
 
 logger = logging.getLogger("eu_grants_api")
@@ -1074,8 +1081,27 @@ async def ai_answer_endpoint(
     request: AIAnswerRequest,
     current_user: str = Depends(get_current_user),
 ):
-    """JWT-protected AI answer with the existing external contract."""
-    return await _execute_ai_answer(request)
+    """JWT-protected AI answer with a persistent free-tier daily quota."""
+    usage = inspect_ai_usage(current_user)
+    if usage["limited"] and int(usage["remaining"] or 0) <= 0:
+        limit = int(usage["limit"] or 0)
+        return JSONResponse(
+            status_code=429,
+            content={
+                "detail": daily_limit_message(limit),
+                "limit": limit,
+                "used": int(usage["used"] or 0),
+                "remaining": 0,
+                "usage_date": usage["usage_date"],
+                "timezone": usage["timezone"],
+                "reset_at": usage["reset_at"],
+            },
+        )
+
+    result = await _execute_ai_answer(request)
+    if should_count_ai_answer(result):
+        record_ai_answer(current_user)
+    return result
 
 
 @router.post("/demo/ai-answer", response_model=DemoAIAnswerResponse)

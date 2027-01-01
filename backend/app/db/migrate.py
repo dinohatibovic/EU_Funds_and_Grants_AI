@@ -18,6 +18,7 @@ logger = logging.getLogger("eu_grants_api")
 EMBEDDING_DIMENSIONS = 3072
 MIGRATION_VERSION = "001_grant_catalog"
 MIGRATION_PROFILES = "002_profiles_notifications"
+MIGRATION_AI_USAGE = "003_ai_daily_usage"
 
 
 def _is_postgres() -> bool:
@@ -341,6 +342,14 @@ def migrate_catalog() -> None:
         else:
             logger.info("Catalog migration %s already applied.", MIGRATION_PROFILES)
 
+        usage_applied = _migration_applied(conn, cursor_factory, MIGRATION_AI_USAGE)
+        _create_ai_usage_table(conn, cursor_factory)
+        if not usage_applied:
+            _mark_applied(conn, cursor_factory, MIGRATION_AI_USAGE)
+            logger.info("Catalog migration %s applied.", MIGRATION_AI_USAGE)
+        else:
+            logger.info("Catalog migration %s already applied.", MIGRATION_AI_USAGE)
+
 
 def _create_profile_tables(conn, cursor_factory) -> None:
     if _is_postgres():
@@ -403,6 +412,30 @@ def _create_profile_tables(conn, cursor_factory) -> None:
         db_exec(conn, cursor_factory, statement)
 
 
+def _create_ai_usage_table(conn, cursor_factory) -> None:
+    if _is_postgres():
+        statement = """
+            CREATE TABLE IF NOT EXISTS ai_daily_usage (
+                email TEXT NOT NULL,
+                usage_date TEXT NOT NULL,
+                answer_count INTEGER NOT NULL DEFAULT 0,
+                updated_at TIMESTAMPTZ DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (email, usage_date)
+            )
+            """
+    else:
+        statement = """
+            CREATE TABLE IF NOT EXISTS ai_daily_usage (
+                email TEXT NOT NULL,
+                usage_date TEXT NOT NULL,
+                answer_count INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (email, usage_date)
+            )
+            """
+    db_exec(conn, cursor_factory, statement)
+
+
 def catalog_table_names() -> tuple[str, ...]:
     return (
         "schema_migrations",
@@ -416,4 +449,5 @@ def catalog_table_names() -> tuple[str, ...]:
         "document_chunks",
         "client_profiles",
         "notification_log",
+        "ai_daily_usage",
     )

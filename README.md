@@ -95,7 +95,8 @@ docker pull ghcr.io/dinohatibovic/finassistbh-backend:2.2.1
 | `GET /grants/urgent` | none | deadlines approaching |
 | `POST /auth/register`, `POST /auth/login` | none | JWT |
 | `POST /search` | JWT | hybrid search |
-| `POST /ai-answer` | JWT | RAG answer (bs/en) |
+| `POST /ai-answer` | JWT | RAG answer (bs/en); free users: 3/day |
+| `GET /me/usage` | JWT | remaining free AI answers today |
 | `POST /demo/ai-answer` | none | 3 guest queries |
 | `POST /ingest` | admin JWT | manual re-ingest |
 

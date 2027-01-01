@@ -5,17 +5,19 @@ backend/app/api/auth.py — Registracija, prijava i provjera sesije.
 import logging
 import sqlite3
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request
 
 from backend.app.api.schemas import AuthResponse, LoginRequest, RegisterRequest
 from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.core.security import (
     create_jwt,
     decode_jwt,
+    get_current_user,
     hash_password,
     password_needs_rehash,
     verify_password,
 )
+from backend.app.services.ai_usage import inspect_ai_usage
 
 logger = logging.getLogger("eu_grants_api")
 
@@ -82,3 +84,9 @@ async def auth_me(request: Request):
         "created_at": row["created_at"],
         "is_admin": config.is_admin_email(row["email"]),
     }
+
+
+@router.get("/me/usage")
+async def me_usage(current_user: str = Depends(get_current_user)):
+    """Return remaining free-tier AI answers for the current Sarajevo day."""
+    return inspect_ai_usage(current_user)

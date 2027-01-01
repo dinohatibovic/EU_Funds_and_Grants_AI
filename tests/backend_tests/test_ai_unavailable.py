@@ -8,6 +8,9 @@ from fastapi import HTTPException
 from backend.app.api.schemas import AIAnswerRequest, SearchRequest
 from backend.app.api.search import ai_answer_endpoint, search_endpoint
 from backend.app.api.system import health_check
+from backend.app.core import config
+from backend.app.core.database import init_user_db
+from backend.app.db.migrate import migrate_catalog
 from backend.app.services import ai as ai_services
 
 
@@ -55,7 +58,11 @@ def test_search_returns_503_when_embedding_client_has_no_sdk(
     assert exc_info.value.status_code == 503
 
 
-def test_ai_answer_returns_503_when_genai_is_unavailable(monkeypatch):
+def test_ai_answer_returns_503_when_genai_is_unavailable(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "DATABASE_URL", None)
+    monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "ai-unavailable.db"))
+    init_user_db()
+    migrate_catalog()
     embedding = MagicReadyEmbedding()
     monkeypatch.setattr(ai_services, "embedding_client", embedding)
     monkeypatch.setattr(ai_services, "chroma_client", _ReadyStore())

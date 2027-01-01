@@ -9,6 +9,11 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Besplatni registrovani korisnici imaju dnevni limit AI odgovora
+  (`FREE_DAILY_AI_LIMIT`, podrazumijevano 3, dan po Europe/Sarajevo).
+  Brojač je u bazi (`ai_daily_usage`). Preostali broj je na `GET /me/usage`.
+- Dnevni GitHub Actions workflow šalje podsjetnike o roku (`send_reminders.py`)
+  oko 08:00 Europe/Sarajevo i preskače pokretanje ako tajne nisu postavljene.
 - Gemini embedding and generation clients now use an HTTP timeout
   (`GEMINI_TIMEOUT_MS`, default 60000). Search and AI-answer endpoints run
   blocking Gemini and database work in a thread pool.
