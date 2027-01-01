@@ -6,6 +6,9 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter
 
+from ai_core.rag_pipeline.grant_visibility import (
+    filter_user_visible_grants,
+)
 from ai_core.vector_store.chroma_client import DEFAULT_CHROMA_COLLECTION
 from backend.app.core import config
 from backend.app.services import ai as ai_services
@@ -33,13 +36,14 @@ def health_check():
         pass
 
     grants_cache = ai_services._grants_cache
+    visible_grants = filter_user_visible_grants(grants_cache)
     today = datetime.now(timezone.utc).date()
     urgent = [
-        g for g in grants_cache
+        g for g in visible_grants
         if g.get("deadline") and g["deadline"] != "N/A"
         and (datetime.strptime(g["deadline"], "%Y-%m-%d").date() - today).days <= 30
         and (datetime.strptime(g["deadline"], "%Y-%m-%d").date() - today).days >= 0
-    ] if grants_cache else []
+    ] if visible_grants else []
 
     return {
         "status": "healthy",

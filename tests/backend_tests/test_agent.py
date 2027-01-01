@@ -9,6 +9,7 @@ Testovi za FinAssistBH AI sistem:
 """
 
 import os
+from datetime import date, timedelta
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -56,7 +57,9 @@ def client(tmp_path_factory):
         ai_services.embedding_client = mock_emb
         ai_services.chroma_client = mock_chroma
 
-        # Učitaj test grants cache
+        # Učitaj test grants cache — samo potvrđeni otvoreni pozivi
+        # smiju proći korisnički filter, s rokovima u budućnosti.
+        today = date.today()
         ai_services._grants_cache = [
             {
                 "id": "test_001",
@@ -64,9 +67,11 @@ def client(tmp_path_factory):
                 "category": "EU Grant",
                 "description": "Testni grant za MSP.",
                 "budget": "50.000 KM",
-                "deadline": "2026-04-30",
+                "deadline": (today + timedelta(days=90)).isoformat(),
                 "relevance": "High",
                 "url": "https://example.com/",
+                "status": "otvoren",
+                "verified_score": 90,
             },
             {
                 "id": "test_002",
@@ -74,9 +79,11 @@ def client(tmp_path_factory):
                 "category": "Kantonalni (ZDK)",
                 "description": "Lokalni ZDK grant za Tešanj.",
                 "budget": "10.000 KM",
-                "deadline": "2026-05-01",
+                "deadline": (today + timedelta(days=80)).isoformat(),
                 "relevance": "High",
                 "url": "https://zeda.ba/",
+                "status": "otvoren",
+                "verified_score": 90,
             },
             {
                 "id": "test_003",
@@ -84,9 +91,11 @@ def client(tmp_path_factory):
                 "category": "EU/GIZ",
                 "description": "Energetska efikasnost, ističe uskoro.",
                 "budget": "99.999 EUR",
-                "deadline": "2026-03-20",
+                "deadline": (today + timedelta(days=20)).isoformat(),
                 "relevance": "High",
                 "url": "https://eu4caet.ba/",
+                "status": "otvoren",
+                "verified_score": 90,
             },
         ]
 

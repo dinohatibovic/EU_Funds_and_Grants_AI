@@ -10,6 +10,9 @@ import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
+from ai_core.rag_pipeline.grant_visibility import (
+    filter_visible_search_hits,
+)
 from backend.app.api.schemas import (
     AIAnswerRequest,
     AIAnswerResponse,
@@ -620,6 +623,11 @@ def _build_grounded_context(documents: list, metadatas: list) -> tuple[str, list
         deadline = _meta_field(meta, "deadline")
         budget = _meta_field(meta, "budget")
         url = _meta_field(meta, "url")
+        if url == "NOT_AVAILABLE":
+            # Amounts, deadlines and conditions must never travel
+            # into the model without a source URL.
+            deadline = "NOT_AVAILABLE"
+            budget = "NOT_AVAILABLE"
         grant_id = _meta_field(meta, "grant_id")
         verified = _meta_field(meta, "verified_score")
         priority = _meta_field(meta, "source_priority")
@@ -652,6 +660,22 @@ def _build_grounded_context(documents: list, metadatas: list) -> tuple[str, list
 
     context = "\n\n".join(blocks) if blocks else "Nema pronađenih grantova."
     return context, sources
+
+
+def _no_confirmed_open_calls_answer(language: str) -> str:
+    """Deterministic reply when retrieval finds no confirmed open call."""
+    if language == "en":
+        return (
+            "There is currently no confirmed open call that matches "
+            "this question. I cannot state an amount, deadline or "
+            "eligibility conditions without a verified official source."
+        )
+
+    return (
+        "Trenutno nema potvrđenog otvorenog poziva koji odgovara "
+        "ovom upitu. Ne mogu navesti iznos, rok ni uslove bez "
+        "provjerenog službenog izvora."
+    )
 
 
 def _optional_metadata_int(value) -> int | None:
@@ -778,7 +802,9 @@ async def search_endpoint(request: SearchRequest, current_user: str = Depends(ge
         # Fetch a wider candidate set, then apply deterministic safety reranking.
         doc_count = ai_services.chroma_client.collection.count()
         requested_n = max(request.n_results, 1)
-        candidate_n = min(max(requested_n * 3, requested_n), max(doc_count, 1))
+        # Retrieve the full pool so a confirmed open call is not lost
+        # behind expired, closed or unverified neighbours.
+        candidate_n = max(doc_count, requested_n, 1)
         search_results = ai_services.chroma_client.query_hybrid(
             query_text=request.query,
             query_embeddings=query_vectors,
@@ -787,6 +813,10 @@ async def search_endpoint(request: SearchRequest, current_user: str = Depends(ge
 
         raw_documents = search_results.get("documents", [[]])[0] if search_results else []
         raw_metadatas = search_results.get("metadatas", [[]])[0] if search_results else []
+        raw_documents, raw_metadatas = filter_visible_search_hits(
+            raw_documents,
+            raw_metadatas,
+        )
 
         flat_results, flat_metadatas = _rerank_search_results(
             request.query,
@@ -847,6 +877,10 @@ async def _execute_ai_answer(
 
         raw_metadatas = search_results.get("metadatas", [[]])[0]
         raw_documents = search_results.get("documents", [[]])[0]
+        raw_documents, raw_metadatas = filter_visible_search_hits(
+            raw_documents,
+            raw_metadatas,
+        )
         documents, metadatas = _rerank_search_results(
             request.query,
             raw_documents,
@@ -861,6 +895,22 @@ async def _execute_ai_answer(
             metadatas,
             limit=5,
         )
+
+        if not results:
+            duration = time.time() - start_time
+            logger.info(
+                "✅ [ID: %s] Nema potvrđenih otvorenih poziva za upit.",
+                req_id,
+            )
+            return AIAnswerResponse(
+                answer=_no_confirmed_open_calls_answer(
+                    request.language
+                ),
+                results=[],
+                sources=[],
+                request_id=req_id,
+                processing_time=duration,
+            )
 
         # Grounded context for AI (structured metadata only)
         context, sources = _build_grounded_context(documents, metadatas)
@@ -892,6 +942,8 @@ PRAVILA:
 6. Ne izmišljaj URL, rok, budžet, status ni datume koji nisu u kontekstu.
 7. Ne piši odjeljak "Izvori: nema linka" — službeni linkovi su u API polju sources.
 8. Ako pitanje nije o grantovima, ljubazno usmjeri korisnika.
+9. Iznos, rok i uslove navedi samo za poziv čiji je URL u kontekstu i nije NOT_AVAILABLE. Uz svaku takvu činjenicu navedi taj službeni URL.
+10. Ako nema potvrđenog otvorenog poziva, reci to jasno i ne izmišljaj iznos, rok ni uslove.
 """
 
         answer = ai_services.genai_client.generate(prompt)
