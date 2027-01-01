@@ -14,6 +14,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - SQLite remains the local and test fallback, including JSON-stored vectors.
 - Existing `data/grants.json` records import with their original statuses.
 - Calls close automatically after a dated deadline; APIs expose `last_checked_at`.
+- Monitor detects changed calls via content hashes and RSS/sitemap when available.
+- New and changed calls are downloaded, cited, deduplicated and stored as pending review.
 
 ### Security
 

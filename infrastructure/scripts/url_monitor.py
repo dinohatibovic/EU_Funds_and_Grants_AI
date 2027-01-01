@@ -8,12 +8,14 @@ GitHub Actions workflow can persist it without paid services or new secrets.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import re
 import ssl
 import sys
 import time
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from html.parser import HTMLParser
@@ -100,6 +102,7 @@ class SiteResult:
     entries: list[CallEntry] = field(default_factory=list)
     error: str | None = None
     skipped_robots: bool = False
+    content_hash: str | None = None
 
 
 FetchFn = Callable[[str, str, float], tuple[int, str, str]]
@@ -396,6 +399,79 @@ def _extract_with_selectors(html: str, page_url: str, selectors: dict) -> list[C
     return entries
 
 
+def content_fingerprint(*parts: str | None) -> str:
+    payload = "||".join(part or "" for part in parts)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _feed_candidates(page_url: str) -> list[str]:
+    parsed = urlparse(page_url)
+    origin = f"{parsed.scheme}://{parsed.netloc}"
+    trimmed = page_url.rstrip("/")
+    return [
+        f"{trimmed}/feed",
+        f"{trimmed}/rss",
+        f"{origin}/feed",
+        f"{origin}/rss.xml",
+        f"{origin}/sitemap.xml",
+    ]
+
+
+def parse_feed_entries(body: str, page_url: str) -> list[CallEntry]:
+    entries: list[CallEntry] = []
+    try:
+        root = ET.fromstring(body)
+    except ET.ParseError:
+        return entries
+
+    def local(tag: str) -> str:
+        return tag.rsplit("}", 1)[-1].lower()
+
+    for node in root.iter():
+        if local(node.tag) not in {"item", "entry", "url"}:
+            continue
+        title = ""
+        href = ""
+        date = None
+        for child in list(node):
+            name = local(child.tag)
+            text = (child.text or "").strip()
+            if name in {"title", "loc"} and not title and name == "title":
+                title = text
+            if name in {"link", "loc", "id"}:
+                href = child.attrib.get("href") or text or href
+            if name in {"pubdate", "updated", "published", "lastmod"}:
+                date = _extract_date(text) or date
+        if not href:
+            continue
+        absolute = normalize_url(urljoin(page_url, href))
+        if not title:
+            title = absolute
+        if _looks_like_call(title, absolute, True):
+            entries.append(CallEntry(title=title, url=absolute, date=date))
+    return entries
+
+
+def discover_feed_entries(
+    page_url: str,
+    *,
+    user_agent: str,
+    timeout: float,
+    fetch_fn: FetchFn,
+) -> list[CallEntry]:
+    found: dict[str, CallEntry] = {}
+    for feed_url in _feed_candidates(page_url):
+        try:
+            _status, final_url, body = fetch_fn(feed_url, user_agent, timeout)
+        except Exception:
+            continue
+        if not body or "<" not in body[:200]:
+            continue
+        for entry in parse_feed_entries(body, final_url or feed_url):
+            found[entry.url] = entry
+    return list(found.values())
+
+
 class RobotsCache:
     def __init__(
         self,
@@ -479,13 +555,27 @@ def check_site(
             fetch_fn,
             sleeper=sleeper,
         )
-        entries = extract_calls(html, final_url or fetch_url, site.get("selectors"))
+        page_url = final_url or fetch_url
+        entries = extract_calls(html, page_url, site.get("selectors"))
+        entries.extend(
+            discover_feed_entries(
+                page_url,
+                user_agent=user_agent,
+                timeout=timeout,
+                fetch_fn=fetch_fn,
+            )
+        )
+        deduped: dict[str, CallEntry] = {}
+        for entry in entries:
+            deduped[entry.url] = entry
+        listing_hash = hashlib.sha256(html.encode("utf-8", "replace")).hexdigest()
         return SiteResult(
             site_id=site_id,
             name=name,
             url=url,
             ok=True,
-            entries=entries,
+            entries=list(deduped.values()),
+            content_hash=listing_hash,
         )
     except Exception as exc:
         return SiteResult(
@@ -507,6 +597,7 @@ def diff_against_state(
     seeded = bool(previous.get("seeded"))
     previous_sites = previous.get("sites") or {}
     new_calls: list[dict] = []
+    changed_calls: list[dict] = []
     down_sites: list[dict] = []
     recovered_sites: list[dict] = []
     next_sites: dict = {}
@@ -518,21 +609,46 @@ def diff_against_state(
         if result.ok:
             current_entries = {}
             for entry in result.entries:
-                first_seen = (old_entries.get(entry.url) or {}).get("first_seen", now)
+                previous_entry = old_entries.get(entry.url) or {}
+                first_seen = previous_entry.get("first_seen", now)
+                fingerprint = content_fingerprint(entry.title, entry.date, entry.url)
                 current_entries[entry.url] = {
                     "title": entry.title,
                     "date": entry.date,
                     "first_seen": first_seen,
+                    "content_hash": fingerprint,
+                }
+                payload = {
+                    "site_id": result.site_id,
+                    "site_name": result.name,
+                    "site_url": result.url,
+                    "title": entry.title,
+                    "url": entry.url,
+                    "date": entry.date,
                 }
                 if seeded and entry.url not in old_entries:
-                    new_calls.append(
+                    new_calls.append(payload)
+                elif seeded and previous_entry:
+                    old_hash = previous_entry.get("content_hash") or content_fingerprint(
+                        previous_entry.get("title"),
+                        previous_entry.get("date"),
+                        entry.url,
+                    )
+                    if old_hash != fingerprint:
+                        changed_calls.append(payload)
+            if seeded and old.get("content_hash") and result.content_hash:
+                if old.get("content_hash") != result.content_hash and not any(
+                    item["site_id"] == result.site_id for item in changed_calls
+                ):
+                    changed_calls.append(
                         {
                             "site_id": result.site_id,
                             "site_name": result.name,
                             "site_url": result.url,
-                            "title": entry.title,
-                            "url": entry.url,
-                            "date": entry.date,
+                            "title": result.name,
+                            "url": result.url,
+                            "date": None,
+                            "listing_changed": True,
                         }
                     )
             if seeded and not was_ok:
@@ -545,6 +661,7 @@ def diff_against_state(
                 "ok": True,
                 "last_error": None,
                 "entries": current_entries,
+                "content_hash": result.content_hash,
             }
         else:
             if seeded and was_ok:
@@ -573,6 +690,7 @@ def diff_against_state(
     report = {
         "seeded_this_run": not seeded,
         "new_calls": new_calls,
+        "changed_calls": changed_calls,
         "down_sites": down_sites,
         "recovered_sites": recovered_sites,
         "checked": len(results),
@@ -641,11 +759,23 @@ def build_issue_body(report: dict) -> str:
         "",
     ]
     new_calls = report.get("new_calls") or []
+    changed_calls = report.get("changed_calls") or []
     down_sites = report.get("down_sites") or []
     if new_calls:
         lines.append("## Novi pozivi")
         lines.append("")
         for call in new_calls:
+            date = f" ({call['date']})" if call.get("date") else ""
+            lines.append(
+                f"- **{call['title']}**{date}  "
+                f"Izvor: {call['site_name']} — {call['site_url']}  "
+                f"Link: {call['url']}"
+            )
+            lines.append("")
+    if changed_calls:
+        lines.append("## Izmijenjeni pozivi")
+        lines.append("")
+        for call in changed_calls:
             date = f" ({call['date']})" if call.get("date") else ""
             lines.append(
                 f"- **{call['title']}**{date}  "
@@ -661,7 +791,7 @@ def build_issue_body(report: dict) -> str:
                 f"- {site['site_name']} ({site['site_url']}): {site.get('error') or 'nepoznata greška'}"
             )
         lines.append("")
-    if not new_calls and not down_sites:
+    if not new_calls and not changed_calls and not down_sites:
         lines.append("Nema novih poziva ni novih prekida dostupnosti.")
         lines.append("")
     lines.append(f"Provjereno stranica: {report.get('checked', 0)}")

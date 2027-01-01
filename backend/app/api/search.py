@@ -607,6 +607,36 @@ def _meta_field(meta: dict, key: str, default: str = "NOT_AVAILABLE") -> str:
     return s if s else default
 
 
+def _cited_chunk_text(metadata: dict, document: str) -> str:
+    """Prefer approved document chunks with page citations over a 250-char snippet."""
+    grant_id = str((metadata or {}).get("grant_id") or "").strip()
+    if grant_id:
+        try:
+            from backend.app.services.ingestion_store import list_approved_chunks
+
+            chunks = list_approved_chunks(grant_id)
+        except Exception:
+            chunks = []
+        if chunks:
+            parts = []
+            for chunk in chunks[:6]:
+                page = chunk.get("page_number") or "?"
+                text = str(chunk.get("chunk_text") or "").strip()
+                source = str(chunk.get("url") or metadata.get("url") or "").strip()
+                if not text:
+                    continue
+                citation = f"[str. {page}"
+                if source:
+                    citation += f"; izvor: {source}"
+                citation += "]"
+                parts.append(f"{citation} {text}")
+            if parts:
+                return "\n".join(parts)
+
+    snippet = (str(document or "")[:250]).strip()
+    return snippet or "NOT_AVAILABLE"
+
+
 def _build_grounded_context(documents: list, metadatas: list) -> tuple[str, list]:
     """
     Structured context for Gemini + sources list.
@@ -632,7 +662,7 @@ def _build_grounded_context(documents: list, metadatas: list) -> tuple[str, list
         verified = _meta_field(meta, "verified_score")
         priority = _meta_field(meta, "source_priority")
         next_expected = _meta_field(meta, "next_expected")
-        description = (str(doc or "")[:250]).strip() or "NOT_AVAILABLE"
+        description = _cited_chunk_text(meta, doc)
 
         blocks.append(
             f"GRANT {index}\n"

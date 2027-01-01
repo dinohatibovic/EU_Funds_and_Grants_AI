@@ -80,7 +80,7 @@ jobs:
           report = json.loads(Path("/tmp/url-monitor-report.json").read_text(encoding="utf-8"))
           Path("/tmp/url-monitor-issue.md").write_text(build_issue_body(report), encoding="utf-8")
           should_report = (not report.get("seeded_this_run")) and (
-              report.get("new_calls") or report.get("down_sites")
+              report.get("new_calls") or report.get("changed_calls") or report.get("down_sites")
           )
           Path("/tmp/url-monitor-should-report").write_text(
               "1" if should_report else "0",
