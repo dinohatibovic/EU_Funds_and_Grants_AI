@@ -10,16 +10,21 @@ import logging
 import os
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable
 
+from ai_core.ingestion.call_quality import (
+    draft_rejection_reason,
+    listing_link_is_junk,
+    normalize_deadline,
+    page_is_rolling,
+)
 from ai_core.ingestion.cost_guard import CostGuard
 from ai_core.ingestion.extract_text import extract_html_pages, pages_to_document_text
 from ai_core.ingestion.gemini_extract import extract_draft_fields
 from ai_core.ingestion.sedia_drafts import drafts_from_sedia_records
 from ai_core.ingestion.title_dedup import find_duplicate_call
-from ai_core.rag_pipeline.grant_visibility import parse_deadline
 from backend.app.db.migrate import migrate_catalog
 from backend.app.services.draft_store import insert_draft_call, list_calls_for_dedup
 from backend.app.services.harvest_store import (
@@ -118,22 +123,6 @@ def enqueue_call_candidates(candidates: list[dict[str, str]]) -> int:
     return added
 
 
-def deadline_passed(value: str, *, today: date | None = None) -> bool:
-    parsed = parse_deadline(value)
-    if parsed is None:
-        text = (value or "").strip()
-        for fmt in ("%d.%m.%Y", "%d.%m.%y"):
-            try:
-                parsed = datetime.strptime(text[:10], fmt).date()
-                break
-            except ValueError:
-                continue
-    if parsed is None:
-        return False
-    as_of = today or datetime.now(timezone.utc).date()
-    return parsed < as_of
-
-
 def _page_text(html: str) -> str:
     return pages_to_document_text(extract_html_pages(html))
 
@@ -150,13 +139,22 @@ def _insert_extracted_draft(
     text = _page_text(html)
     extraction = extractor(text, final_url or candidate["url"])
     fields = extraction.get("fields") or {}
-    title = str((fields.get("title") or {}).get("value") or candidate.get("title") or "").strip()
+    title = str((fields.get("title") or {}).get("value") or "").strip()
     source_url = str(extraction.get("source_url") or final_url or candidate["url"]).strip()
-    deadline = str((fields.get("deadline") or {}).get("value") or "")
+    deadline = normalize_deadline(str((fields.get("deadline") or {}).get("value") or ""))
     if not source_url or not title:
         return {"status": "skipped", "reason": "missing_source_or_title", "url": candidate["url"]}
-    if deadline_passed(deadline, today=today):
-        return {"status": "skipped", "reason": "deadline_passed", "url": source_url}
+    reason = draft_rejection_reason(
+        title=title,
+        url=source_url,
+        page_text=text,
+        deadline=deadline,
+        today=today,
+    )
+    if reason:
+        return {"status": "skipped", "reason": reason, "url": source_url}
+    if not deadline and page_is_rolling(text):
+        deadline = ""
     duplicate = find_duplicate_call(url=source_url, title=title, existing=existing)
     if duplicate:
         return {"status": "skipped", "reason": "duplicate", "url": source_url}
@@ -270,6 +268,11 @@ def run_harvest(
             "site_url": site_url or str(item.get("url") or ""),
             "institution": str(item.get("institution") or ""),
         }
+        junk = listing_link_is_junk(candidate["title"], candidate["url"], today=today)
+        if junk:
+            skipped.append({"url": candidate["url"], "reason": junk})
+            mark_queue_done(str(item["id"]))
+            return True
         duplicate = find_duplicate_call(url=candidate["url"], title=candidate["title"], existing=existing)
         if duplicate:
             skipped.append({"url": candidate["url"], "reason": "duplicate"})
@@ -318,6 +321,10 @@ def run_harvest(
         entries = extract_calls(html, final_url)
         unfinished = False
         for entry in entries:
+            junk = listing_link_is_junk(entry.title, entry.url, today=today)
+            if junk:
+                skipped.append({"url": entry.url, "reason": junk})
+                continue
             call_item = {
                 "id": f"call:{entry.url}",
                 "url": entry.url,

@@ -108,8 +108,8 @@ def test_page_cap_stops_extra_drafts(monkeypatch, tmp_path):
         {
             "seeded_this_run": False,
             "new_calls": [
-                {"title": "Poziv A", "url": "https://tra.ba/a", "site_url": "https://tra.ba/list"},
-                {"title": "Poziv B", "url": "https://tra.ba/b", "site_url": "https://tra.ba/list"},
+                {"title": "Javni poziv A", "url": "https://tra.ba/a", "site_url": "https://tra.ba/list"},
+                {"title": "Javni poziv B", "url": "https://tra.ba/b", "site_url": "https://tra.ba/list"},
             ],
         },
         fetch_page=_fetch,
