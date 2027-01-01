@@ -43,9 +43,10 @@ class _FakeGenAI:
         self.prompt = ""
         self.calls = 0
 
-    def generate(self, prompt):
+    def generate(self, prompt, system_prompt=None):
         self.calls += 1
         self.prompt = prompt
+        self.system_prompt = system_prompt
         return f"{CALL_TITLE} je otvoren. Izvor: https://tra.ba/poziv-vidljivost"
 
 
