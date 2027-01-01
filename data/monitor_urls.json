@@ -1,66 +1,2172 @@
 {
   "user_agent": "FinAssistBH-url-monitor/1.0 (+https://github.com/dinohatibovic/EU_Funds_and_Grants_AI; javni pozivi)",
   "sites": [
-    {"id": "tesanj_javni_pozivi", "name": "Općina Tešanj — javni pozivi", "url": "https://opcina-tesanj.ba/kategorija-oglasa/javni-poziv/"},
-    {"id": "tesanj_startup_mladi", "name": "Općina Tešanj — start-up konkursi za mlade", "url": "https://opcina-tesanj.ba/uprava/mladi/podrska-start-up-idejama-mladih/konkursi/"},
-    {"id": "zdk_privreda_pozivi", "name": "ZDK — Ministarstvo za privredu, javni pozivi", "url": "https://zdk.ba/ministarstvo-za-privredu-javni-pozivi"},
-    {"id": "zdk_poljoprivreda_pozivi", "name": "ZDK — Ministarstvo za poljoprivredu, javni pozivi", "url": "https://zdk.ba/ministarstvo-za-poljoprivredu-sumarstvo-i-vodoprivredu-javni-pozivi"},
-    {"id": "zdk_svi_pozivi", "name": "ZDK — javni pozivi, oglasi i konkursi", "url": "https://zdk.ba/javni-pozivi-oglasi-konkursi"},
-    {"id": "zeda_pozivi", "name": "ZEDA — javni pozivi", "url": "https://zeda.ba/javni-pozivi/"},
-    {"id": "pkzdk", "name": "Privredna komora ZDK", "url": "https://www.pkzedo.ba/ba/index.php"},
-    {"id": "fmrpo_pozivi", "name": "FMRPO — platforma za prijave", "url": "https://javnipozivi.fmrpo.gov.ba/"},
-    {"id": "fmrpo_konkursi", "name": "FMRPO — javni natječaji i konkursi", "url": "https://fmrpo.gov.ba/category/javni-natjecajikonkursi/"},
-    {"id": "fmpvs_pocetna", "name": "FMPVS — početna", "url": "https://fmpvs.gov.ba/", "tls_incomplete_chain": true},
-    {"id": "fmpvs_poticaji", "name": "FMPVS — poticaji i odluke", "url": "https://fmpvs.gov.ba/poticaji-odluke-2/", "tls_incomplete_chain": true},
-    {"id": "fbih_vlada_pozivi", "name": "Vlada FBiH — javni pozivi", "url": "https://fbihvlada.gov.ba/bs/javni-pozivi"},
-    {"id": "fzzz_programi", "name": "FZZZ — programi", "url": "https://www.fzzz.ba/show/projects"},
-    {"id": "fzofbih_konkursi", "name": "Fond za zaštitu okoliša FBiH — javni konkursi", "url": "https://fzofbih.org.ba/kategorija/javni-konkursi/"},
-    {"id": "undp_pozivi", "name": "UNDP BiH — javni pozivi", "url": "https://javnipoziv.undp.ba/"},
-    {"id": "eu4caet", "name": "EU4CAET", "url": "https://eu4caet.ba/"},
-    {"id": "eu4caet_grantovi", "name": "EU4CAET — grant šema", "url": "https://crp.org.ba/eu4caet-grant-sema-za-energetsku-tranziciju"},
-    {"id": "dei_otvoreni_pozivi", "name": "DEI BiH — otvoreni pozivi", "url": "https://www.dei.gov.ba/otvoreni-pozivi-23"},
-    {"id": "fipa_javni_pozivi", "name": "FIPA — public calls", "url": "https://fipa.gov.ba/en/public-call"},
-    {"id": "eufondovi_polj_bih", "name": "EU fondovi konkursi — poljoprivreda BiH", "url": "https://www.eufondovikonkursi.com/konkursi-poljoprivreda-bosna-i-hercegovina.ar12c27.html"},
-    {"id": "eufondovi_bih", "name": "EU fondovi konkursi — BiH", "url": "https://www.eufondovikonkursi.com/fondovi-konkursi-bosna-i-hercegovina.c27.html"},
-    {"id": "webalkans_opportunities", "name": "Webalkans — opportunities", "url": "https://webalkans.eu/en/opportunities/"},
-    {"id": "tra_tesanj", "name": "TRA Tešanj — javni pozivi", "url": "https://tra.ba/category/javni-pozivi/"},
-    {"id": "zenica", "name": "Grad Zenica — javni pozivi", "url": "https://zenica.ba/javni-pozivi/"},
-    {"id": "maglaj", "name": "Općina Maglaj — konkursi", "url": "https://www.maglaj.ba/ba/konkursi.php"},
-    {"id": "zepce", "name": "Općina Žepče — javni pozivi", "url": "https://www.opcina-zepce.com/javni-pozivi"},
-    {"id": "usora", "name": "Općina Usora — javni pozivi", "url": "https://www.usora.com/sections/92-Javni-pozivi-opcine-Usora"},
-    {"id": "doboj_jug", "name": "Općina Doboj Jug — novosti", "url": "https://dobojjug.ba/pocetna/novosti/"},
-    {"id": "kakanj", "name": "Općina Kakanj — podsticajni programi", "url": "https://kakanj.gov.ba/v5/podsticajni-programi/"},
-    {"id": "visoko", "name": "Grad Visoko — javni pozivi", "url": "https://visoko.gov.ba/e-grad-visoko/javni-pozivi-konkursi-oglasi"},
-    {"id": "zdk_szz", "name": "Služba za zapošljavanje ZDK", "url": "https://zdk-szz.ba/"},
-    {"id": "zdk_obrazovanje", "name": "ZDK — obrazovanje, javni pozivi", "url": "https://zdk.ba/ministarstvo-za-obrazovanje-nauku-kulturu-i-sport-javni-pozivi"},
-    {"id": "zdk_borci", "name": "ZDK — boračka pitanja, javni pozivi", "url": "https://zdk.ba/ministarstvo-za-boracka-pitanja-javni-pozivi"},
-    {"id": "rbfbih", "name": "Razvojna banka FBiH — kreditne linije", "url": "https://rbfbih.ba/nove-kreditne-linije-strategija-razvoja-fbih-2021-2027/"},
-    {"id": "rbfbih_garancije", "name": "Garancijski fond FBiH", "url": "https://rbfbih.ba/posebna-ponuda/garancijski-fond-federacije-bih/"},
-    {"id": "fmeri", "name": "FMERI — javni pozivi", "url": "https://fmeri.gov.ba/javni-pozivi/"},
-    {"id": "fmoit", "name": "FMOIT", "url": "https://fmoit.gov.ba/"},
-    {"id": "fmon", "name": "FMON — konkursi", "url": "https://fmon.gov.ba/#konkursi"},
-    {"id": "fmks", "name": "FMKS — javni pozivi", "url": "https://fmks.gov.ba/bs/javni-pozivi/"},
-    {"id": "fmbi", "name": "FMBI — javni pozivi", "url": "https://fmbi.gov.ba/javni-pozivi/"},
-    {"id": "pss_fbih", "name": "Savjetodavna služba FBiH", "url": "https://savjetodavnafbih.ba/"},
-    {"id": "mcp", "name": "MCP BiH — konkursi", "url": "https://mcp.gov.ba/bs/portal/konkurs"},
-    {"id": "vtk_bih", "name": "Vanjskotrgovinska komora BiH", "url": "https://komorabih.ba/"},
-    {"id": "irbrs", "name": "IRB RS — grantovi", "url": "https://grantovi.irbrs.org/"},
-    {"id": "rs_poljoprivreda", "name": "Ministarstvo poljoprivrede RS", "url": "https://vladars.rs/sr-SP-Cyrl/Vlada/Ministarstva/mps/Pages/default.aspx"},
-    {"id": "eeas", "name": "Delegacija EU u BiH — grantovi", "url": "https://www.eeas.europa.eu/eeas/grants_en?f%5B0%5D=grant_site%3ABosnia%20and%20Herzegovina&s=219"},
-    {"id": "eu_ft", "name": "EU Funding & Tenders Portal", "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/"},
-    {"id": "erasmus", "name": "Erasmus+ ured u BiH", "url": "https://www.erasmusbih.com/en/"},
-    {"id": "interreg_hrbame", "name": "Interreg HR-BA-ME", "url": "https://interreg-hr-ba-me.eu/"},
-    {"id": "adrion", "name": "Interreg IPA ADRION — calls", "url": "https://www.interreg-ipa-adrion.eu/calls/"},
-    {"id": "euromed", "name": "Interreg Euro-MED", "url": "https://interreg-euro-med.eu/en/"},
-    {"id": "wbf", "name": "Western Balkans Fund — programi", "url": "https://westernbalkansfund.org/our-programs/"},
-    {"id": "wbif", "name": "WBIF — kako aplicirati", "url": "https://wbif.eu/about/how-apply-wbif-grant"},
-    {"id": "ebrd_green", "name": "EBRD SME Go Green", "url": "https://www.ebrd.com/home/what-we-do/products-and-services/support-for-start-ups-and-msmes/our-programmes/sme-go-green-in-the-western-balkans.html"},
-    {"id": "spring", "name": "SPRING", "url": "https://spring.ba/bs"},
-    {"id": "swiss", "name": "Švicarska saradnja u BiH", "url": "https://www.swissinbih.ba/ba"},
-    {"id": "us_embassy", "name": "Ambasada SAD u BiH", "url": "https://ba.usembassy.gov/"},
-    {"id": "mozaik", "name": "Mozaik — Omladinska banka", "url": "https://ob.mozaik.ba/ob/calls"},
-    {"id": "bit", "name": "BIT Centar — konkursi", "url": "https://www.bitcentar.com/usluge/konkursi"},
-    {"id": "f787", "name": "Fondacija 787", "url": "https://f787.ba/"},
-    {"id": "euresurs", "name": "EU Resurs — javni pozivi", "url": "https://euresurs.ba/javni-pozivi/"}
+    {
+      "id": "tesanj_javni_pozivi",
+      "name": "Općina Tešanj — javni pozivi",
+      "url": "https://opcina-tesanj.ba/kategorija-oglasa/javni-poziv/"
+    },
+    {
+      "id": "tesanj_startup_mladi",
+      "name": "Općina Tešanj — start-up konkursi za mlade",
+      "url": "https://opcina-tesanj.ba/uprava/mladi/podrska-start-up-idejama-mladih/konkursi/"
+    },
+    {
+      "id": "zdk_privreda_pozivi",
+      "name": "ZDK — Ministarstvo za privredu, javni pozivi",
+      "url": "https://zdk.ba/ministarstvo-za-privredu-javni-pozivi"
+    },
+    {
+      "id": "zdk_poljoprivreda_pozivi",
+      "name": "ZDK — Ministarstvo za poljoprivredu, javni pozivi",
+      "url": "https://zdk.ba/ministarstvo-za-poljoprivredu-sumarstvo-i-vodoprivredu-javni-pozivi"
+    },
+    {
+      "id": "zdk_svi_pozivi",
+      "name": "ZDK — javni pozivi, oglasi i konkursi",
+      "url": "https://zdk.ba/javni-pozivi-oglasi-konkursi"
+    },
+    {
+      "id": "zeda_pozivi",
+      "name": "ZEDA — javni pozivi",
+      "url": "https://zeda.ba/javni-pozivi/"
+    },
+    {
+      "id": "pkzdk",
+      "name": "Privredna komora ZDK",
+      "url": "https://www.pkzedo.ba/ba/index.php"
+    },
+    {
+      "id": "fmrpo_pozivi",
+      "name": "FMRPO — platforma za prijave",
+      "url": "https://javnipozivi.fmrpo.gov.ba/"
+    },
+    {
+      "id": "fmrpo_konkursi",
+      "name": "FMRPO — javni natječaji i konkursi",
+      "url": "https://fmrpo.gov.ba/category/javni-natjecajikonkursi/"
+    },
+    {
+      "id": "fmpvs_pocetna",
+      "name": "FMPVS — početna",
+      "url": "https://fmpvs.gov.ba/",
+      "tls_incomplete_chain": true
+    },
+    {
+      "id": "fmpvs_poticaji",
+      "name": "FMPVS — poticaji i odluke",
+      "url": "https://fmpvs.gov.ba/poticaji-odluke-2/",
+      "tls_incomplete_chain": true
+    },
+    {
+      "id": "fbih_vlada_pozivi",
+      "name": "Vlada FBiH — javni pozivi",
+      "url": "https://fbihvlada.gov.ba/bs/javni-pozivi"
+    },
+    {
+      "id": "fzzz_programi",
+      "name": "FZZZ — programi",
+      "url": "https://www.fzzz.ba/show/projects"
+    },
+    {
+      "id": "fzofbih_konkursi",
+      "name": "Fond za zaštitu okoliša FBiH — javni konkursi",
+      "url": "https://fzofbih.org.ba/kategorija/javni-konkursi/"
+    },
+    {
+      "id": "undp_pozivi",
+      "name": "UNDP BiH — javni pozivi",
+      "url": "https://javnipoziv.undp.ba/"
+    },
+    {
+      "id": "eu4caet",
+      "name": "EU4CAET",
+      "url": "https://eu4caet.ba/"
+    },
+    {
+      "id": "eu4caet_grantovi",
+      "name": "EU4CAET — grant šema",
+      "url": "https://crp.org.ba/eu4caet-grant-sema-za-energetsku-tranziciju"
+    },
+    {
+      "id": "dei_otvoreni_pozivi",
+      "name": "DEI BiH — otvoreni pozivi",
+      "url": "https://www.dei.gov.ba/otvoreni-pozivi-23"
+    },
+    {
+      "id": "fipa_javni_pozivi",
+      "name": "FIPA — public calls",
+      "url": "https://fipa.gov.ba/en/public-call"
+    },
+    {
+      "id": "eufondovi_polj_bih",
+      "name": "EU fondovi konkursi — poljoprivreda BiH",
+      "url": "https://www.eufondovikonkursi.com/konkursi-poljoprivreda-bosna-i-hercegovina.ar12c27.html"
+    },
+    {
+      "id": "eufondovi_bih",
+      "name": "EU fondovi konkursi — BiH",
+      "url": "https://www.eufondovikonkursi.com/fondovi-konkursi-bosna-i-hercegovina.c27.html"
+    },
+    {
+      "id": "webalkans_opportunities",
+      "name": "Webalkans — opportunities",
+      "url": "https://webalkans.eu/en/opportunities/"
+    },
+    {
+      "id": "tra_tesanj",
+      "name": "TRA Tešanj — javni pozivi",
+      "url": "https://tra.ba/category/javni-pozivi/"
+    },
+    {
+      "id": "zenica",
+      "name": "Grad Zenica — javni pozivi",
+      "url": "https://zenica.ba/javni-pozivi/"
+    },
+    {
+      "id": "maglaj",
+      "name": "Općina Maglaj — konkursi",
+      "url": "https://www.maglaj.ba/ba/konkursi.php"
+    },
+    {
+      "id": "zepce",
+      "name": "Općina Žepče — javni pozivi",
+      "url": "https://www.opcina-zepce.com/javni-pozivi"
+    },
+    {
+      "id": "usora",
+      "name": "Općina Usora — javni pozivi",
+      "url": "https://www.usora.com/sections/92-Javni-pozivi-opcine-Usora"
+    },
+    {
+      "id": "doboj_jug",
+      "name": "Općina Doboj Jug — novosti",
+      "url": "https://dobojjug.ba/pocetna/novosti/"
+    },
+    {
+      "id": "kakanj",
+      "name": "Općina Kakanj — podsticajni programi",
+      "url": "https://kakanj.gov.ba/v5/podsticajni-programi/"
+    },
+    {
+      "id": "visoko",
+      "name": "Grad Visoko — javni pozivi",
+      "url": "https://visoko.gov.ba/e-grad-visoko/javni-pozivi-konkursi-oglasi"
+    },
+    {
+      "id": "zdk_szz",
+      "name": "Služba za zapošljavanje ZDK",
+      "url": "https://zdk-szz.ba/"
+    },
+    {
+      "id": "zdk_obrazovanje",
+      "name": "ZDK — obrazovanje, javni pozivi",
+      "url": "https://zdk.ba/ministarstvo-za-obrazovanje-nauku-kulturu-i-sport-javni-pozivi"
+    },
+    {
+      "id": "zdk_borci",
+      "name": "ZDK — boračka pitanja, javni pozivi",
+      "url": "https://zdk.ba/ministarstvo-za-boracka-pitanja-javni-pozivi"
+    },
+    {
+      "id": "rbfbih",
+      "name": "Razvojna banka FBiH — kreditne linije",
+      "url": "https://rbfbih.ba/nove-kreditne-linije-strategija-razvoja-fbih-2021-2027/"
+    },
+    {
+      "id": "rbfbih_garancije",
+      "name": "Garancijski fond FBiH",
+      "url": "https://rbfbih.ba/posebna-ponuda/garancijski-fond-federacije-bih/"
+    },
+    {
+      "id": "fmeri",
+      "name": "FMERI — javni pozivi",
+      "url": "https://fmeri.gov.ba/javni-pozivi/"
+    },
+    {
+      "id": "fmoit",
+      "name": "FMOIT",
+      "url": "https://fmoit.gov.ba/"
+    },
+    {
+      "id": "fmon",
+      "name": "FMON — konkursi",
+      "url": "https://fmon.gov.ba/#konkursi"
+    },
+    {
+      "id": "fmks",
+      "name": "FMKS — javni pozivi",
+      "url": "https://fmks.gov.ba/bs/javni-pozivi/"
+    },
+    {
+      "id": "fmbi",
+      "name": "FMBI — javni pozivi",
+      "url": "https://fmbi.gov.ba/javni-pozivi/"
+    },
+    {
+      "id": "pss_fbih",
+      "name": "Savjetodavna služba FBiH",
+      "url": "https://savjetodavnafbih.ba/"
+    },
+    {
+      "id": "mcp",
+      "name": "MCP BiH — konkursi",
+      "url": "https://mcp.gov.ba/bs/portal/konkurs"
+    },
+    {
+      "id": "vtk_bih",
+      "name": "Vanjskotrgovinska komora BiH",
+      "url": "https://komorabih.ba/"
+    },
+    {
+      "id": "irbrs",
+      "name": "IRB RS — grantovi",
+      "url": "https://grantovi.irbrs.org/"
+    },
+    {
+      "id": "rs_poljoprivreda",
+      "name": "Ministarstvo poljoprivrede RS",
+      "url": "https://vladars.rs/sr-SP-Cyrl/Vlada/Ministarstva/mps/Pages/default.aspx"
+    },
+    {
+      "id": "eeas",
+      "name": "Delegacija EU u BiH — grantovi",
+      "url": "https://www.eeas.europa.eu/eeas/grants_en?f%5B0%5D=grant_site%3ABosnia%20and%20Herzegovina&s=219"
+    },
+    {
+      "id": "eu_ft",
+      "name": "EU Funding & Tenders Portal",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/"
+    },
+    {
+      "id": "erasmus",
+      "name": "Erasmus+ ured u BiH",
+      "url": "https://www.erasmusbih.com/en/"
+    },
+    {
+      "id": "interreg_hrbame",
+      "name": "Interreg HR-BA-ME",
+      "url": "https://interreg-hr-ba-me.eu/"
+    },
+    {
+      "id": "adrion",
+      "name": "Interreg IPA ADRION — calls",
+      "url": "https://www.interreg-ipa-adrion.eu/calls/"
+    },
+    {
+      "id": "euromed",
+      "name": "Interreg Euro-MED",
+      "url": "https://interreg-euro-med.eu/en/"
+    },
+    {
+      "id": "wbf",
+      "name": "Western Balkans Fund — programi",
+      "url": "https://westernbalkansfund.org/our-programs/"
+    },
+    {
+      "id": "wbif",
+      "name": "WBIF — kako aplicirati",
+      "url": "https://wbif.eu/about/how-apply-wbif-grant"
+    },
+    {
+      "id": "ebrd_green",
+      "name": "EBRD SME Go Green",
+      "url": "https://www.ebrd.com/home/what-we-do/products-and-services/support-for-start-ups-and-msmes/our-programmes/sme-go-green-in-the-western-balkans.html"
+    },
+    {
+      "id": "spring",
+      "name": "SPRING",
+      "url": "https://spring.ba/bs"
+    },
+    {
+      "id": "swiss",
+      "name": "Švicarska saradnja u BiH",
+      "url": "https://www.swissinbih.ba/ba"
+    },
+    {
+      "id": "us_embassy",
+      "name": "Ambasada SAD u BiH",
+      "url": "https://ba.usembassy.gov/"
+    },
+    {
+      "id": "mozaik",
+      "name": "Mozaik — Omladinska banka",
+      "url": "https://ob.mozaik.ba/ob/calls"
+    },
+    {
+      "id": "bit",
+      "name": "BIT Centar — konkursi",
+      "url": "https://www.bitcentar.com/usluge/konkursi"
+    },
+    {
+      "id": "f787",
+      "name": "Fondacija 787",
+      "url": "https://f787.ba/"
+    },
+    {
+      "id": "euresurs",
+      "name": "EU Resurs — javni pozivi",
+      "url": "https://euresurs.ba/javni-pozivi/"
+    },
+    {
+      "id": "cefe_bih",
+      "name": "CEFE BiH",
+      "url": "https://cefebih.org/javni-pozivi/",
+      "institution": "CEFE BiH",
+      "level": "fondacija",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_poljoprivrede_vodoprivrede_i_sumarstva_srednjobosanskog_kan",
+      "name": "Ministarstvo poljoprivrede, vodoprivrede i šumarstva Srednjobosanskog kantona",
+      "url": "https://sbk-ksb.gov.ba/index.php/ministarstva/main-91-ministarstvo-poljoprivrede,-vodoprivrede-i-%C5%A1umarstva",
+      "institution": "Ministarstvo poljoprivrede, vodoprivrede i šumarstva Srednjobosanskog kantona",
+      "level": "kanton",
+      "oblast": "poljoprivreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_gospodarstva_zupanije_zapadnohercegovacke",
+      "name": "Ministarstvo gospodarstva Županije Zapadnohercegovačke",
+      "url": "https://mg-zzh.com/category/aktualnosti/javni-natjecaji/",
+      "institution": "Ministarstvo gospodarstva Županije Zapadnohercegovačke",
+      "level": "kanton",
+      "oblast": "poljoprivreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "asa_banka_d_d_sarajevo",
+      "name": "ASA Banka d.d. Sarajevo",
+      "url": "https://www.asabanka.ba/",
+      "institution": "ASA Banka d.d. Sarajevo",
+      "level": "država",
+      "oblast": "poljoprivreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_privrede_tuzlanskog_kantona",
+      "name": "Ministarstvo privrede Tuzlanskog kantona",
+      "url": "https://mptk.gov.ba/konkursi-i-javni-pozivi",
+      "institution": "Ministarstvo privrede Tuzlanskog kantona",
+      "level": "kanton",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "vlada_tuzlanskog_kantona",
+      "name": "Vlada Tuzlanskog kantona",
+      "url": "https://tk.gov.ba/kategorija/konkursi-i-javni-pozivi",
+      "institution": "Vlada Tuzlanskog kantona",
+      "level": "kanton",
+      "oblast": "privreda; turizam",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "sluzba_za_zaposljavanje_kantona_sarajevo",
+      "name": "Služba za zapošljavanje Kantona Sarajevo",
+      "url": "https://szks.ba/javni-pozivi/",
+      "institution": "Služba za zapošljavanje Kantona Sarajevo",
+      "level": "kanton",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opcina_centar_sarajevo",
+      "name": "Općina Centar Sarajevo",
+      "url": "https://www.centar.ba/javni-pozivi-i-konkursi",
+      "institution": "Općina Centar Sarajevo",
+      "level": "općina",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opcina_ilidza",
+      "name": "Općina Ilidža",
+      "url": "https://opcinailidza.ba/javni-pozivi/",
+      "institution": "Općina Ilidža",
+      "level": "općina",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "gradska_razvojna_agencija_banja_luka_cidea",
+      "name": "Gradska razvojna agencija Banja Luka (CIDEA)",
+      "url": "https://cidea.org/javni-pozivi/",
+      "institution": "Gradska razvojna agencija Banja Luka (CIDEA)",
+      "level": "općina",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eda_agencija_za_razvoj_preduzeca",
+      "name": "EDA – Agencija za razvoj preduzeća",
+      "url": "https://edabl.org/javni-pozivi/",
+      "institution": "EDA – Agencija za razvoj preduzeća",
+      "level": "fondacija",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "razvojna_agencija_grada_prijedora_preda",
+      "name": "Razvojna agencija grada Prijedora PREDA",
+      "url": "https://razvojnaagencija.predaprijedor.com/",
+      "institution": "Razvojna agencija grada Prijedora PREDA",
+      "level": "općina",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "udruzenje_za_razvoj_nerda",
+      "name": "Udruženje za razvoj NERDA",
+      "url": "https://nerda.ba/garantni-fond",
+      "institution": "Udruženje za razvoj NERDA",
+      "level": "fondacija",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "sparkasse_bank_bih",
+      "name": "Sparkasse Bank BiH",
+      "url": "https://www.sparkasse.ba/",
+      "institution": "Sparkasse Bank BiH",
+      "level": "država",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opcina_konjic",
+      "name": "Općina Konjic",
+      "url": "https://www.konjic.ba/ba/vijesti/oglasi.html",
+      "institution": "Općina Konjic",
+      "level": "općina",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opcina_vogosca",
+      "name": "Općina Vogošća",
+      "url": "https://vogosca.ba/category/javni_pozivi/",
+      "institution": "Općina Vogošća",
+      "level": "općina",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "vlada_hercegovacko_neretvanskog_kantona",
+      "name": "Vlada Hercegovačko-neretvanskog kantona",
+      "url": "https://vlada.hnzk.ba/hr/portal/javni-pozivi",
+      "institution": "Vlada Hercegovačko-neretvanskog kantona",
+      "level": "kanton",
+      "oblast": "nvo; okoliš; ostalo; privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "union_banka_d_d_sarajevo",
+      "name": "Union Banka d.d. Sarajevo",
+      "url": "https://unionbank.ba/servisi/fmeri-revolving-fond",
+      "institution": "Union Banka d.d. Sarajevo",
+      "level": "država",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opstina_jezero",
+      "name": "Opština Jezero",
+      "url": "https://opstinajezero.org/javni-pozivi",
+      "institution": "Opština Jezero",
+      "level": "općina",
+      "oblast": "okoliš; turizam",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "univerzitet_u_sarajevu",
+      "name": "Univerzitet u Sarajevu",
+      "url": "https://unsa.ba/stipendije",
+      "institution": "Univerzitet u Sarajevu",
+      "level": "kanton",
+      "oblast": "obrazovanje; privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "univerzitet_dzemal_bijedic_u_mostaru",
+      "name": "Univerzitet Džemal Bijedić u Mostaru",
+      "url": "https://www.unmo.ba/novosti/categories/konkursi/",
+      "institution": "Univerzitet Džemal Bijedić u Mostaru",
+      "level": "kanton",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "univerzitet_u_zenici",
+      "name": "Univerzitet u Zenici",
+      "url": "https://unze.ba/svi-konkursi/",
+      "institution": "Univerzitet u Zenici",
+      "level": "kanton",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ju_medicinska_skola_zenica",
+      "name": "JU Medicinska škola Zenica",
+      "url": "https://med-ze.edu.ba/nagradni-konkurs-za-ucenike/",
+      "institution": "JU Medicinska škola Zenica",
+      "level": "kanton",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "grad_banja_luka",
+      "name": "Grad Banja Luka",
+      "url": "https://www.banjaluka.rs.ba/gradska-uprava/pozivi-i-konkursi/",
+      "institution": "Grad Banja Luka",
+      "level": "općina",
+      "oblast": "nvo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "razvojno_garantni_fond_brcko_distrikta",
+      "name": "Razvojno-garantni fond Brčko distrikta",
+      "url": "https://rgfbd.com/javni-pozivi/",
+      "institution": "Razvojno-garantni fond Brčko distrikta",
+      "level": "entitet",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "intera_technology_park_mostar",
+      "name": "INTERA Technology Park Mostar",
+      "url": "https://intera.ba/prijava-na-javni-poziv/",
+      "institution": "INTERA Technology Park Mostar",
+      "level": "kanton",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "vlada_kantona_sarajevo",
+      "name": "Vlada Kantona Sarajevo",
+      "url": "https://vlada.ks.gov.ba/aktuelno/konkursi",
+      "institution": "Vlada Kantona Sarajevo",
+      "level": "kanton",
+      "oblast": "mladi",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_za_nauku_visoko_obrazovanje_i_mlade_kantona_sarajevo",
+      "name": "Ministarstvo za nauku, visoko obrazovanje i mlade Kantona Sarajevo",
+      "url": "https://mon.ks.gov.ba/aktuelno/konkursi",
+      "institution": "Ministarstvo za nauku, visoko obrazovanje i mlade Kantona Sarajevo",
+      "level": "kanton",
+      "oblast": "mladi",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_komunalne_privrede_infrastrukture_prostornog_uredenja_grade",
+      "name": "Ministarstvo komunalne privrede, infrastrukture, prostornog uređenja, građenja i zaštite okoliša Kantona Sarajevo",
+      "url": "https://vlada.ks.gov.ba/node/128551",
+      "institution": "Ministarstvo komunalne privrede, infrastrukture, prostornog uređenja, građenja i zaštite okoliša Kantona Sarajevo",
+      "level": "kanton",
+      "oblast": "okoliš",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_za_socijalnu_politiku_zdravstvo_raseljena_lica_i_izbjeglice",
+      "name": "Ministarstvo za socijalnu politiku, zdravstvo, raseljena lica i izbjeglice Bosansko-podrinjskog kantona Goražde",
+      "url": "https://ms.bpkg.gov.ba/kategorija/konkursi",
+      "institution": "Ministarstvo za socijalnu politiku, zdravstvo, raseljena lica i izbjeglice Bosansko-podrinjskog kantona Goražde",
+      "level": "kanton",
+      "oblast": "zdravlje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "kantonalni_fond_unsko_sanskog_kantona_za_pomoc_u_stambenom_zbrinjavanju",
+      "name": "Kantonalni fond Unsko-sanskog kantona za pomoć u stambenom zbrinjavanju",
+      "url": "https://kantonalnifondusk.ba/",
+      "institution": "Kantonalni fond Unsko-sanskog kantona za pomoć u stambenom zbrinjavanju",
+      "level": "kanton",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opstina_istocno_novo_sarajevo",
+      "name": "Opština Istočno Novo Sarajevo",
+      "url": "https://opstinains.net/category/javni_pozivi_obavjestenja_cir/",
+      "institution": "Opština Istočno Novo Sarajevo",
+      "level": "općina",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opcina_banovici",
+      "name": "Općina Banovići",
+      "url": "https://banovici.gov.ba/category/konkursi-oglasi-i-obavjestenja/",
+      "institution": "Općina Banovići",
+      "level": "općina",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opstina_trnovo_rs",
+      "name": "Opština Trnovo (RS)",
+      "url": "https://trnovo-rs.com/pozivi/",
+      "institution": "Opština Trnovo (RS)",
+      "level": "općina",
+      "oblast": "sport",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "grad_orasje",
+      "name": "Grad Orašje",
+      "url": "https://orasje.ba/natjecaj/aktualno",
+      "institution": "Grad Orašje",
+      "level": "općina",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opstina_bratunac",
+      "name": "Opština Bratunac",
+      "url": "https://opstinabratunac.com/vijesti/",
+      "institution": "Opština Bratunac",
+      "level": "općina",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "opcina_bugojno",
+      "name": "Općina Bugojno",
+      "url": "https://opcina-bugojno.ba/javni-pozivi/",
+      "institution": "Općina Bugojno",
+      "level": "općina",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "agencija_za_rad_i_zaposljavanje_bosne_i_hercegovine",
+      "name": "Agencija za rad i zapošljavanje Bosne i Hercegovine",
+      "url": "https://arz.gov.ba/bs",
+      "institution": "Agencija za rad i zapošljavanje Bosne i Hercegovine",
+      "level": "država",
+      "oblast": "mladi",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_pravde_bosne_i_hercegovine",
+      "name": "Ministarstvo pravde Bosne i Hercegovine",
+      "url": "https://mpr.gov.ba/bs/portal/objave/Slu%C5%BEbene%20objave/pozivi-i-sluzbene-objave",
+      "institution": "Ministarstvo pravde Bosne i Hercegovine",
+      "level": "država",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_vanjskih_poslova_bosne_i_hercegovine",
+      "name": "Ministarstvo vanjskih poslova Bosne i Hercegovine",
+      "url": "https://mvp.gov.ba/bs/oglasi-obavjestenja",
+      "institution": "Ministarstvo vanjskih poslova Bosne i Hercegovine",
+      "level": "država",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "nacionalna_i_univerzitetska_biblioteka_bosne_i_hercegovine",
+      "name": "Nacionalna i univerzitetska biblioteka Bosne i Hercegovine",
+      "url": "https://nub.ba/",
+      "institution": "Nacionalna i univerzitetska biblioteka Bosne i Hercegovine",
+      "level": "država",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "memorijalni_centar_srebrenica_potocari",
+      "name": "Memorijalni centar Srebrenica-Potočari",
+      "url": "https://srebrenicamemorial.org/bs/aktuelnosti",
+      "institution": "Memorijalni centar Srebrenica-Potočari",
+      "level": "država",
+      "oblast": "mladi",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ju_fond_za_profesionalnu_rehabilitaciju_i_zaposljavanje_invalida_republi",
+      "name": "JU Fond za profesionalnu rehabilitaciju i zapošljavanje invalida Republike Srpske",
+      "url": "https://www.fondinvrs.org/",
+      "institution": "JU Fond za profesionalnu rehabilitaciju i zapošljavanje invalida Republike Srpske",
+      "level": "entitet",
+      "oblast": "nvo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ministarstvo_za_naucnotehnoloski_razvoj_i_visoko_obrazovanje_republike_s",
+      "name": "Ministarstvo za naučnotehnološki razvoj i visoko obrazovanje Republike Srpske",
+      "url": "https://vladars.rs/sr-SP-Cyrl/Vlada/Ministarstva/mnk/Pages/default.aspx",
+      "institution": "Ministarstvo za naučnotehnološki razvoj i visoko obrazovanje Republike Srpske",
+      "level": "entitet",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "jp_autoceste_fbih",
+      "name": "JP Autoceste FBiH",
+      "url": "https://www.jpautoceste.ba/",
+      "institution": "JP Autoceste FBiH",
+      "level": "entitet",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "jp_medunarodni_aerodrom_sarajevo",
+      "name": "JP Međunarodni aerodrom Sarajevo",
+      "url": "https://sarajevo-airport.ba/",
+      "institution": "JP Međunarodni aerodrom Sarajevo",
+      "level": "država",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "filmski_centar_sarajevo",
+      "name": "Filmski centar Sarajevo",
+      "url": "https://fcs.ba/",
+      "institution": "Filmski centar Sarajevo",
+      "level": "općina",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ju_banski_dvor_kulturni_centar_banja_luka",
+      "name": "JU Banski dvor – Kulturni centar Banja Luka",
+      "url": "https://banskidvor.org/",
+      "institution": "JU Banski dvor – Kulturni centar Banja Luka",
+      "level": "općina",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "fond_nenada_m_kostica_za_hemijske_nauke_farmaceutski_fakultet_unsa",
+      "name": "Fond Nenada M. Kostića za hemijske nauke (Farmaceutski fakultet UNSA)",
+      "url": "https://ffsa.unsa.ba/index.php/oglasna-ploca/konkursi",
+      "institution": "Fond Nenada M. Kostića za hemijske nauke (Farmaceutski fakultet UNSA)",
+      "level": "kanton",
+      "oblast": "nauka",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "sveuciliste_u_mostaru",
+      "name": "Sveučilište u Mostaru",
+      "url": "https://sum.ba/objave/natjecaji",
+      "institution": "Sveučilište u Mostaru",
+      "level": "kanton",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "univerzitet_u_tuzli",
+      "name": "Univerzitet u Tuzli",
+      "url": "https://untz.ba/konkursi/",
+      "institution": "Univerzitet u Tuzli",
+      "level": "kanton",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "narodno_pozoriste_mostar",
+      "name": "Narodno pozorište Mostar",
+      "url": "",
+      "institution": "Narodno pozorište Mostar",
+      "level": "općina",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "nema pouzdanog službenog URL-a"
+    },
+    {
+      "id": "dpm_fondacija",
+      "name": "DPM Fondacija",
+      "url": "https://dpmmetals.com/assets/producing/vares-operation/",
+      "institution": "DPM Fondacija",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "omladinski_savjet_republike_srpske",
+      "name": "Omladinski savjet Republike Srpske",
+      "url": "https://omladinskisavjetrs.org/prijave/",
+      "institution": "Omladinski savjet Republike Srpske",
+      "level": "fondacija",
+      "oblast": "mladi",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "fondacija_tuzlanske_zajednice_ftz",
+      "name": "Fondacija tuzlanske zajednice (FTZ)",
+      "url": "https://www.fondacijatz.org/",
+      "institution": "Fondacija tuzlanske zajednice (FTZ)",
+      "level": "fondacija",
+      "oblast": "nvo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "fondacija_hastor",
+      "name": "Fondacija Hastor",
+      "url": "https://fondacijahastor.ba/aplikacija/",
+      "institution": "Fondacija Hastor",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "institut_za_razvoj_mladih_kult",
+      "name": "Institut za razvoj mladih KULT",
+      "url": "https://mladi.org/kategorija/javni-pozivi/",
+      "institution": "Institut za razvoj mladih KULT",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "udruzenje_umbrella",
+      "name": "Udruženje Umbrella",
+      "url": "https://uba.ba/",
+      "institution": "Udruženje Umbrella",
+      "level": "fondacija",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "uwc_nacionalni_komitet_bosne_i_hercegovine",
+      "name": "UWC Nacionalni komitet Bosne i Hercegovine",
+      "url": "https://ba.uwc.org/",
+      "institution": "UWC Nacionalni komitet Bosne i Hercegovine",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "uwc_mostar",
+      "name": "UWC Mostar",
+      "url": "https://uwcmostar.ba/",
+      "institution": "UWC Mostar",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "unicredit_fondacija_unicredit_bank_banja_luka",
+      "name": "UniCredit Fondacija / UniCredit Bank Banja Luka",
+      "url": "https://www.unicreditbank-bl.ba/bhs/o-nama/odrzivo-poslovanje/podrska_djetinjstvu/javni-poziv-za-dodjelu-sredstava.html",
+      "institution": "UniCredit Fondacija / UniCredit Bank Banja Luka",
+      "level": "fondacija",
+      "oblast": "mladi",
+      "domestic": true,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "medunarodni_festival_sarajevska_zima",
+      "name": "Međunarodni festival Sarajevska zima",
+      "url": "https://sarajevowinterfest.ba/",
+      "institution": "Međunarodni festival Sarajevska zima",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "fonogram_udruzenje_za_zastitu_prava_proizvodaca_fonograma",
+      "name": "FONOGRAM – Udruženje za zaštitu prava proizvođača fonograma",
+      "url": "https://fonogram.org/",
+      "institution": "FONOGRAM – Udruženje za zaštitu prava proizvođača fonograma",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "spkd_prosvjeta_gradski_odbor_mostar",
+      "name": "SPKD Prosvjeta – Gradski odbor Mostar",
+      "url": "https://www.prosvjetamostar.org/",
+      "institution": "SPKD Prosvjeta – Gradski odbor Mostar",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "udruzenje_gradana_centar_kreativnih_aktivnosti_tuzla",
+      "name": "Udruženje građana Centar kreativnih aktivnosti Tuzla",
+      "url": "",
+      "institution": "Udruženje građana Centar kreativnih aktivnosti Tuzla",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "nema pouzdanog službenog URL-a"
+    },
+    {
+      "id": "gradski_djeciji_hor_slavuj_tuzla",
+      "name": "Gradski dječiji hor Slavuj Tuzla",
+      "url": "",
+      "institution": "Gradski dječiji hor Slavuj Tuzla",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "nema pouzdanog službenog URL-a"
+    },
+    {
+      "id": "udruga_osmica_vitez",
+      "name": "Udruga Osmica Vitez",
+      "url": "",
+      "institution": "Udruga Osmica Vitez",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "nema pouzdanog službenog URL-a"
+    },
+    {
+      "id": "udruzenje_standard",
+      "name": "Udruženje Standard",
+      "url": "",
+      "institution": "Udruženje Standard",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "nema pouzdanog službenog URL-a"
+    },
+    {
+      "id": "matica_hrvatska_ogranak_siroki_brijeg",
+      "name": "Matica hrvatska – ogranak Široki Brijeg",
+      "url": "https://www.sirokibrijeg.ba/",
+      "institution": "Matica hrvatska – ogranak Široki Brijeg",
+      "level": "fondacija",
+      "oblast": "kultura",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "frizerland",
+      "name": "Frizerland",
+      "url": "https://frizerland.ba/blog-kategorija/predstavljamo/",
+      "institution": "Frizerland",
+      "level": "fondacija",
+      "oblast": "zdravlje",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "euroexpress",
+      "name": "EuroExpress",
+      "url": "https://euroexpress.ba/stranica/kontakti",
+      "institution": "EuroExpress",
+      "level": "fondacija",
+      "oblast": "ostalo",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "dg_echo_evropska_komisija",
+      "name": "DG ECHO – Evropska komisija",
+      "url": "https://civil-protection-humanitarian-aid.ec.europa.eu/partnerships/humanitarian-partners_en",
+      "institution": "DG ECHO – Evropska komisija",
+      "level": "EU",
+      "oblast": "humanitarna pomoć|zdravlje|nvo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eit_urban_mobility",
+      "name": "EIT Urban Mobility",
+      "url": "https://www.eiturbanmobility.eu/",
+      "institution": "EIT Urban Mobility",
+      "level": "EU",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eit_european_institute_of_innovation_and_technology",
+      "name": "EIT – European Institute of Innovation and Technology",
+      "url": "https://www.eit.europa.eu/",
+      "institution": "EIT – European Institute of Innovation and Technology",
+      "level": "EU",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eit_food",
+      "name": "EIT Food",
+      "url": "https://www.eitfood.eu/",
+      "institution": "EIT Food",
+      "level": "EU",
+      "oblast": "privreda",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "greenbeat_nexus_konzorcij_kreativna_evropa",
+      "name": "GreenBeat Nexus konzorcij (Kreativna Evropa)",
+      "url": "https://greenbeatnexus.eu/open-call/",
+      "institution": "GreenBeat Nexus konzorcij (Kreativna Evropa)",
+      "level": "EU",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "cultureandhealth_platforma",
+      "name": "CultureAndHealth platforma",
+      "url": "https://www.cultureandhealth.eu/open-calls/",
+      "institution": "CultureAndHealth platforma",
+      "level": "EU",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "culture_moves_europe_kreativna_evropa_goethe_institut",
+      "name": "Culture Moves Europe (Kreativna Evropa / Goethe-Institut)",
+      "url": "https://culture.ec.europa.eu/node/2932",
+      "institution": "Culture Moves Europe (Kreativna Evropa / Goethe-Institut)",
+      "level": "EU",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "resilient_cultural_heritage_rch_partnership",
+      "name": "Resilient Cultural Heritage (RCH) Partnership",
+      "url": "https://www.heritageresearch-hub.eu/call/rch-2027-call/",
+      "institution": "Resilient Cultural Heritage (RCH) Partnership",
+      "level": "EU",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eu4m_erasmus_mundus_konzorcij",
+      "name": "EU4M Erasmus Mundus konzorcij",
+      "url": "https://www.eu4m.eu/support/eu4mprogramme",
+      "institution": "EU4M Erasmus Mundus konzorcij",
+      "level": "EU",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP ERROR pri automatskoj provjeri"
+    },
+    {
+      "id": "globe_erasmus_mundus_konzorcij",
+      "name": "GLOBE Erasmus Mundus konzorcij",
+      "url": "https://globe-master.eu/",
+      "institution": "GLOBE Erasmus Mundus konzorcij",
+      "level": "EU",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ipsrs_erasmus_mundus_konzorcij",
+      "name": "iPSRS Erasmus Mundus konzorcij",
+      "url": "https://master-photonics4security.eu/",
+      "institution": "iPSRS Erasmus Mundus konzorcij",
+      "level": "EU",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "policy_enlarge",
+      "name": "POLICY ENLARGE",
+      "url": "",
+      "institution": "POLICY ENLARGE",
+      "level": "EU",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "nema pouzdanog službenog URL-a"
+    },
+    {
+      "id": "krka",
+      "name": "Krka",
+      "url": "https://www.krka.ba/zaposljavanje/zasto-raditi-u-krki/",
+      "institution": "Krka",
+      "level": "međunarodni",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "nlnet_foundation",
+      "name": "NLnet Foundation",
+      "url": "https://nlnet.nl/",
+      "institution": "NLnet Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eureka_network",
+      "name": "Eureka Network",
+      "url": "https://www.eurekanetwork.org/calls/",
+      "institution": "Eureka Network",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "ij4eu_international_press_institute",
+      "name": "IJ4EU (International Press Institute)",
+      "url": "https://investigativejournalismforeu.net/",
+      "institution": "IJ4EU (International Press Institute)",
+      "level": "međunarodni",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "international_media_support_ims",
+      "name": "International Media Support (IMS)",
+      "url": "https://www.mediasupport.org/",
+      "institution": "International Media Support (IMS)",
+      "level": "međunarodni",
+      "oblast": "mediji",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "oead",
+      "name": "OeAD",
+      "url": "https://oead.at/en/",
+      "institution": "OeAD",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "british_council",
+      "name": "British Council",
+      "url": "https://www.britishcouncil.org/",
+      "institution": "British Council",
+      "level": "međunarodni",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "prisma_art_prize",
+      "name": "Prisma Art Prize",
+      "url": "https://www.prismaartprize.com/submit/",
+      "institution": "Prisma Art Prize",
+      "level": "međunarodni",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "china_scholarship_council_csc",
+      "name": "China Scholarship Council (CSC)",
+      "url": "https://www.campuschina.org/",
+      "institution": "China Scholarship Council (CSC)",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 412 pri automatskoj provjeri"
+    },
+    {
+      "id": "unesco",
+      "name": "UNESCO",
+      "url": "https://www.unesco.org/en",
+      "institution": "UNESCO",
+      "level": "međunarodni",
+      "oblast": "obrazovanje; ostalo; nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "turkiye_scholarships_ytb",
+      "name": "Türkiye Scholarships (YTB)",
+      "url": "https://www.turkiyeburslari.gov.tr/",
+      "institution": "Türkiye Scholarships (YTB)",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "nezavisno_udruzenje_novinara_srbije_nuns",
+      "name": "Nezavisno udruženje novinara Srbije (NUNS)",
+      "url": "https://nuns.rs/",
+      "institution": "Nezavisno udruženje novinara Srbije (NUNS)",
+      "level": "međunarodni",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "roma_education_fund",
+      "name": "Roma Education Fund",
+      "url": "https://www.romaeducationfund.hu/kako-aplicirati-za-stipendiju-1",
+      "institution": "Roma Education Fund",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 401 pri automatskoj provjeri"
+    },
+    {
+      "id": "radio_slobodna_evropa_rse",
+      "name": "Radio Slobodna Evropa (RSE)",
+      "url": "https://about.rferl.org/rfe-rl-fellowships/",
+      "institution": "Radio Slobodna Evropa (RSE)",
+      "level": "međunarodni",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "sredisnji_drzavni_ured_za_hrvate_izvan_republike_hrvatske",
+      "name": "Središnji državni ured za Hrvate izvan Republike Hrvatske",
+      "url": "https://hrvatiizvanrh.gov.hr/",
+      "institution": "Središnji državni ured za Hrvate izvan Republike Hrvatske",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "stipendium_hungaricum_vlada_madarske",
+      "name": "Stipendium Hungaricum – Vlada Mađarske",
+      "url": "https://stipendiumhungaricum.hu/",
+      "institution": "Stipendium Hungaricum – Vlada Mađarske",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP ERROR pri automatskoj provjeri"
+    },
+    {
+      "id": "british_scholarship_trust",
+      "name": "British Scholarship Trust",
+      "url": "https://www.britishscholarshiptrust.org/",
+      "institution": "British Scholarship Trust",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "iece_i_centar_za_cirkularnu_ekonomiju_zapadnog_balkana",
+      "name": "IECE i Centar za cirkularnu ekonomiju Zapadnog Balkana",
+      "url": "https://wbcirculareconomy.com/",
+      "institution": "IECE i Centar za cirkularnu ekonomiju Zapadnog Balkana",
+      "level": "međunarodni",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "univerzitet_u_grazu",
+      "name": "Univerzitet u Grazu",
+      "url": "https://www.uni-graz.at/en/",
+      "institution": "Univerzitet u Grazu",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "tehnicki_univerzitet_u_grazu_tu_graz",
+      "name": "Tehnički univerzitet u Grazu (TU Graz)",
+      "url": "https://www.tugraz.at/en/",
+      "institution": "Tehnički univerzitet u Grazu (TU Graz)",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "pandemic_fund_svjetska_banka",
+      "name": "Pandemic Fund (Svjetska banka)",
+      "url": "https://thepandemicfund.org/call-for-proposals",
+      "institution": "Pandemic Fund (Svjetska banka)",
+      "level": "međunarodni",
+      "oblast": "zdravlje",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "college_of_europe",
+      "name": "College of Europe",
+      "url": "https://www.coleurope.eu/",
+      "institution": "College of Europe",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "torinofilmlab",
+      "name": "TorinoFilmLab",
+      "url": "https://www.torinofilmlab.it/",
+      "institution": "TorinoFilmLab",
+      "level": "međunarodni",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "cern_openlab",
+      "name": "CERN openlab",
+      "url": "https://openlab.cern/",
+      "institution": "CERN openlab",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "heidelberg_laureate_forum_foundation",
+      "name": "Heidelberg Laureate Forum Foundation",
+      "url": "https://www.heidelberg-laureate-forum.org/",
+      "institution": "Heidelberg Laureate Forum Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "vijece_evrope_intercultural_cities",
+      "name": "Vijeće Evrope – Intercultural Cities",
+      "url": "https://www.coe.int/en/web/interculturalcities",
+      "institution": "Vijeće Evrope – Intercultural Cities",
+      "level": "međunarodni",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "oxford_centre_for_islamic_studies",
+      "name": "Oxford Centre for Islamic Studies",
+      "url": "https://www.oxcis.ac.uk/",
+      "institution": "Oxford Centre for Islamic Studies",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "studienstiftung_des_deutschen_volkes_alfred_toepfer_stiftung",
+      "name": "Studienstiftung des deutschen Volkes / Alfred Toepfer Stiftung",
+      "url": "https://www.studienstiftung.de/",
+      "institution": "Studienstiftung des deutschen Volkes / Alfred Toepfer Stiftung",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "medunarodni_olimpijski_komitet_centar_za_olimpijske_studije",
+      "name": "Međunarodni olimpijski komitet – Centar za olimpijske studije",
+      "url": "https://www.olympics.com/ioc/olympic-studies-centre",
+      "institution": "Međunarodni olimpijski komitet – Centar za olimpijske studije",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP ERROR pri automatskoj provjeri"
+    },
+    {
+      "id": "global_institute_for_impactful_change_giic",
+      "name": "Global Institute for Impactful Change (GIIC)",
+      "url": "https://thegiic.org/",
+      "institution": "Global Institute for Impactful Change (GIIC)",
+      "level": "međunarodni",
+      "oblast": "mladi",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "european_fund_for_the_balkans",
+      "name": "European Fund for the Balkans",
+      "url": "https://balkanfund.org/programme/cgp",
+      "institution": "European Fund for the Balkans",
+      "level": "fondacija",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "grand_challenges_canada",
+      "name": "Grand Challenges Canada",
+      "url": "https://www.grandchallenges.ca/",
+      "institution": "Grand Challenges Canada",
+      "level": "međunarodni",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "international_visegrad_fund",
+      "name": "International Visegrad Fund",
+      "url": "https://www.visegradfund.org/",
+      "institution": "International Visegrad Fund",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "mit_technology_review_italia",
+      "name": "MIT Technology Review Italia",
+      "url": "https://www.technologyreview.it/",
+      "institution": "MIT Technology Review Italia",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "fast_retailing_uniqlo",
+      "name": "Fast Retailing (UNIQLO)",
+      "url": "https://www.fastretailing.com/employment/",
+      "institution": "Fast Retailing (UNIQLO)",
+      "level": "međunarodni",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "nih_national_institutes_of_health",
+      "name": "NIH – National Institutes of Health",
+      "url": "https://grants.nih.gov/funding",
+      "institution": "NIH – National Institutes of Health",
+      "level": "međunarodni",
+      "oblast": "zdravlje; nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "administration_for_community_living_acl_nidilrr",
+      "name": "Administration for Community Living (ACL) – NIDILRR",
+      "url": "https://acl.gov/grants",
+      "institution": "Administration for Community Living (ACL) – NIDILRR",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "afosr_air_force_office_of_scientific_research",
+      "name": "AFOSR – Air Force Office of Scientific Research",
+      "url": "https://www.afrl.af.mil/AFOSR/",
+      "institution": "AFOSR – Air Force Office of Scientific Research",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "national_endowment_for_the_arts_nea",
+      "name": "National Endowment for the Arts (NEA)",
+      "url": "https://www.arts.gov/grants",
+      "institution": "National Endowment for the Arts (NEA)",
+      "level": "međunarodni",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "sea_duck_joint_venture_u_s_fish_and_wildlife_service",
+      "name": "Sea Duck Joint Venture (U.S. Fish and Wildlife Service)",
+      "url": "https://seaduckjv.org/",
+      "institution": "Sea Duck Joint Venture (U.S. Fish and Wildlife Service)",
+      "level": "međunarodni",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "institute_of_education_sciences_ies",
+      "name": "Institute of Education Sciences (IES)",
+      "url": "https://ies.ed.gov/funding",
+      "institution": "Institute of Education Sciences (IES)",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "nasa",
+      "name": "NASA",
+      "url": "https://www.nasa.gov/",
+      "institution": "NASA",
+      "level": "međunarodni",
+      "oblast": "nauka; obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "national_endowment_for_the_humanities_neh",
+      "name": "National Endowment for the Humanities (NEH)",
+      "url": "https://www.neh.gov/grants",
+      "institution": "National Endowment for the Humanities (NEH)",
+      "level": "međunarodni",
+      "oblast": "kultura",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "u_s_department_of_state",
+      "name": "U.S. Department of State",
+      "url": "https://www.state.gov/grants/",
+      "institution": "U.S. Department of State",
+      "level": "međunarodni",
+      "oblast": "zdravlje",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "darpa",
+      "name": "DARPA",
+      "url": "https://www.darpa.mil/work-with-us/opportunities",
+      "institution": "DARPA",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "human_frontier_science_program_hfsp",
+      "name": "Human Frontier Science Program (HFSP)",
+      "url": "https://www.hfsp.org/",
+      "institution": "Human Frontier Science Program (HFSP)",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "u_s_environmental_protection_agency_epa",
+      "name": "U.S. Environmental Protection Agency (EPA)",
+      "url": "https://www.epa.gov/grants",
+      "institution": "U.S. Environmental Protection Agency (EPA)",
+      "level": "međunarodni",
+      "oblast": "nauka; okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "u_s_department_of_energy",
+      "name": "U.S. Department of Energy",
+      "url": "https://www.energy.gov/funding-opportunities",
+      "institution": "U.S. Department of Energy",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "national_science_foundation_nsf",
+      "name": "National Science Foundation (NSF)",
+      "url": "https://www.nsf.gov/funding",
+      "institution": "National Science Foundation (NSF)",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "arpa_e_u_s_department_of_energy",
+      "name": "ARPA-E (U.S. Department of Energy)",
+      "url": "https://arpa-e.energy.gov/",
+      "institution": "ARPA-E (U.S. Department of Energy)",
+      "level": "međunarodni",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "u_s_geological_survey_usgs",
+      "name": "U.S. Geological Survey (USGS)",
+      "url": "https://www.usgs.gov/",
+      "institution": "U.S. Geological Survey (USGS)",
+      "level": "međunarodni",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "the_greenwall_foundation",
+      "name": "The Greenwall Foundation",
+      "url": "https://greenwall.org/",
+      "institution": "The Greenwall Foundation",
+      "level": "fondacija",
+      "oblast": "zdravlje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "bluedot_impact",
+      "name": "BlueDot Impact",
+      "url": "https://bluedot.org/",
+      "institution": "BlueDot Impact",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "pershing_square_foundation",
+      "name": "Pershing Square Foundation",
+      "url": "https://pershingsquarephilanthropies.org/",
+      "institution": "Pershing Square Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "novo_nordisk_foundation",
+      "name": "Novo Nordisk Foundation",
+      "url": "https://novonordiskfonden.dk/en/",
+      "institution": "Novo Nordisk Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "xprize",
+      "name": "XPRIZE",
+      "url": "https://www.xprize.org/",
+      "institution": "XPRIZE",
+      "level": "fondacija",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "fanconi_cancer_foundation",
+      "name": "Fanconi Cancer Foundation",
+      "url": "https://fanconi.org/",
+      "institution": "Fanconi Cancer Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "organization_for_autism_research",
+      "name": "Organization for Autism Research",
+      "url": "https://researchautism.org/",
+      "institution": "Organization for Autism Research",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "mathers_foundation",
+      "name": "Mathers Foundation",
+      "url": "https://mathersfoundation.org/",
+      "institution": "Mathers Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "simons_foundation",
+      "name": "Simons Foundation",
+      "url": "https://www.simonsfoundation.org/",
+      "institution": "Simons Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "motorola_solutions_foundation",
+      "name": "Motorola Solutions Foundation",
+      "url": "https://www.motorolasolutions.com/en_us/about/motorola-solutions-foundation/annual-grants.html",
+      "institution": "Motorola Solutions Foundation",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "banyan_software_foundation",
+      "name": "Banyan Software Foundation",
+      "url": "https://banyansoftwarefoundation.com/propulsion-prize",
+      "institution": "Banyan Software Foundation",
+      "level": "fondacija",
+      "oblast": "nvo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "dave_cheryl_duffield_foundation",
+      "name": "Dave & Cheryl Duffield Foundation",
+      "url": "https://www.duffieldfoundation.org/",
+      "institution": "Dave & Cheryl Duffield Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "gerda_henkel_stiftung",
+      "name": "Gerda Henkel Stiftung",
+      "url": "https://www.gerda-henkel-stiftung.de/",
+      "institution": "Gerda Henkel Stiftung",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "lilly_endowment",
+      "name": "Lilly Endowment",
+      "url": "https://lillyendowment.org/",
+      "institution": "Lilly Endowment",
+      "level": "fondacija",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "nord_national_organization_for_rare_disorders",
+      "name": "NORD – National Organization for Rare Disorders",
+      "url": "https://rarediseases.org/",
+      "institution": "NORD – National Organization for Rare Disorders",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "william_t_grant_foundation",
+      "name": "William T. Grant Foundation",
+      "url": "https://wtgrantfoundation.org/",
+      "institution": "William T. Grant Foundation",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "arnold_ventures",
+      "name": "Arnold Ventures",
+      "url": "https://www.arnoldventures.org/",
+      "institution": "Arnold Ventures",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "suleyman_kerimov_foundation",
+      "name": "Suleyman Kerimov Foundation",
+      "url": "https://kerimovfoundation.org/",
+      "institution": "Suleyman Kerimov Foundation",
+      "level": "fondacija",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "macarthur_foundation",
+      "name": "MacArthur Foundation",
+      "url": "https://www.macfound.org/",
+      "institution": "MacArthur Foundation",
+      "level": "fondacija",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "korber_stiftung",
+      "name": "Körber Stiftung",
+      "url": "https://koerber-stiftung.de/",
+      "institution": "Körber Stiftung",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "parkinson_s_foundation",
+      "name": "Parkinson's Foundation",
+      "url": "https://www.parkinson.org/",
+      "institution": "Parkinson's Foundation",
+      "level": "fondacija",
+      "oblast": "zdravlje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "vilcek_foundation",
+      "name": "Vilcek Foundation",
+      "url": "https://vilcek.org/",
+      "institution": "Vilcek Foundation",
+      "level": "fondacija",
+      "oblast": "nvo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "veolia_environment_foundation",
+      "name": "Veolia Environment Foundation",
+      "url": "https://fondation.veolia.com/en/supported-projects/submit-project",
+      "institution": "Veolia Environment Foundation",
+      "level": "fondacija",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": false,
+      "needs_manual_check": true,
+      "manual_check_reason": "HTTP 403 pri automatskoj provjeri"
+    },
+    {
+      "id": "minor_foundation_for_major_challenges",
+      "name": "Minor Foundation for Major Challenges",
+      "url": "https://minor-foundation.no/how-to-apply",
+      "institution": "Minor Foundation for Major Challenges",
+      "level": "fondacija",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "samuel_h_kress_foundation",
+      "name": "Samuel H. Kress Foundation",
+      "url": "https://kressfoundation.org/",
+      "institution": "Samuel H. Kress Foundation",
+      "level": "fondacija",
+      "oblast": "obrazovanje",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false,
+      "tls_incomplete_chain": true
+    },
+    {
+      "id": "international_women_s_media_foundation_iwmf",
+      "name": "International Women's Media Foundation (IWMF)",
+      "url": "https://www.iwmf.org/",
+      "institution": "International Women's Media Foundation (IWMF)",
+      "level": "fondacija",
+      "oblast": "mediji",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "heartefact",
+      "name": "Heartefact",
+      "url": "https://heartefact.org/",
+      "institution": "Heartefact",
+      "level": "fondacija",
+      "oblast": "nauka",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "urgent_action_fund",
+      "name": "Urgent Action Fund",
+      "url": "https://urgentactionfund.org/our-grants/",
+      "institution": "Urgent Action Fund",
+      "level": "fondacija",
+      "oblast": "nvo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "life_cinea",
+      "name": "LIFE — CINEA",
+      "url": "https://cinea.ec.europa.eu/life_en",
+      "institution": "LIFE — European Climate, Infrastructure and Environment Executive Agency",
+      "level": "EU",
+      "oblast": "okoliš",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "interreg_eu",
+      "name": "Interreg EU",
+      "url": "https://interreg.eu/",
+      "institution": "Interreg",
+      "level": "EU",
+      "oblast": "ostalo",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "eic_ec",
+      "name": "European Innovation Council (EIC)",
+      "url": "https://eic.ec.europa.eu/",
+      "institution": "Evropski savjet za inovacije (EIC) – Evropska komisija",
+      "level": "EU",
+      "oblast": "privreda",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "single_market_programme",
+      "name": "Single Market Programme",
+      "url": "https://single-market-economy.ec.europa.eu/",
+      "institution": "Single Market Programme (nasljednik COSME)",
+      "level": "EU",
+      "oblast": "privreda",
+      "domestic": false,
+      "enabled": true,
+      "needs_manual_check": false
+    },
+    {
+      "id": "ipr_bih",
+      "name": "Institut za intelektualno vlasništvo BiH",
+      "url": "https://www.ipr.gov.ba/",
+      "institution": "Institut za intelektualno vlasništvo BiH",
+      "level": "država",
+      "oblast": "privreda",
+      "domestic": true,
+      "enabled": true,
+      "needs_manual_check": false
+    }
   ]
 }

@@ -5,7 +5,7 @@ kao `pending_review`.
 
 ## Tok
 
-1. `url_monitor.py` detektuje nove i izmijenjene pozive (hash sadržaja, RSS/sitemap gdje postoji).
+1. `url_monitor.py` detektuje nove i izmijenjene pozive (hash sadržaja, RSS/sitemap gdje postoji). Lista izvora je `data/monitor_urls.json`; isključeni izvori se ne dohvaćaju.
 2. `ingest_calls.py` preuzima HTML/PDF/DOCX.
 3. Dokument se sprema lokalno ili u Supabase Storage.
 4. Tekst se vadi pdfplumberom, Gemini PDF čitanjem ako je dostupno, ili Tesseract OCR fallbackom.

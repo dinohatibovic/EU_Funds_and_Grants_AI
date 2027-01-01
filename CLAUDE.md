@@ -336,8 +336,10 @@ LOCAL_GRANTS = [
 
 ## MONITOR_URLS_LOCAL — Stranice za praćenje
 
-Jedini izvor liste URL-ova je `data/monitor_urls.json` (61 stranica, provjera
-od 31.12.2026.). Monitor je `infrastructure/scripts/url_monitor.py`.
+Jedini izvor liste URL-ova je `data/monitor_urls.json` (228 zapisa, od toga
+206 uključenih za automatsko praćenje; provjera od 01.01.2027.). Monitor je
+`infrastructure/scripts/url_monitor.py`. Isključeni izvori i pravila praćenja
+su u `docs/MONITOR_SOURCES.md`.
 
 Lokalno pokretanje:
 

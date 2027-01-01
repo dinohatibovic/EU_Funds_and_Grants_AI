@@ -18,7 +18,7 @@ jobs:
   monitor:
     name: Check grant call pages
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
       - name: Skip outside 07:00 Europe/Sarajevo
         id: gate

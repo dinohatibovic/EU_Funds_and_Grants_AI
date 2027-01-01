@@ -23,11 +23,14 @@ PAGE_URL = "https://tra.ba/category/javni-pozivi/"
 
 
 def test_monitor_urls_file_has_unique_sites():
+    from infrastructure.scripts.url_monitor import fetchable_sites
+
     config = load_monitor_config()
     ids = [site["id"] for site in config["sites"]]
-    assert len(ids) == 61
     assert len(ids) == len(set(ids))
-    assert all(site["url"].startswith("https://") for site in config["sites"])
+    enabled = fetchable_sites(config)
+    assert enabled
+    assert all(site["url"].startswith("https://") for site in enabled)
 
 
 def test_extract_calls_from_listing_fixture():
