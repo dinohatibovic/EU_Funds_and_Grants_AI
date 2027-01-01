@@ -120,28 +120,18 @@
         .eu-card {
             display: inline-flex; align-items: center; gap: 12px;
             padding: 10px 14px; border-radius: 14px;
-            border: 1px solid rgba(255,204,0,0.28);
-            background: rgba(0, 51, 153, 0.42);
+            border: 1px solid rgba(34,197,94,0.28);
+            background: rgba(7, 15, 28, 0.55);
             backdrop-filter: blur(10px);
             max-width: 340px;
         }
         .eu-flag {
-            width: 42px; height: 42px; border-radius: 50%;
-            background: #003399;
-            border: 1.5px solid rgba(255,204,0,0.9);
+            width: 42px; height: 42px; border-radius: 12px;
+            background: #14532d;
+            border: 1.5px solid rgba(34,197,94,0.7);
             display: grid; place-items: center;
-            box-shadow: 0 0 18px rgba(255,204,0,0.18);
-            flex-shrink: 0; position: relative;
-        }
-        .eu-flag::before {
-            content: "★★★★";
-            position: absolute; color: #FFCC00; font-size: 9px;
-            letter-spacing: -1px; top: 11px;
-        }
-        .eu-flag::after {
-            content: "★★★★★★";
-            position: absolute; color: #FFCC00; font-size: 8px;
-            letter-spacing: -1.5px; bottom: 10px;
+            color: #bbf7d0; font-weight: 800; font-size: 13px;
+            flex-shrink: 0;
         }
         .eu-card-text { font-size: 12px; line-height: 1.45; color: #dbe4f5; }
         .eu-card-text strong { display: block; color: #fff; font-size: 13px; margin-bottom: 2px; }
@@ -158,15 +148,6 @@
             position: relative;
             width: min(100%, 340px);
             min-height: 360px;
-        }
-        .eu-stars {
-            position: absolute;
-            top: 0;
-            right: 0;
-            width: 92px;
-            height: 92px;
-            z-index: 3;
-            filter: drop-shadow(0 0 10px rgba(255,204,0,0.25));
         }
         .map-svg {
             position: absolute;
@@ -307,39 +288,17 @@
                 <a class="btn btn-green" href="app.html?mode=demo">Pokreni FinAssistBH →</a>
                 <a class="btn btn-outline" href="#o-platformi">Saznaj više</a>
             </div>
-            <div class="eu-card" aria-label="Evropska unija">
-                <div class="eu-flag" aria-hidden="true"></div>
+            <div class="eu-card" aria-label="Provjereni javni pozivi">
+                <div class="eu-flag" aria-hidden="true">FA</div>
                 <div class="eu-card-text">
-                    <strong>Usklađeno s EU izvorima</strong>
-                    Informacije iz javnih poziva i fondova — bez izmišljenih rokova.
+                    <strong>Provjereni javni pozivi</strong>
+                    Informacije iz službenih objava — bez izmišljenih rokova.
                 </div>
             </div>
         </div>
 
         <div class="map-overlay" aria-label="Karta Bosne i Hercegovine">
             <div class="map-stack">
-                <!-- EU zvijezde gore desno -->
-                <svg class="eu-stars" viewBox="0 0 120 120" aria-hidden="true">
-                    <defs>
-                        <polygon id="euStar" points="0,-10 2.9,-3.1 10,-3.1 4.3,1.2 6.2,8.1 0,4.2 -6.2,8.1 -4.3,1.2 -10,-3.1 -2.9,-3.1"/>
-                    </defs>
-                    <circle cx="60" cy="60" r="54" fill="rgba(0,51,153,0.18)" stroke="rgba(255,204,0,0.55)" stroke-width="1.5"/>
-                    <g transform="translate(60,60)" fill="#FFCC00">
-                        <use href="#euStar" transform="rotate(0) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(30) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(60) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(90) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(120) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(150) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(180) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(210) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(240) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(270) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(300) translate(0,-38)"/>
-                        <use href="#euStar" transform="rotate(330) translate(0,-38)"/>
-                    </g>
-                </svg>
-
                 <!-- Realniji oblik BiH -->
                 <svg class="map-svg" viewBox="0 0 320 360" xmlns="http://www.w3.org/2000/svg">
                     <path
@@ -388,11 +347,6 @@
             </div>
         </div>
 
-            <div class="map-caption">
-                Više mogućnosti za<br>
-                <span>snažniju</span> Bosnu i<br>Hercegovinu
-            </div>
-        </div>
     </div>
 </section>
 

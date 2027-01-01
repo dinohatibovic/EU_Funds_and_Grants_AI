@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FinAssistBH — Pronađi EU grantove za BiH</title>
-    <meta name="description" content="AI asistent za pretragu EU fondova i grantova dostupnih u Bosni i Hercegovini">
+    <title>FinAssistBH — Pronađi poticaje i grantove u BiH</title>
+    <meta name="description" content="AI asistent za pretragu poticaja i grantova dostupnih u Bosni i Hercegovini">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -273,7 +273,78 @@
         .input-hint {
             text-align: center; font-size: 11px; color: var(--text-muted);
             margin-top: 8px; max-width: 720px; margin-left: auto; margin-right: auto;
+            line-height: 1.45;
         }
+
+        /* ============================================
+           PROFIL
+           ============================================ */
+        .profile-panel {
+            max-width: 720px;
+            margin: 12px auto 0;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px 14px;
+        }
+        .profile-panel[hidden] { display: none !important; }
+        .profile-panel h2 {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 10px;
+        }
+        .profile-form {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+            gap: 8px;
+            align-items: end;
+        }
+        .profile-field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            min-width: 0;
+        }
+        .profile-field span {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-soft);
+        }
+        .profile-field input {
+            width: 100%;
+            border: 1.5px solid var(--border);
+            background: var(--surface);
+            border-radius: 10px;
+            padding: 9px 12px;
+            font-size: 13px;
+            font-family: var(--font);
+            color: var(--text);
+            outline: none;
+        }
+        .profile-field input:focus {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 3px rgba(45, 111, 212, 0.1);
+        }
+        .profile-save {
+            border: none;
+            border-radius: 10px;
+            background: var(--primary);
+            color: white;
+            font-family: var(--font);
+            font-size: 13px;
+            font-weight: 600;
+            padding: 10px 14px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .profile-save:hover { background: var(--primary-light); }
+        .profile-status {
+            grid-column: 1 / -1;
+            font-size: 12px;
+            color: var(--success);
+        }
+        .profile-status[hidden] { display: none; }
 
 
         /* ============================================
@@ -416,12 +487,24 @@
             .welcome h2  { font-size: 19px; }
             .welcome p   { font-size: 13px; }
             .suggestions { gap: 6px; }
-            .suggestion-btn { font-size: 12px; padding: 8px 12px; }
+            .suggestion-btn { font-size: 12px; padding: 8px 12px; max-width: 100%; }
             .message     { max-width: 100%; }
             .msg-avatar  { width: 28px; height: 28px; font-size: 12px; }
             .msg-bubble  { padding: 10px 14px; font-size: 13px; }
             .grant-card  { padding: 10px 12px; }
             .header-subtitle { display: none; }
+            .header { flex-wrap: wrap; gap: 8px; }
+            .header-status { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+            .profile-form { grid-template-columns: 1fr; }
+            .profile-save { width: 100%; }
+            .input-hint { font-size: 10px; }
+        }
+
+        @media (max-width: 420px) {
+            .welcome { padding: 24px 8px; }
+            .welcome h2 { font-size: 18px; }
+            .header-status { width: 100%; justify-content: space-between; }
+            #statusText { white-space: nowrap; }
         }
 
         @media print {
@@ -432,32 +515,19 @@
 
 <style id="finassist-logout-style">
   .finassist-logout-btn {
-    position: fixed;
-    top: 68px;
-    right: 16px;
-    z-index: 9999;
     border: 1px solid #dbe3f0;
     background: #ffffff;
     color: #0f3f91;
     border-radius: 999px;
-    padding: 8px 12px;
-    font-size: 13px;
+    padding: 6px 10px;
+    font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 6px 18px rgba(15, 63, 145, 0.14);
     cursor: pointer;
+    white-space: nowrap;
   }
 
   .finassist-logout-btn:hover {
     background: #f3f7ff;
-  }
-
-  @media (max-width: 640px) {
-    .finassist-logout-btn {
-      top: 64px;
-      right: 10px;
-      padding: 7px 10px;
-      font-size: 12px;
-    }
   }
 </style>
 
@@ -467,10 +537,10 @@
     <!-- ========== HEADER ========== -->
     <header class="header" role="banner">
         <div class="header-brand">
-            <div class="header-logo" aria-hidden="true">EU</div>
+            <div class="header-logo" aria-hidden="true">FA</div>
             <div>
                 <div class="header-title">FinAssistBH</div>
-                <div class="header-subtitle">AI pretraga EU fondova za BiH</div>
+                <div class="header-subtitle">AI pretraga poticaja i grantova u BiH</div>
             </div>
         </div>
         <div class="header-status" role="status" aria-live="polite" aria-label="Status servera">
@@ -487,8 +557,8 @@
     <!-- ========== CHAT AREA ========== -->
     <main class="chat-area" id="chatArea" role="main" aria-label="Razgovor sa asistentom">
         <div class="welcome" id="welcomeScreen">
-            <div class="welcome-icon" aria-hidden="true">🇪🇺</div>
-            <h2>Pronađite EU fondove za vaš projekat</h2>
+            <div class="welcome-icon" aria-hidden="true">FA</div>
+            <h2>Pronađite poticaje i grantove za vaš projekat</h2>
             <p>
                 Opišite svoj projekat ili potrebu, a ja ću pretražiti samo
                 potvrđene otvorene pozive. Zastarjeli, zatvoreni i
@@ -499,13 +569,10 @@
                 uslovi se ne prikazuju bez službenog izvora i ljudske provjere.
                 Pokušajte kasnije ili pratite službene stranice institucija.
             </div>
-            <div class="suggestions" role="list" aria-label="Prijedlozi pitanja">
-                <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">Poticaji za poljoprivredu u BiH</button>
-                <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">EU fondovi za male vrtiće i obrt</button>
-                <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">Solarna energija — subvencije</button>
-                <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">Grantovi za startupe i digitalizaciju</button>
-                <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">IPA III sredstva za civilno društvo</button>
-                <button class="suggestion-btn" role="listitem" onclick="askSuggestion(this)">EU4AGRI — kako aplicirati?</button>
+            <div class="suggestions" id="suggestionList" role="list" aria-label="Prijedlozi pitanja">
+                <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Koji pozivi su trenutno otvoreni?</button>
+                <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Poticaji za male firme u Tešnju i ZDK</button>
+                <button class="suggestion-btn" type="button" role="listitem" onclick="askSuggestion(this)">Ko može aplicirati na trenutno otvorene pozive?</button>
             </div>
         </div>
     </main>
@@ -542,12 +609,25 @@
             FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti. Iznos, rok i uslovi prikazuju se samo uz službeni izvor i ljudsku potvrdu. EU sadržaj: CC BY 4.0.
             <a href="admin.html">Admin pregled</a>
         </div>
-        <form id="profileForm" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-            <input id="profileActivity" placeholder="Djelatnost" aria-label="Djelatnost">
-            <input id="profileMunicipality" placeholder="Općina" aria-label="Općina">
-            <input id="profileSize" placeholder="Veličina firme" aria-label="Veličina firme">
-            <button type="submit">Sačuvaj profil</button>
-        </form>
+        <section class="profile-panel" id="profilePanel" hidden>
+            <h2>Moj profil</h2>
+            <form id="profileForm" class="profile-form">
+                <label class="profile-field">
+                    <span>Djelatnost</span>
+                    <input id="profileActivity" placeholder="npr. digitalizacija" aria-label="Djelatnost">
+                </label>
+                <label class="profile-field">
+                    <span>Općina</span>
+                    <input id="profileMunicipality" placeholder="npr. Tešanj" aria-label="Općina">
+                </label>
+                <label class="profile-field">
+                    <span>Veličina firme</span>
+                    <input id="profileSize" placeholder="npr. malo" aria-label="Veličina firme">
+                </label>
+                <button type="submit" class="profile-save">Sačuvaj profil</button>
+                <p class="profile-status" id="profileStatus" hidden></p>
+            </form>
+        </section>
     </div>
 
 
@@ -1136,7 +1216,7 @@
             div.setAttribute('role', 'article');
             div.setAttribute('aria-label', 'Odgovor asistenta');
             div.innerHTML = `
-                <div class="msg-avatar" aria-hidden="true">EU</div>
+                <div class="msg-avatar" aria-hidden="true">FA</div>
                 <div class="msg-content">
                     <div class="msg-bubble">${html}</div>
                     <div class="msg-time">${time}</div>
@@ -1154,7 +1234,7 @@
             div.id = id;
             div.setAttribute('aria-live', 'polite');
             div.innerHTML = `
-                <div class="msg-avatar" aria-hidden="true">EU</div>
+                <div class="msg-avatar" aria-hidden="true">FA</div>
                 <div class="msg-content">
                     <div class="msg-bubble">
                         <div class="typing-dots" aria-hidden="true">
@@ -1179,7 +1259,7 @@
             div.className = 'message bot';
             div.setAttribute('role', 'alert');
             div.innerHTML = `
-                <div class="msg-avatar" aria-hidden="true">EU</div>
+                <div class="msg-avatar" aria-hidden="true">FA</div>
                 <div class="msg-content">
                     <div class="msg-bubble error-bubble">
                         <div class="error-text">${escapeHtml(mainText)}</div>
@@ -1286,26 +1366,113 @@
             trapGrantModalFocus(event);
         });
 
+        const FALLBACK_SUGGESTIONS = [
+            'Koji pozivi su trenutno otvoreni?',
+            'Poticaji za male firme u Tešnju i ZDK',
+            'Ko može aplicirati na trenutno otvorene pozive?',
+        ];
+
+        function extractPlaceName(grant) {
+            const category = String((grant && grant.category) || '');
+            const paren = category.match(/\(([^)]+)\)/);
+            if (paren && paren[1].trim()) {
+                return paren[1].trim();
+            }
+
+            const combined = `${category} ${String((grant && grant.title) || '')}`;
+            if (/tešanj|tesanj/i.test(combined)) {
+                return 'Tešanj';
+            }
+            if (/\bzdk\b|zeničko-dobojski|zenicko-dobojski/i.test(combined)) {
+                return 'ZDK';
+            }
+            return '';
+        }
+
+        function buildSuggestionQuestions(grants) {
+            const questions = [];
+            const seen = new Set();
+
+            function add(text) {
+                const value = String(text || '').trim();
+                if (!value || seen.has(value) || questions.length >= 6) {
+                    return;
+                }
+                seen.add(value);
+                questions.push(value);
+            }
+
+            const list = Array.isArray(grants) ? grants : [];
+            list.forEach((grant) => {
+                const title = String((grant && grant.title) || '').trim();
+                if (!title) {
+                    return;
+                }
+                add(`${title} — ko može aplicirati?`);
+                const place = extractPlaceName(grant);
+                if (place === 'ZDK') {
+                    add('Poticaji u ZDK');
+                } else if (place) {
+                    add(`Poticaji u općini ${place}`);
+                }
+                add(`${title} — kako aplicirati?`);
+            });
+
+            if (questions.length < 3) {
+                FALLBACK_SUGGESTIONS.forEach(add);
+            }
+
+            return questions.slice(0, 6);
+        }
+
+        function renderSuggestionChips(questions) {
+            const container = document.getElementById('suggestionList');
+            if (!container) {
+                return;
+            }
+
+            container.replaceChildren();
+            const items = Array.isArray(questions) && questions.length
+                ? questions
+                : FALLBACK_SUGGESTIONS;
+
+            items.slice(0, 6).forEach((question) => {
+                const button = document.createElement('button');
+                button.className = 'suggestion-btn';
+                button.type = 'button';
+                button.setAttribute('role', 'listitem');
+                button.textContent = String(question || '');
+                button.addEventListener('click', () => askSuggestion(button));
+                container.appendChild(button);
+            });
+        }
+
         async function refreshOpenCallsNotice() {
             const notice = document.getElementById('noOpenCallsNotice');
-            if (!notice) return;
 
             try {
                 const controller = new AbortController();
                 const timeoutId = setTimeout(() => controller.abort(), 15000);
                 const response = await fetch(
-                    `${API_BASE}/grants?page=1&page_size=1`,
+                    `${API_BASE}/grants?page=1&page_size=20`,
                     { signal: controller.signal }
                 );
                 clearTimeout(timeoutId);
 
-                if (!response.ok) return;
+                if (!response.ok) {
+                    throw new Error('Lista poziva nije dostupna');
+                }
 
                 const data = await response.json();
-                const total = Number(data.total || 0);
-                notice.classList.toggle('visible', total === 0);
+                const grants = Array.isArray(data.grants) ? data.grants : [];
+                const total = Number(data.total || grants.length || 0);
+                if (notice) {
+                    notice.classList.toggle('visible', total === 0);
+                }
+                renderSuggestionChips(buildSuggestionQuestions(grants));
             } catch (_error) {
-                // Ako lista nije dostupna, ostavi zadani uvod bez lažnog praznog stanja.
+                // Ako lista nije dostupna, ostavi zadani uvod i neutralne prijedloge.
+                renderSuggestionChips(FALLBACK_SUGGESTIONS);
             }
         }
 
@@ -1352,7 +1519,12 @@
     button.setAttribute("aria-label", "Odjavi se iz FinAssistBH");
     button.addEventListener("click", clearFinAssistSession);
 
-    document.body.appendChild(button);
+    var headerStatus = document.querySelector(".header-status");
+    if (headerStatus) {
+      headerStatus.appendChild(button);
+    } else {
+      document.body.appendChild(button);
+    }
   }
 
   function ensureLogoutButton() {
@@ -1381,12 +1553,15 @@
 
 (function setupClientProfile() {
   const form = document.getElementById('profileForm');
+  const panel = document.getElementById('profilePanel');
   if (!form) return;
   const token = localStorage.getItem('finassist_token');
   if (!token) {
     form.hidden = true;
+    if (panel) panel.hidden = true;
     return;
   }
+  if (panel) panel.hidden = false;
   const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
   fetch(API_BASE + '/profile', { headers }).then((response) => response.ok ? response.json() : null).then((profile) => {
     if (!profile) return;
@@ -1396,15 +1571,29 @@
   }).catch(() => {});
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    await fetch(API_BASE + '/profile', {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({
-        activity: document.getElementById('profileActivity').value,
-        municipality: document.getElementById('profileMunicipality').value,
-        company_size: document.getElementById('profileSize').value,
-      }),
-    });
+    const status = document.getElementById('profileStatus');
+    try {
+      const response = await fetch(API_BASE + '/profile', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({
+          activity: document.getElementById('profileActivity').value,
+          municipality: document.getElementById('profileMunicipality').value,
+          company_size: document.getElementById('profileSize').value,
+        }),
+      });
+      if (status) {
+        status.hidden = false;
+        status.textContent = response.ok
+          ? 'Profil je sačuvan.'
+          : 'Profil nije sačuvan. Pokušajte ponovo.';
+      }
+    } catch (_error) {
+      if (status) {
+        status.hidden = false;
+        status.textContent = 'Profil nije sačuvan. Pokušajte ponovo.';
+      }
+    }
   });
 })();
 </script>
