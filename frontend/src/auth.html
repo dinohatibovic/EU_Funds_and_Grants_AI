@@ -203,7 +203,7 @@ function log(msg, type = 'info') {
 
     // Konzola
     const consoleFn = type === 'err' ? console.error : type === 'warn' ? console.warn : console.log;
-    consoleFn(`[FinAssist \( {ts}] [ \){type.toUpperCase()}] ${msg}`);
+    consoleFn(`[FinAssist ${ts}] [${type.toUpperCase()}] ${msg}`);
 
     // UI panel
     const line = document.createElement('div');
@@ -263,10 +263,24 @@ function stopLoading() {
 // =============================================================
 // SESSION
 // =============================================================
+const ALLOWED_NEXT_PAGES = ['admin.html', 'app.html'];
+
+function safeNextPage(nextValue) {
+    if (typeof nextValue !== 'string') return 'app.html';
+    if (ALLOWED_NEXT_PAGES.includes(nextValue)) return nextValue;
+    return 'app.html';
+}
+
+function postAuthRedirect() {
+    const nextValue = new URLSearchParams(window.location.search).get('next');
+    if (!nextValue) return 'app.html';
+    return safeNextPage(nextValue);
+}
+
 const existingToken = localStorage.getItem('finassist_token');
 if (existingToken) {
     console.log('[FinAssist] Token pronađen — preusmjeravam na dashboard');
-    window.location.href = 'app.html';
+    window.location.href = postAuthRedirect();
 }
 
 // =============================================================
@@ -305,7 +319,7 @@ function hideMessage() {
 // AUTH FETCH — sa timeoutom i logovanjem
 // =============================================================
 async function authFetch(endpoint, body) {
-    const url = `\( {API_BASE} \){endpoint}`;
+    const url = `${API_BASE}${endpoint}`;
     log(`POST ${url}`, 'info');
     log(`Payload: ${JSON.stringify({ email: body.email, password: '***' })}`, 'info');
 
@@ -344,7 +358,7 @@ async function authFetch(endpoint, body) {
         const ms = Date.now() - t0;
 
         if (err.name === 'AbortError') {
-            log(`Timeout nakon \( {ms}ms ( \){Math.round(ms/1000)}s)`, 'err');
+            log(`Timeout nakon ${ms}ms (${Math.round(ms/1000)}s)`, 'err');
             throw new Error(IS_LOCAL
                 ? 'Backend ne odgovara. Provjeri da li je pokrenut na portu 8000.'
                 : `Server nije odgovorio za ${Math.round(ms/1000)}s. Pokušaj ponovo.`
@@ -396,7 +410,7 @@ async function handleLogin(e) {
         log('Prijava uspješna — preusmjeravam...', 'ok');
         stopLoading();
         showMessage('Uspješna prijava! Preusmjeravanje...', 'success');
-        setTimeout(() => window.location.href = 'app.html', 700);
+        setTimeout(() => window.location.href = postAuthRedirect(), 700);
 
     } catch (err) {
         log(`Prijava neuspješna: ${err.message}`, 'err');
@@ -443,7 +457,7 @@ async function handleRegister(e) {
         log('Registracija uspješna — preusmjeravam...', 'ok');
         stopLoading();
         showMessage('Dobrodošli! Preusmjeravanje na dashboard...', 'success');
-        setTimeout(() => window.location.href = 'app.html', 800);
+        setTimeout(() => window.location.href = postAuthRedirect(), 800);
 
     } catch (err) {
         log(`Registracija neuspješna: ${err.message}`, 'err');
