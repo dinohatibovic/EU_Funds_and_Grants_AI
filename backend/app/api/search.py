@@ -28,6 +28,7 @@ from backend.app.core.rate_limit import (
 )
 from backend.app.core.security import get_current_admin, get_current_user
 from backend.app.services import ai as ai_services
+from backend.app.services.catalog import overlay_live_catalog_metadata
 
 logger = logging.getLogger("eu_grants_api")
 
@@ -848,6 +849,7 @@ async def search_endpoint(request: SearchRequest, current_user: str = Depends(ge
 
         raw_documents = search_results.get("documents", [[]])[0] if search_results else []
         raw_metadatas = search_results.get("metadatas", [[]])[0] if search_results else []
+        raw_metadatas = overlay_live_catalog_metadata(raw_metadatas)
         raw_documents, raw_metadatas = filter_visible_search_hits(
             raw_documents,
             raw_metadatas,
@@ -912,6 +914,7 @@ async def _execute_ai_answer(
 
         raw_metadatas = search_results.get("metadatas", [[]])[0]
         raw_documents = search_results.get("documents", [[]])[0]
+        raw_metadatas = overlay_live_catalog_metadata(raw_metadatas)
         raw_documents, raw_metadatas = filter_visible_search_hits(
             raw_documents,
             raw_metadatas,
