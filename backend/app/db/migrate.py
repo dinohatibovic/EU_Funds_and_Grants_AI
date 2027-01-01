@@ -21,6 +21,7 @@ MIGRATION_PROFILES = "002_profiles_notifications"
 MIGRATION_AI_USAGE = "003_ai_daily_usage"
 MIGRATION_CALENDAR_PUSH = "004_calendar_push"
 MIGRATION_HARVEST_QUEUE = "005_harvest_queue"
+MIGRATION_HARVEST_RLS = "006_harvest_rls"
 
 
 def _is_postgres() -> bool:
@@ -368,6 +369,14 @@ def migrate_catalog() -> None:
         else:
             logger.info("Catalog migration %s already applied.", MIGRATION_HARVEST_QUEUE)
 
+        rls_applied = _migration_applied(conn, cursor_factory, MIGRATION_HARVEST_RLS)
+        _enable_harvest_rls(conn, cursor_factory)
+        if not rls_applied:
+            _mark_applied(conn, cursor_factory, MIGRATION_HARVEST_RLS)
+            logger.info("Catalog migration %s applied.", MIGRATION_HARVEST_RLS)
+        else:
+            logger.info("Catalog migration %s already applied.", MIGRATION_HARVEST_RLS)
+
 
 def _create_profile_tables(conn, cursor_factory) -> None:
     if _is_postgres():
@@ -592,3 +601,21 @@ def _create_harvest_tables(conn, cursor_factory) -> None:
     ]
     for statement in statements:
         db_exec(conn, cursor_factory, statement)
+    _enable_harvest_rls(conn, cursor_factory)
+
+
+def _enable_harvest_rls(conn, cursor_factory) -> None:
+    """Hide harvest tables from anon/authenticated PostgREST roles.
+
+    The API connects with DATABASE_URL as the table owner (postgres).
+    PostgreSQL owners bypass RLS unless FORCE ROW LEVEL SECURITY is set,
+    so no policies are required for backend access.
+    """
+    if not _is_postgres():
+        return
+    for table in ("harvest_queue", "job_runs"):
+        db_exec(
+            conn,
+            cursor_factory,
+            f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY",
+        )

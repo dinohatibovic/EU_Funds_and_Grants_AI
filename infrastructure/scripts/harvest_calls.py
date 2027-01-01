@@ -21,8 +21,6 @@ from ai_core.ingestion.sedia_drafts import drafts_from_sedia_records
 from ai_core.ingestion.title_dedup import find_duplicate_call
 from ai_core.rag_pipeline.grant_visibility import parse_deadline
 from backend.app.db.migrate import migrate_catalog
-from backend.app.integrations.sedia.client import SediaClient
-from backend.app.integrations.sedia.fetcher import fetch_sedia_pages
 from backend.app.services.draft_store import insert_draft_call, list_calls_for_dedup
 from backend.app.services.harvest_store import (
     mark_queue_done,
@@ -181,6 +179,10 @@ def _insert_extracted_draft(
 
 
 async def _fetch_sedia_records(max_pages: int = 3) -> list[dict[str, Any]]:
+    # Lazy import: harvest without SEDIA must start even if httpx is missing.
+    from backend.app.integrations.sedia.client import SediaClient
+    from backend.app.integrations.sedia.fetcher import fetch_sedia_pages
+
     async with SediaClient() as client:
         async def _sleep(seconds: float) -> None:
             await asyncio.sleep(seconds)

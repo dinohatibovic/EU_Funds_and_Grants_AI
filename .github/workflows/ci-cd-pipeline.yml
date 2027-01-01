@@ -54,6 +54,17 @@ jobs:
       - name: Validate benchmark shell syntax
         run: bash -n tests/benchmarks/run_search_benchmark.sh
 
+      - name: Smoke-run harvest scripts with workflow dependencies only
+        run: |
+          python -m venv /tmp/workflow-deps
+          /tmp/workflow-deps/bin/python -m pip install --upgrade pip
+          /tmp/workflow-deps/bin/python -m pip install -r requirements.txt -c constraints.txt
+          PYTHONPATH=. /tmp/workflow-deps/bin/python -c "import infrastructure.scripts.harvest_calls, infrastructure.scripts.draft_calls"
+          PYTHONPATH=. /tmp/workflow-deps/bin/python infrastructure/scripts/harvest_calls.py --help
+          PYTHONPATH=. /tmp/workflow-deps/bin/python infrastructure/scripts/draft_calls.py --help
+          env -u DATABASE_URL -u GEMINI_API_KEY PYTHONPATH=. /tmp/workflow-deps/bin/python infrastructure/scripts/harvest_calls.py --max-listings 1 --require-secrets
+          env -u DATABASE_URL -u GEMINI_API_KEY PYTHONPATH=. /tmp/workflow-deps/bin/python -c "from backend.app.integrations.sedia.client import SediaClient; print('sedia-ok')"
+
       - name: Detect whitespace errors
         env:
           EVENT_NAME: ${{ github.event_name }}
