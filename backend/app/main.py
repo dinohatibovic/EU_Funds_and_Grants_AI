@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from backend.app.api import admin, auth, grants, search, system, webhooks
+from backend.app.api import admin, auth, calendar, grants, notifications, search, system, webhooks
 from backend.app.core import config, rate_limit
 from backend.app.core.database import init_user_db
 from backend.app.db.migrate import migrate_catalog
@@ -125,7 +125,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=config.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization"],
 )
 
@@ -134,7 +134,7 @@ app.add_middleware(
 async def rate_limit_middleware(request: Request, call_next):
     """Globalni rate limiter po IP adresi."""
     # Preskači health check da Render ne dobije 429
-    if request.url.path in ("/health", "/"):
+    if request.url.path in ("/health", "/") or request.url.path.startswith("/calendar/"):
         return await call_next(request)
     ip = request.client.host if request.client else "unknown"
     if not rate_limit._check_rate_limit(ip):
@@ -155,6 +155,8 @@ app.include_router(grants.router)
 app.include_router(auth.router)
 app.include_router(webhooks.router)
 app.include_router(admin.router)
+app.include_router(calendar.router)
+app.include_router(notifications.router)
 
 
 # --- INICIJALIZACIJA PRI STARTU ---

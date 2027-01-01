@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Otvoreni pozivi — FinAssistBH</title>
     <meta name="description" content="Pregledajte potvrđene otvorene pozive za poticaje i grantove u Bosni i Hercegovini, uz rok i službeni izvor.">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#002395">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FinAssistBH">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -214,6 +219,25 @@
             border-top: 1px solid var(--border); font-size: 13px; color: var(--text-soft); line-height: 1.55;
         }
         .call-details.open { display: block; }
+        .calendar-wrap { position: relative; }
+        .calendar-btn, .push-btn {
+            width: 100%; border: 1px solid var(--border); background: var(--surface);
+            color: var(--navy); border-radius: 12px; padding: 9px 10px;
+            font-weight: 700; font-size: 13px; cursor: pointer;
+        }
+        .calendar-btn:hover, .push-btn:hover { background: var(--primary-soft); }
+        .calendar-menu {
+            display: none; position: absolute; right: 0; left: 0; top: calc(100% + 4px);
+            z-index: 5; background: var(--surface); border: 1px solid var(--border);
+            border-radius: 10px; overflow: hidden; box-shadow: var(--shadow);
+        }
+        .calendar-menu.open { display: block; }
+        .calendar-menu a {
+            display: block; padding: 8px 10px; text-decoration: none; font-size: 13px;
+        }
+        .calendar-menu a:hover { background: var(--primary-soft); }
+        .push-note { font-size: 12px; color: var(--text-soft); line-height: 1.45; }
+        .saved-filter { margin-top: 8px; }
 
         .empty-state {
             background: var(--surface); border: 1px dashed var(--border);
@@ -292,6 +316,14 @@
                 <div class="filter-list" id="sectorFilters"></div>
             </div>
             <div class="filter-group">
+                <h3>Moji pozivi</h3>
+                <label class="check-row saved-filter">
+                    <input type="checkbox" id="savedOnlyFilter">
+                    Samo sačuvani
+                </label>
+                <p class="filter-help">Prijavljeni korisnici čuvaju omiljene pozive na nalogu; ostali u pregledniku. Na kartici poziva koristite Dodaj u kalendar.</p>
+            </div>
+            <div class="filter-group">
                 <h3>Rok</h3>
                 <label class="check-row">
                     <input type="checkbox" id="closingSoonFilter">
@@ -317,6 +349,7 @@
                 </div>
                 <div class="toolbar-actions">
                     <button class="tool-btn" type="button" id="exportBtn">Izvezi u Excel/CSV</button>
+                    <button class="tool-btn push-btn" type="button" id="enablePushBtn">Uključi obavijesti na ovom uređaju</button>
                     <label>
                         <span class="sr-only">Sortiraj</span>
                         <select class="sort-select" id="sortSelect">
@@ -333,6 +366,8 @@
             </div>
 
             <div class="status-banner" id="statusBanner" role="status"></div>
+            <p class="push-note" id="pushStatus" hidden></p>
+            <p class="push-note">Na iPhoneu obavijesti rade od iOS 16.4 i samo ako dodate FinAssistBH na početni ekran.</p>
             <div class="call-list" id="callList"></div>
         </main>
     </div>
@@ -343,6 +378,8 @@
         Uvijek provjerite uslove na stranici izdavača poziva. EU sadržaj: CC BY 4.0.
     </footer>
 
+    <script src="calendar.js"></script>
+    <script src="push.js"></script>
     <script>
         const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
         const API_BASE = IS_LOCAL
@@ -567,7 +604,8 @@
                 audience: 'svi',
                 sector: 'svi',
                 closingSoon: false,
-                newOnly: false
+                newOnly: false,
+                savedOnly: false
             };
         }
 
@@ -586,6 +624,9 @@
                 return false;
             }
             if (active.newOnly && !isNewCall(grant, todayIso, NEW_WINDOW_DAYS)) {
+                return false;
+            }
+            if (active.savedOnly && !(active.savedIds || []).includes(String(grant.id || ''))) {
                 return false;
             }
             return true;
@@ -699,6 +740,53 @@
             localStorage.setItem(SAVED_KEY, JSON.stringify(state.saved));
         }
 
+        function authToken() {
+            return localStorage.getItem('finassist_token');
+        }
+
+        async function syncSavedCallsFromServer() {
+            const token = authToken();
+            if (!token) {
+                return;
+            }
+            try {
+                const localIds = loadSaved();
+                const response = await fetch(`${API_BASE}/me/saved-calls`, {
+                    method: 'PUT',
+                    headers: {
+                        Authorization: 'Bearer ' + token,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ ids: localIds, merge: true })
+                });
+                if (!response.ok) {
+                    return;
+                }
+                const data = await response.json();
+                if (Array.isArray(data.ids)) {
+                    state.saved = data.ids.map(String);
+                    persistSaved();
+                }
+            } catch (_error) {
+                // Lokalni fallback ostaje ako server nije dostupan.
+            }
+        }
+
+        async function persistSavedRemote(grantId, saved) {
+            const token = authToken();
+            if (!token || !grantId) {
+                return;
+            }
+            try {
+                await fetch(`${API_BASE}/me/saved-calls/${encodeURIComponent(grantId)}`, {
+                    method: saved ? 'PUT' : 'DELETE',
+                    headers: { Authorization: 'Bearer ' + token }
+                });
+            } catch (_error) {
+                // Lokalni zapis ostaje ako sinhronizacija ne uspije.
+            }
+        }
+
         function setBanner(message, isError) {
             const banner = document.getElementById('statusBanner');
             banner.textContent = message || '';
@@ -756,19 +844,25 @@
         function visibleGrants() {
             const today = todayIsoDate();
             return sortGrants(
-                state.grants.filter((grant) => matchesFilters(grant, state.filters, today)),
+                state.grants.filter((grant) => matchesFilters(
+                    grant,
+                    Object.assign({}, state.filters, { savedIds: state.saved }),
+                    today
+                )),
                 state.sortKey
             );
         }
 
         function toggleSaved(grantId) {
             if (!grantId) return;
-            if (state.saved.includes(grantId)) {
+            const currentlySaved = state.saved.includes(grantId);
+            if (currentlySaved) {
                 state.saved = state.saved.filter((id) => id !== grantId);
             } else {
                 state.saved = state.saved.concat(grantId);
             }
             persistSaved();
+            persistSavedRemote(grantId, !currentlySaved);
             renderAll();
         }
 
@@ -906,7 +1000,13 @@
                 menuBtn.addEventListener('click', () => menu.classList.toggle('open'));
 
                 tools.append(fav, menuBtn);
+                const calendarControl = window.FinAssistCalendar
+                    ? window.FinAssistCalendar.buildCalendarControl(grant, API_BASE)
+                    : null;
                 side.append(daysBox, open, tools, menu);
+                if (calendarControl && calendarControl.childNodes.length) {
+                    side.appendChild(calendarControl);
+                }
                 card.append(main, side);
                 list.appendChild(card);
             });
@@ -919,6 +1019,7 @@
                 grants.length === 1 ? '1 rezultat' : `${grants.length} rezultata`;
             document.getElementById('closingSoonFilter').checked = state.filters.closingSoon;
             document.getElementById('newOnlyFilter').checked = state.filters.newOnly;
+            document.getElementById('savedOnlyFilter').checked = state.filters.savedOnly;
             document.getElementById('sortSelect').value = state.sortKey;
             document.getElementById('listViewBtn').setAttribute('aria-pressed', String(state.view === 'list'));
             document.getElementById('gridViewBtn').setAttribute('aria-pressed', String(state.view === 'grid'));
@@ -993,6 +1094,10 @@
             state.filters.newOnly = event.target.checked;
             renderAll();
         });
+        document.getElementById('savedOnlyFilter').addEventListener('change', (event) => {
+            state.filters.savedOnly = event.target.checked;
+            renderAll();
+        });
         document.getElementById('sortSelect').addEventListener('change', (event) => {
             state.sortKey = event.target.value;
             renderAll();
@@ -1012,7 +1117,15 @@
         document.getElementById('closeFilters').addEventListener('click', closeDrawer);
         document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
 
+        if (window.FinAssistPush) {
+            window.FinAssistPush.bindPushButton(
+                document.getElementById('enablePushBtn'),
+                document.getElementById('pushStatus')
+            );
+        }
+
         setBanner('Učitavam potvrđene otvorene pozive...');
+        syncSavedCallsFromServer().finally(() => {});
         loadAllGrants()
             .then((grants) => {
                 state.grants = grants;

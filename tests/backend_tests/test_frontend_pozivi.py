@@ -73,6 +73,11 @@ def test_pozivi_page_keeps_fa_branding_and_public_catalog():
     assert "Ističe uskoro" in source
     assert "Poništi" in source
     assert "finassist_saved_calls" in source
+    assert "Dodaj u kalendar" in source
+    assert "calendar.js" in source
+    assert "Uključi obavijesti na ovom uređaju" in source
+    assert "manifest.webmanifest" in source
+    assert "/me/saved-calls" in source
     assert 'id="openFilters"' in source
     assert 'id="closeFilters"' in source
     assert "pozivi.html" in index

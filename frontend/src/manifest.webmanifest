@@ -1,0 +1,25 @@
+{
+  "name": "FinAssistBH",
+  "short_name": "FinAssistBH",
+  "description": "Poticaji i grantovi u BiH. FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti.",
+  "start_url": "./pozivi.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071433",
+  "theme_color": "#002395",
+  "lang": "bs",
+  "icons": [
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FinAssistBH — Pronađi poticaje i grantove u BiH</title>
     <meta name="description" content="AI asistent za pretragu poticaja i grantova dostupnih u Bosni i Hercegovini">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#1a4b8c">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="FinAssistBH">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -369,6 +374,44 @@
             color: var(--success);
         }
         .profile-status[hidden] { display: none; }
+        .profile-extra {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .profile-extra h3 { font-size: 13px; }
+        .channel-row {
+            display: flex; align-items: center; gap: 8px;
+            font-size: 13px; color: var(--text);
+        }
+        .calendar-feed-box, .calendar-help {
+            font-size: 12px; color: var(--text-soft); line-height: 1.5;
+        }
+        .calendar-feed-box input {
+            width: 100%; margin-top: 4px; border: 1px solid var(--border);
+            border-radius: 8px; padding: 8px; font-size: 12px;
+        }
+        .profile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+        .calendar-wrap { position: relative; display: inline-flex; }
+        .calendar-btn {
+            display: inline-flex; align-items: center; justify-content: center;
+            padding: 7px 10px; border-radius: 8px; border: 1px solid var(--border);
+            background: var(--surface); color: var(--primary); font-size: 12px;
+            font-weight: 600; cursor: pointer; font-family: var(--font);
+        }
+        .calendar-menu {
+            display: none; position: absolute; left: 0; top: calc(100% + 4px);
+            z-index: 20; min-width: 170px; background: var(--surface);
+            border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+            box-shadow: var(--shadow-md);
+        }
+        .calendar-menu.open { display: block; }
+        .calendar-menu a {
+            display: block; padding: 8px 10px; text-decoration: none;
+            color: var(--text); font-size: 12px;
+        }
+        .calendar-menu a:hover { background: var(--primary-soft); }
 
 
         /* ============================================
@@ -686,6 +729,43 @@
                 <button type="submit" class="profile-save">Sačuvaj profil</button>
                 <p class="profile-status" id="profileStatus" hidden></p>
             </form>
+            <div class="profile-extra" id="profileNotifyBox">
+                <h3>Obavijesti</h3>
+                <label class="channel-row"><input type="checkbox" id="notifyEmailNew" checked> Email o novim odobrenim pozivima</label>
+                <label class="channel-row"><input type="checkbox" id="notifyEmailDeadlines" checked> Email podsjetnik 7 i 2 dana prije roka</label>
+                <label class="channel-row"><input type="checkbox" id="notifyPushNew" checked> Push o novim pozivima za moj sektor ili sačuvane pozive</label>
+                <label class="channel-row"><input type="checkbox" id="notifyPushDeadlines" checked> Push 7 i 2 dana prije roka sačuvanih poziva</label>
+                <label class="channel-row"><input type="checkbox" id="notifyCalendar" checked> Uključi pozive u lični kalendar</label>
+                <div class="profile-actions">
+                    <button type="button" class="profile-save" id="saveNotifyBtn">Sačuvaj kanale</button>
+                    <button type="button" class="profile-save" id="enablePushBtn">Uključi obavijesti na ovom uređaju</button>
+                </div>
+                <p class="calendar-help">Na iPhoneu obavijesti rade od iOS 16.4 i samo ako dodate FinAssistBH na početni ekran (Dijeli → Dodaj na početni ekran).</p>
+                <p class="profile-status" id="pushStatus" hidden></p>
+                <h3>Lični kalendar</h3>
+                <p class="calendar-help">
+                    Na karticama poziva koristite Dodaj u kalendar. Pretplata se sama ažurira sa sačuvanim pozivima i otvorenim pozivima koji odgovaraju djelatnosti i općini.
+                    Kalendarske aplikacije slabo podržavaju zadatke, pa se rokovi šalju kao cjelodnevni događaji s nazivom i preostalim danima.
+                </p>
+                <div class="calendar-feed-box">
+                    <label>HTTPS link
+                        <input id="calendarHttpsUrl" readonly>
+                    </label>
+                    <label>webcal link
+                        <input id="calendarWebcalUrl" readonly>
+                    </label>
+                </div>
+                <div class="profile-actions">
+                    <button type="button" class="profile-save" id="rotateCalendarBtn">Novi kalendarski link</button>
+                    <button type="button" class="profile-save" id="revokeCalendarBtn">Isključi pretplatu</button>
+                </div>
+                <div class="calendar-help">
+                    <strong>Google kalendar:</strong> Postavke → Dodaj kalendar → S URL-a → zalijepite HTTPS link.<br>
+                    <strong>iPhone:</strong> Postavke → Kalendar → Računi → Dodaj pretplaćeni kalendar → zalijepite HTTPS ili webcal link.<br>
+                    <strong>Outlook:</strong> Dodaj kalendar → Pretplati se s weba → zalijepite HTTPS link.
+                </div>
+                <p class="profile-status" id="calendarStatus" hidden></p>
+            </div>
         </details>
     </div>
 
@@ -721,6 +801,8 @@
     </div>
 
     <!-- ========== JAVASCRIPT ========== -->
+    <script src="calendar.js"></script>
+    <script src="push.js"></script>
     <script>
         // ============================================
         // KONFIGURACIJA
@@ -1099,6 +1181,7 @@
                     }
 
                     html += '</div>';
+                    html += `<div class="grant-calendar-slot" data-grant-id="${escapeHtml(grantId)}" data-title="${escapeHtml(title)}" data-deadline="${escapeHtml(grant.deadline || '')}" data-url="${escapeHtml(url)}"></div>`;
                     html += '</article>';
                 });
 
@@ -1127,6 +1210,30 @@
             html += '</details>';
 
             addBotMessage(html);
+            mountCalendarControls(chatArea);
+        }
+
+        function mountCalendarControls(root) {
+            if (!window.FinAssistCalendar || !root) {
+                return;
+            }
+            root.querySelectorAll('.grant-calendar-slot').forEach((slot) => {
+                if (slot.dataset.ready === '1') {
+                    return;
+                }
+                const grant = {
+                    id: slot.dataset.grantId,
+                    grant_id: slot.dataset.grantId,
+                    title: slot.dataset.title,
+                    deadline: slot.dataset.deadline,
+                    url: slot.dataset.url,
+                };
+                const control = window.FinAssistCalendar.buildCalendarControl(grant, API_BASE);
+                if (control && control.childNodes.length) {
+                    slot.appendChild(control);
+                }
+                slot.dataset.ready = '1';
+            });
         }
 
         let grantModalTrigger = null;
@@ -1220,6 +1327,20 @@
 
                     actions.appendChild(link);
                     body.appendChild(actions);
+                }
+                if (window.FinAssistCalendar) {
+                    const calendarControl = window.FinAssistCalendar.buildCalendarControl(
+                        {
+                            id: grant.id || grant.grant_id || grantId,
+                            title: grant.title,
+                            deadline: grant.deadline,
+                            url: grant.url,
+                        },
+                        API_BASE
+                    );
+                    if (calendarControl && calendarControl.childNodes.length) {
+                        body.appendChild(calendarControl);
+                    }
                 }
             } catch (error) {
                 body.textContent =
@@ -1893,6 +2014,43 @@
     }
   }
   window.saveClientProfile = saveClientProfile;
+  function flagOn(value) {
+    return !(value === false || value === 0 || value === '0' || value === 'false');
+  }
+  function applyNotifyFlags(profile) {
+    const map = {
+      notifyEmailNew: 'notify_new_calls',
+      notifyEmailDeadlines: 'notify_deadlines',
+      notifyPushNew: 'notify_push_new_calls',
+      notifyPushDeadlines: 'notify_push_deadlines',
+      notifyCalendar: 'notify_calendar',
+    };
+    Object.keys(map).forEach((id) => {
+      const input = document.getElementById(id);
+      if (input) input.checked = flagOn(profile[map[id]]);
+    });
+  }
+  function setText(id, text) {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.hidden = !text;
+    node.textContent = text || '';
+  }
+  async function loadCalendarFeed() {
+    try {
+      const response = await fetch(API_BASE + '/me/calendar', { headers });
+      const data = response.ok ? await response.json() : null;
+      const httpsInput = document.getElementById('calendarHttpsUrl');
+      const webcalInput = document.getElementById('calendarWebcalUrl');
+      if (httpsInput) httpsInput.value = (data && data.https_url) || '';
+      if (webcalInput) webcalInput.value = (data && data.webcal_url) || '';
+      if (data && data.active === false) {
+        setText('calendarStatus', 'Kalendarska pretplata je isključena. Novi link je dostupan nakon ponovnog uključivanja.');
+      }
+    } catch (_error) {
+      setText('calendarStatus', 'Kalendarski link trenutno nije dostupan.');
+    }
+  }
   fetch(API_BASE + '/profile', { headers }).then((response) => response.ok ? response.json() : null).then((profile) => {
     if (!profile) return;
     const activityInput = document.getElementById('profileActivity');
@@ -1901,10 +2059,12 @@
     if (activityInput && !activityInput.value) activityInput.value = profile.activity || '';
     if (municipalityInput && !municipalityInput.value) municipalityInput.value = profile.municipality || '';
     if (sizeInput && !sizeInput.value) sizeInput.value = profile.company_size || '';
+    applyNotifyFlags(profile);
     if (typeof renderLocationChips === 'function') {
       renderLocationChips();
     }
   }).catch(() => {});
+  loadCalendarFeed();
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     await saveClientProfile();
@@ -1912,6 +2072,56 @@
       renderLocationChips();
     }
   });
+  const saveNotifyBtn = document.getElementById('saveNotifyBtn');
+  if (saveNotifyBtn) {
+    saveNotifyBtn.addEventListener('click', async () => {
+      try {
+        const response = await fetch(API_BASE + '/me/notification-settings', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            notify_new_calls: document.getElementById('notifyEmailNew').checked,
+            notify_deadlines: document.getElementById('notifyEmailDeadlines').checked,
+            notify_push_new_calls: document.getElementById('notifyPushNew').checked,
+            notify_push_deadlines: document.getElementById('notifyPushDeadlines').checked,
+            notify_calendar: document.getElementById('notifyCalendar').checked,
+          }),
+        });
+        setText('calendarStatus', response.ok ? 'Kanali obavijesti su sačuvani.' : 'Kanali nisu sačuvani.');
+      } catch (_error) {
+        setText('calendarStatus', 'Kanali nisu sačuvani.');
+      }
+    });
+  }
+  if (window.FinAssistPush) {
+    window.FinAssistPush.bindPushButton(
+      document.getElementById('enablePushBtn'),
+      document.getElementById('pushStatus')
+    );
+  }
+  const rotateBtn = document.getElementById('rotateCalendarBtn');
+  if (rotateBtn) {
+    rotateBtn.addEventListener('click', async () => {
+      const response = await fetch(API_BASE + '/me/calendar/rotate', { method: 'POST', headers });
+      if (response.ok) {
+        const data = await response.json();
+        document.getElementById('calendarHttpsUrl').value = data.https_url || '';
+        document.getElementById('calendarWebcalUrl').value = data.webcal_url || '';
+        setText('calendarStatus', 'Kalendarski link je obnovljen. Stari link više ne radi.');
+      }
+    });
+  }
+  const revokeBtn = document.getElementById('revokeCalendarBtn');
+  if (revokeBtn) {
+    revokeBtn.addEventListener('click', async () => {
+      const response = await fetch(API_BASE + '/me/calendar', { method: 'DELETE', headers });
+      if (response.ok) {
+        document.getElementById('calendarHttpsUrl').value = '';
+        document.getElementById('calendarWebcalUrl').value = '';
+        setText('calendarStatus', 'Kalendarska pretplata je isključena.');
+      }
+    });
+  }
 })();
 </script>
 

@@ -60,6 +60,9 @@ def test_script_skips_cleanly_without_secrets():
         "BREVO_API_KEY",
         "EMAIL_FROM_ADDRESS",
         "EMAIL_FROM_NAME",
+        "VAPID_PUBLIC_KEY",
+        "VAPID_PRIVATE_KEY",
+        "VAPID_SUBJECT",
     ):
         env.pop(key, None)
     env["PYTHONPATH"] = str(ROOT)

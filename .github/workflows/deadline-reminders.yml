@@ -46,39 +46,50 @@ jobs:
           SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME }}
           SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: |
           set -euo pipefail
           missing=""
           if [ -z "${DATABASE_URL:-}" ]; then
             missing="${missing} DATABASE_URL"
           fi
+          email_missing=""
           provider="$(printf '%s' "${EMAIL_PROVIDER:-}" | tr '[:upper:]' '[:lower:]')"
           if [ "$provider" = "brevo" ]; then
             if [ -z "${BREVO_API_KEY:-}" ]; then
-              missing="${missing} BREVO_API_KEY"
+              email_missing="${email_missing} BREVO_API_KEY"
             fi
             if [ -z "${EMAIL_FROM_ADDRESS:-}" ]; then
-              missing="${missing} EMAIL_FROM_ADDRESS"
+              email_missing="${email_missing} EMAIL_FROM_ADDRESS"
             fi
           elif [ "$provider" = "smtp" ]; then
             if [ -z "${SMTP_HOST:-}" ]; then
-              missing="${missing} SMTP_HOST"
+              email_missing="${email_missing} SMTP_HOST"
             fi
             if [ -z "${SMTP_USERNAME:-}" ]; then
-              missing="${missing} SMTP_USERNAME"
+              email_missing="${email_missing} SMTP_USERNAME"
             fi
             if [ -z "${SMTP_PASSWORD:-}" ]; then
-              missing="${missing} SMTP_PASSWORD"
+              email_missing="${email_missing} SMTP_PASSWORD"
             fi
             if [ -z "${SMTP_FROM:-}" ] && [ -z "${EMAIL_FROM_ADDRESS:-}" ] && [ -z "${SMTP_USERNAME:-}" ]; then
-              missing="${missing} SMTP_FROM"
+              email_missing="${email_missing} SMTP_FROM"
             fi
           else
-            missing="${missing} EMAIL_PROVIDER"
+            email_missing="${email_missing} EMAIL_PROVIDER"
+          fi
+          vapid_ready=0
+          if [ -n "${VAPID_PUBLIC_KEY:-}" ] && [ -n "${VAPID_PRIVATE_KEY:-}" ] && [ -n "${VAPID_SUBJECT:-}" ]; then
+            vapid_ready=1
           fi
           if [ -n "$missing" ]; then
             echo "skip=true" >> "$GITHUB_OUTPUT"
             echo "Preskačem slanje podsjetnika: nedostaju tajne:${missing}."
+          elif [ -n "$email_missing" ] && [ "$vapid_ready" -eq 0 ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Preskačem slanje podsjetnika: nedostaju tajne:${email_missing}."
           else
             echo "skip=false" >> "$GITHUB_OUTPUT"
           fi
@@ -118,4 +129,7 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_FROM: ${{ secrets.SMTP_FROM }}
           SMTP_FROM_NAME: ${{ secrets.SMTP_FROM_NAME }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
         run: python infrastructure/scripts/send_reminders.py

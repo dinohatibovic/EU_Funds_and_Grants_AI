@@ -10,3 +10,4 @@ argon2-cffi>=25.1.0
 psycopg2-binary>=2.9.13
 stripe>=17.2.0
 python-dotenv>=1.2.5
+pywebpush>=2.0.0

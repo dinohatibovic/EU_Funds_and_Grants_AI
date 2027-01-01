@@ -43,6 +43,11 @@ class ProfileRequest(BaseModel):
     activity: str = Field(default="", max_length=200)
     municipality: str = Field(default="", max_length=120)
     company_size: str = Field(default="", max_length=80)
+    notify_new_calls: bool | None = None
+    notify_deadlines: bool | None = None
+    notify_push_new_calls: bool | None = None
+    notify_push_deadlines: bool | None = None
+    notify_calendar: bool | None = None
 
 
 @router.get("/admin/pending")
@@ -107,12 +112,18 @@ def admin_reject(
 
 @router.get("/profile")
 def read_profile(current_user: str = Depends(get_current_user)):
-    return get_profile(current_user) or {
+    profile = get_profile(current_user) or {
         "email": current_user,
         "activity": "",
         "municipality": "",
         "company_size": "",
     }
+    profile.setdefault("notify_new_calls", True)
+    profile.setdefault("notify_deadlines", True)
+    profile.setdefault("notify_push_new_calls", True)
+    profile.setdefault("notify_push_deadlines", True)
+    profile.setdefault("notify_calendar", True)
+    return profile
 
 
 @router.post("/profile")
@@ -125,4 +136,9 @@ def save_profile(
         payload.activity,
         payload.municipality,
         payload.company_size,
+        notify_new_calls=payload.notify_new_calls,
+        notify_deadlines=payload.notify_deadlines,
+        notify_push_new_calls=payload.notify_push_new_calls,
+        notify_push_deadlines=payload.notify_push_deadlines,
+        notify_calendar=payload.notify_calendar,
     )

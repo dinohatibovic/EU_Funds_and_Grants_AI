@@ -9,6 +9,10 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Kalendar i obavijesti na uređaju: preuzimanje `.ics` s podsjetnicima 7 i 2
+  dana prije roka, Google/Outlook linkovi, privatna ICS pretplata za
+  prijavljene korisnike, serversko čuvanje omiljenih poziva i Web Push
+  (PWA) za nove odobrene pozive i rokove sačuvanih poziva.
 - Dnevni monitor sada iz izmjena službenih stranica pravi nacrte poziva
   (`pending` / `draft`). Administrator ih na `admin.html` odobrava ili
   odbija. Gemini izvlači samo citirana polja; nesigurna ostaju prazna.
