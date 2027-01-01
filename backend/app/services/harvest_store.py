@@ -97,6 +97,27 @@ def upsert_queue_item(
         )
 
 
+def get_queue_item(item_id: str) -> dict[str, Any]:
+    with db_ctx() as (conn, cursor_factory):
+        row = db_exec(
+            conn,
+            cursor_factory,
+            q("SELECT * FROM harvest_queue WHERE id = ?"),
+            (item_id,),
+        ).fetchone()
+    return _row(row)
+
+
+def touch_queue_item(item_id: str) -> None:
+    with db_ctx() as (conn, cursor_factory):
+        db_exec(
+            conn,
+            cursor_factory,
+            q("UPDATE harvest_queue SET last_processed_at = ? WHERE id = ?"),
+            (utc_now_iso(), item_id),
+        )
+
+
 def next_pending(kind: str, limit: int) -> list[dict[str, Any]]:
     with db_ctx() as (conn, cursor_factory):
         rows = db_exec(
@@ -105,7 +126,12 @@ def next_pending(kind: str, limit: int) -> list[dict[str, Any]]:
             q("""
             SELECT * FROM harvest_queue
             WHERE kind = ? AND status = 'pending'
-            ORDER BY priority DESC, created_at ASC, id ASC
+            ORDER BY
+                CASE WHEN last_processed_at IS NULL THEN 0 ELSE 1 END,
+                last_processed_at ASC,
+                priority DESC,
+                created_at ASC,
+                id ASC
             LIMIT ?
             """),
             (kind, limit),

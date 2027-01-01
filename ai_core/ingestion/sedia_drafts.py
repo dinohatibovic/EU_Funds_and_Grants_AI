@@ -107,6 +107,50 @@ def bih_not_excluded(record: dict[str, Any]) -> bool:
     return any(any(token in country for token in allowed) for country in countries)
 
 
+GENERIC_TITLES = {
+    "short proposal",
+    "full proposal",
+    "proposal",
+    "topic",
+    "call",
+}
+
+
+def _meta_list(record: dict[str, Any], key: str) -> list[str]:
+    metadata = record.get("metadata") if isinstance(record.get("metadata"), dict) else {}
+    raw = metadata.get(key)
+    if isinstance(raw, list):
+        return [str(item).strip() for item in raw if str(item).strip()]
+    if raw:
+        return [str(raw).strip()]
+    return []
+
+
+def record_is_cancelled(record: dict[str, Any]) -> bool:
+    haystack = " ".join(
+        _meta_list(record, "status")
+        + _meta_list(record, "callStatus")
+        + [str(record.get("status") or "")]
+    ).casefold()
+    return "cancel" in haystack
+
+
+def display_title(record: dict[str, Any], topic_title: str) -> str:
+    title = (topic_title or "").strip()
+    call_title = (_meta_list(record, "callTitle") or _meta_list(record, "callIdentifier") or [""])[0]
+    if title.casefold() in GENERIC_TITLES and call_title and call_title.casefold() != title.casefold():
+        return f"{call_title} – {title}"
+    return title or call_title
+
+
+def opening_date(record: dict[str, Any]) -> str:
+    for key in ("startDate", "plannedOpeningDate", "openingDate"):
+        values = _meta_list(record, key)
+        if values:
+            return values[0][:10]
+    return ""
+
+
 def sedia_record_to_draft(
     record: dict[str, Any],
     *,
@@ -116,7 +160,10 @@ def sedia_record_to_draft(
         meta = sedia_record_to_grant_metadata(record)
     except SediaAdapterError:
         return None
-    if str(meta.status or "").lower() not in {"open", "forthcoming"}:
+    if record_is_cancelled(record):
+        return None
+    status = str(meta.status or "").lower()
+    if status not in {"open", "forthcoming"}:
         return None
     if not programme_relevant(meta.category):
         return None
@@ -132,15 +179,19 @@ def sedia_record_to_draft(
     if not url:
         return None
     deadline_text = deadline.isoformat() if isinstance(deadline, date) else ""
-    quote_bits = [meta.title]
+    title = display_title(record, meta.title)
+    opens = opening_date(record)
+    quote_bits = [title]
     if deadline_text:
         quote_bits.append(deadline_text)
     if meta.budget:
         quote_bits.append(str(meta.budget))
     quote = " | ".join(quote_bits)
     return {
-        "title": meta.title,
+        "title": title,
         "url": url,
+        "lifecycle_status": "upcoming" if status == "forthcoming" else "draft",
+        "opening_date": opens,
         "source_url": url,
         "institution": "European Commission Funding & Tenders Portal",
         "deadline": deadline_text,
@@ -150,7 +201,7 @@ def sedia_record_to_draft(
         "region": "",
         "description": (meta.description or "")[:2000],
         "fields": {
-            "title": {"value": meta.title, "quote": meta.title, "confidence": 0.95},
+            "title": {"value": title, "quote": meta.title or title, "confidence": 0.95},
             "deadline": {
                 "value": deadline_text,
                 "quote": deadline_text or quote,

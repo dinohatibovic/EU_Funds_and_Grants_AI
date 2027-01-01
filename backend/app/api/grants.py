@@ -18,6 +18,7 @@ router = APIRouter()
 
 def _visible_grants() -> list:
     """Confirmed open calls only; history stays in the cache and file."""
+    ai_services.ensure_grants_cache()
     return filter_user_visible_grants(ai_services._grants_cache)
 
 LOCAL_CATEGORIES = {"Kantonalni (ZDK)", "Lokalni", "ZDK", "Tešanj", "ZEDA"}
@@ -109,6 +110,7 @@ def list_urgent_grants(days: int = 30):
 @router.get("/grants/{grant_id}")
 def get_grant_by_id(grant_id: str):
     """Return one full grant record by its stable dataset ID."""
+    ai_services.ensure_grants_cache()
     for grant in ai_services._grants_cache:
         if grant.get("id") == grant_id:
             if is_user_visible_grant(grant):

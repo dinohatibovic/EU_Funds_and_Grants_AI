@@ -474,6 +474,17 @@ def list_catalog_grants() -> list[dict[str, Any]]:
     return [call_to_grant_record(_row_to_dict(row)) for row in rows]
 
 
+def catalog_updated_stamp() -> str:
+    with db_ctx() as (conn, cursor_factory):
+        row = db_exec(
+            conn,
+            cursor_factory,
+            "SELECT MAX(updated_at) AS stamp, COUNT(*) AS n FROM calls",
+        ).fetchone()
+    data = _row_to_dict(row) if row is not None else {}
+    return f"{data.get('stamp') or ''}:{data.get('n') or 0}"
+
+
 def catalog_call_count() -> int:
     with db_ctx() as (conn, cursor_factory):
         row = db_exec(
