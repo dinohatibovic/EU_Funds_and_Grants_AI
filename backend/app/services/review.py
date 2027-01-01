@@ -5,8 +5,18 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from backend.app.core.database import db_ctx, db_exec, ph
+from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.services.catalog import call_to_grant_record, utc_now_iso
+
+EDITABLE_CALL_COLUMNS = (
+    "title",
+    "description",
+    "budget",
+    "deadline",
+    "url",
+    "call_type",
+    "category",
+)
 
 
 def _row(row: Any) -> dict[str, Any]:
@@ -34,13 +44,13 @@ def list_pending_calls() -> list[dict[str, Any]]:
             fields = db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 SELECT field_name, field_value, document_id, page_number,
                        quoted_text, confidence
                 FROM extracted_fields
-                WHERE call_id = {ph()}
+                WHERE call_id = ?
                 ORDER BY id
-                """,
+                """),
                 (call["id"],),
             ).fetchall()
             call["extracted_fields"] = [_row(field) for field in fields]
@@ -53,11 +63,11 @@ def _record_decision(call_id: str, reviewer: str, decision: str, notes: str, edi
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO review_decisions (
                 call_id, reviewer_email, decision, notes, edited_fields
-            ) VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()})
-            """,
+            ) VALUES (?, ?, ?, ?, ?)
+            """),
             (
                 call_id,
                 reviewer,
@@ -68,27 +78,37 @@ def _record_decision(call_id: str, reviewer: str, decision: str, notes: str, edi
         )
 
 
+def _quoted_edit_column(column: str) -> str:
+    if column not in EDITABLE_CALL_COLUMNS:
+        raise ValueError("Nedozvoljena kolona za izmjenu.")
+    return column
+
+
+def _edit_update_sql(columns: list[str]) -> str:
+    assignments = ", ".join(
+        _quoted_edit_column(column) + " = ?"
+        for column in columns
+    )
+    # Identifiers come only from EDITABLE_CALL_COLUMNS; values stay bound.
+    sql = "UPDATE calls SET " + assignments + ", updated_at = ? WHERE id = ?"  # nosec B608
+    return q(sql)
+
+
 def edit_call(call_id: str, reviewer: str, updates: dict[str, Any], notes: str = "") -> dict[str, Any]:
-    allowed = {
-        "title",
-        "description",
-        "budget",
-        "deadline",
-        "url",
-        "call_type",
-        "category",
+    cleaned = {
+        key: value
+        for key, value in updates.items()
+        if key in EDITABLE_CALL_COLUMNS
     }
-    cleaned = {key: value for key, value in updates.items() if key in allowed}
     if not cleaned:
         raise ValueError("Nema polja za izmjenu.")
 
-    assignments = ", ".join(f"{key} = {ph()}" for key in cleaned)
     values = list(cleaned.values()) + [utc_now_iso(), call_id]
     with db_ctx() as (conn, cursor_factory):
         existing = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
         if not existing:
@@ -96,13 +116,13 @@ def edit_call(call_id: str, reviewer: str, updates: dict[str, Any], notes: str =
         db_exec(
             conn,
             cursor_factory,
-            f"UPDATE calls SET {assignments}, updated_at = {ph()} WHERE id = {ph()}",
+            _edit_update_sql(list(cleaned)),
             tuple(values),
         )
         row = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
     _record_decision(call_id, reviewer, "edit", notes, cleaned)
@@ -114,7 +134,7 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
         row = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
         if not row:
@@ -133,17 +153,17 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             UPDATE calls
-            SET verification_status = {ph()},
-                lifecycle_status = {ph()},
-                legacy_status = {ph()},
-                verified_score = {ph()},
-                payload = {ph()},
-                last_checked_at = {ph()},
-                updated_at = {ph()}
-            WHERE id = {ph()}
-            """,
+            SET verification_status = ?,
+                lifecycle_status = ?,
+                legacy_status = ?,
+                verified_score = ?,
+                payload = ?,
+                last_checked_at = ?,
+                updated_at = ?
+            WHERE id = ?
+            """),
             (
                 "approved",
                 "open",
@@ -158,7 +178,7 @@ def approve_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]
         updated = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
     _record_decision(call_id, reviewer, "approve", notes, None)
@@ -170,7 +190,7 @@ def reject_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]:
         row = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
         if not row:
@@ -178,19 +198,19 @@ def reject_call(call_id: str, reviewer: str, notes: str = "") -> dict[str, Any]:
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             UPDATE calls
-            SET verification_status = {ph()},
-                legacy_status = {ph()},
-                updated_at = {ph()}
-            WHERE id = {ph()}
-            """,
+            SET verification_status = ?,
+                legacy_status = ?,
+                updated_at = ?
+            WHERE id = ?
+            """),
             ("rejected", "neprovjereno", utc_now_iso(), call_id),
         )
         updated = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
     _record_decision(call_id, reviewer, "reject", notes, None)

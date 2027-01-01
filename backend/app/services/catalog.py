@@ -18,7 +18,7 @@ from ai_core.rag_pipeline.grant_visibility import (
     UNVERIFIED_STATUSES,
     parse_deadline,
 )
-from backend.app.core.database import db_ctx, db_exec, ph
+from backend.app.core.database import db_ctx, db_exec, q
 
 logger = logging.getLogger("eu_grants_api")
 
@@ -147,26 +147,26 @@ def _upsert_source(conn, cursor_factory, record: dict[str, Any], checked_at: str
     existing = db_exec(
         conn,
         cursor_factory,
-        f"SELECT id FROM sources WHERE id = {ph()}",
+        q("SELECT id FROM sources WHERE id = ?"),
         (source_id,),
     ).fetchone()
     if existing:
         db_exec(
             conn,
             cursor_factory,
-            f"UPDATE sources SET last_checked_at = {ph()} WHERE id = {ph()}",
+            q("UPDATE sources SET last_checked_at = ? WHERE id = ?"),
             (checked_at, source_id),
         )
     else:
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO sources (
                 id, name, homepage_url, listing_url, source_kind,
                 priority, last_checked_at
-            ) VALUES ({ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()}, {ph()})
-            """,
+            ) VALUES (?, ?, ?, ?, ?, ?, ?)
+            """),
             (
                 source_id,
                 parsed.netloc or source_id,
@@ -200,7 +200,7 @@ def import_grant_record(
         existing = db_exec(
             conn,
             cursor_factory,
-            f"SELECT id FROM calls WHERE id = {ph()}",
+            q("SELECT id FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
         if existing and not overwrite:
@@ -240,21 +240,21 @@ def import_grant_record(
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 UPDATE calls SET
-                    title = {ph()}, description = {ph()}, category = {ph()},
-                    call_type = {ph()}, verification_status = {ph()},
-                    lifecycle_status = {ph()}, legacy_status = {ph()},
-                    total_budget = {ph()}, per_beneficiary_amount = {ph()},
-                    budget = {ph()}, deadline = {ph()}, deadline_raw = {ph()},
-                    last_checked_at = {ph()}, url = {ph()}, relevance = {ph()},
-                    verified_score = {ph()}, source_priority = {ph()},
-                    regions = {ph()}, beneficiary_types = {ph()}, sectors = {ph()},
-                    note = {ph()}, next_expected = {ph()}, deadlines = {ph()},
-                    deadline_validation_status = {ph()}, payload = {ph()},
-                    updated_at = {ph()}
-                WHERE id = {ph()}
-                """,
+                    title = ?, description = ?, category = ?,
+                    call_type = ?, verification_status = ?,
+                    lifecycle_status = ?, legacy_status = ?,
+                    total_budget = ?, per_beneficiary_amount = ?,
+                    budget = ?, deadline = ?, deadline_raw = ?,
+                    last_checked_at = ?, url = ?, relevance = ?,
+                    verified_score = ?, source_priority = ?,
+                    regions = ?, beneficiary_types = ?, sectors = ?,
+                    note = ?, next_expected = ?, deadlines = ?,
+                    deadline_validation_status = ?, payload = ?,
+                    updated_at = ?
+                WHERE id = ?
+                """),
                 values[:-1] + (checked, call_id),
             )
             action = "updated"
@@ -262,7 +262,7 @@ def import_grant_record(
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 INSERT INTO calls (
                     title, description, category, call_type, verification_status,
                     lifecycle_status, legacy_status, total_budget,
@@ -272,15 +272,15 @@ def import_grant_record(
                     next_expected, deadlines, deadline_validation_status,
                     payload, id
                 ) VALUES (
-                    {ph()}, {ph()}, {ph()}, {ph()}, {ph()},
-                    {ph()}, {ph()}, {ph()},
-                    {ph()}, {ph()}, {ph()}, {ph()},
-                    {ph()}, {ph()}, {ph()}, {ph()},
-                    {ph()}, {ph()}, {ph()}, {ph()}, {ph()},
-                    {ph()}, {ph()}, {ph()},
-                    {ph()}, {ph()}
+                    ?, ?, ?, ?, ?,
+                    ?, ?, ?,
+                    ?, ?, ?, ?,
+                    ?, ?, ?, ?,
+                    ?, ?, ?, ?, ?,
+                    ?, ?, ?,
+                    ?, ?
                 )
-                """,
+                """),
                 values,
             )
             action = "inserted"
@@ -289,27 +289,27 @@ def import_grant_record(
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 INSERT INTO call_sources (call_id, source_id, source_url)
-                VALUES ({ph()}, {ph()}, {ph()})
+                VALUES (?, ?, ?)
                 ON CONFLICT (call_id, source_url) DO NOTHING
-                """
+                """)
                 if _supports_on_conflict()
-                else f"""
+                else q("""
                 INSERT OR IGNORE INTO call_sources (call_id, source_id, source_url)
-                VALUES ({ph()}, {ph()}, {ph()})
-                """,
+                VALUES (?, ?, ?)
+                """),
                 (call_id, source_id, str(record.get("url") or "")),
             )
 
         db_exec(
             conn,
             cursor_factory,
-            f"""
+            q("""
             INSERT INTO review_decisions (
                 call_id, reviewer_email, decision, notes
-            ) VALUES ({ph()}, {ph()}, {ph()}, {ph()})
-            """,
+            ) VALUES (?, ?, ?, ?)
+            """),
             (
                 call_id,
                 "import@finassistbh.local",
@@ -375,14 +375,14 @@ def auto_close_expired_calls(*, today: date | None = None) -> int:
             db_exec(
                 conn,
                 cursor_factory,
-                f"""
+                q("""
                 UPDATE calls
-                SET lifecycle_status = {ph()},
-                    legacy_status = {ph()},
-                    payload = {ph()},
-                    updated_at = {ph()}
-                WHERE id = {ph()}
-                """,
+                SET lifecycle_status = ?,
+                    legacy_status = ?,
+                    payload = ?,
+                    updated_at = ?
+                WHERE id = ?
+                """),
                 (
                     "closed",
                     "zatvoren",
@@ -464,7 +464,7 @@ def get_catalog_grant(call_id: str) -> dict[str, Any] | None:
         row = db_exec(
             conn,
             cursor_factory,
-            f"SELECT * FROM calls WHERE id = {ph()}",
+            q("SELECT * FROM calls WHERE id = ?"),
             (call_id,),
         ).fetchone()
     if not row:
