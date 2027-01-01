@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="bs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinAssistBH — Pregled poziva</title>
+    <style>
+        :root { --bg:#f7f8fa; --card:#fff; --text:#1e293b; --muted:#64748b; --line:#e2e8f0; --accent:#1a4b8c; --ok:#166534; --bad:#b91c1c; }
+        * { box-sizing: border-box; }
+        body { margin:0; font-family: 'DM Sans', sans-serif; background:var(--bg); color:var(--text); }
+        header { background:#fff; border-bottom:1px solid var(--line); padding:16px 20px; display:flex; justify-content:space-between; gap:12px; }
+        main { max-width: 1100px; margin: 0 auto; padding: 20px; }
+        .call { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; margin-bottom:16px; }
+        .grid { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+        mark { background:#fef3c7; padding:0 2px; }
+        label { display:block; font-size:13px; color:var(--muted); margin-top:8px; }
+        input, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:8px; }
+        button { border:0; border-radius:8px; padding:8px 12px; cursor:pointer; margin-right:8px; }
+        .ok { background:var(--ok); color:#fff; }
+        .bad { background:var(--bad); color:#fff; }
+        .edit { background:var(--accent); color:#fff; }
+        .muted { color:var(--muted); }
+        @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+<header>
+    <strong>FinAssistBH — ljudski pregled poziva</strong>
+    <a href="app.html">Nazad na aplikaciju</a>
+</header>
+<main>
+    <p class="muted">Samo administratori iz ADMIN_EMAILS. Nijedan poziv nije vidljiv korisnicima dok ga ne odobrite. FinAssistBH nije povezan s EU ni s organima vlasti. EU sadržaj: CC BY 4.0.</p>
+    <div id="status" class="muted">Učitavanje...</div>
+    <div id="list"></div>
+</main>
+<script>
+const IS_LOCAL = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const API_BASE = IS_LOCAL ? 'http://127.0.0.1:8000' : 'https://eu-funds-and-grants-ai.onrender.com';
+const token = localStorage.getItem('finassist_token');
+
+function escapeHtml(text) {
+    return String(text ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function api(path, options = {}) {
+    const response = await fetch(API_BASE + path, {
+        ...options,
+        headers: {
+            'Content-Type': 'application/json',
+            Authorization: 'Bearer ' + token,
+            ...(options.headers || {}),
+        },
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.detail || ('Greška ' + response.status));
+    return data;
+}
+
+function fieldCard(field) {
+    return `
+        <div>
+            <strong>${escapeHtml(field.field_name)}</strong>: ${escapeHtml(field.field_value)}
+            <div class="muted">str. ${escapeHtml(field.page_number)} · pouzdanost ${escapeHtml(field.confidence)}</div>
+            <div>Citat: <mark>${escapeHtml(field.quoted_text)}</mark></div>
+        </div>
+    `;
+}
+
+function renderCall(call) {
+    const fields = (call.extracted_fields || []).map(fieldCard).join('') || '<p class="muted">Nema izvučenih polja.</p>';
+    return `
+        <article class="call" data-id="${escapeHtml(call.id)}">
+            <h2>${escapeHtml(call.title)}</h2>
+            <p class="muted">${escapeHtml(call.url || '')}</p>
+            <div class="grid">
+                <div>
+                    <label>Naslov</label><input data-field="title" value="${escapeHtml(call.title || '')}">
+                    <label>Budžet</label><input data-field="budget" value="${escapeHtml(call.budget || '')}">
+                    <label>Rok</label><input data-field="deadline" value="${escapeHtml(call.deadline || '')}">
+                    <label>Izvor</label><input data-field="url" value="${escapeHtml(call.url || '')}">
+                    <label>Opis</label><textarea data-field="description" rows="5">${escapeHtml(call.description || '')}</textarea>
+                </div>
+                <div>${fields}</div>
+            </div>
+            <p>
+                <button class="edit" type="button" onclick="editCall(this)">Sačuvaj izmjene</button>
+                <button class="ok" type="button" onclick="approveCall(this)">Odobri</button>
+                <button class="bad" type="button" onclick="rejectCall(this)">Odbaci</button>
+            </p>
+        </article>
+    `;
+}
+
+function cardEl(button) { return button.closest('.call'); }
+
+async function editCall(button) {
+    const card = cardEl(button);
+    const payload = {};
+    card.querySelectorAll('[data-field]').forEach((input) => { payload[input.dataset.field] = input.value; });
+    await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/edit', { method:'POST', body: JSON.stringify(payload) });
+    await loadPending();
+}
+
+async function approveCall(button) {
+    const card = cardEl(button);
+    await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/approve', { method:'POST', body: JSON.stringify({ notes: '' }) });
+    await loadPending();
+}
+
+async function rejectCall(button) {
+    const card = cardEl(button);
+    await api('/admin/calls/' + encodeURIComponent(card.dataset.id) + '/reject', { method:'POST', body: JSON.stringify({ notes: '' }) });
+    await loadPending();
+}
+
+async function loadPending() {
+    const status = document.getElementById('status');
+    const list = document.getElementById('list');
+    if (!token) {
+        status.textContent = 'Prijavite se kao administrator.';
+        return;
+    }
+    try {
+        const me = await api('/auth/me');
+        if (!me.is_admin) {
+            status.textContent = 'Samo administrator može pregledati pozive.';
+            return;
+        }
+        const data = await api('/admin/pending');
+        status.textContent = data.calls.length ? (data.calls.length + ' poziva čeka pregled.') : 'Nema poziva na čekanju.';
+        list.innerHTML = data.calls.map(renderCall).join('');
+    } catch (error) {
+        status.textContent = error.message;
+    }
+}
+
+loadPending();
+</script>
+</body>
+</html>

@@ -13,7 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from backend.app.api import auth, grants, search, system, webhooks
+from backend.app.api import admin, auth, grants, search, system, webhooks
 from backend.app.core import config, rate_limit
 from backend.app.core.database import init_user_db
 from backend.app.db.migrate import migrate_catalog
@@ -154,6 +154,7 @@ app.include_router(search.router)
 app.include_router(grants.router)
 app.include_router(auth.router)
 app.include_router(webhooks.router)
+app.include_router(admin.router)
 
 
 # --- INICIJALIZACIJA PRI STARTU ---

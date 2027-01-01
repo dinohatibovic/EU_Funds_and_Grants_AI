@@ -540,7 +540,14 @@
         </div>
         <div class="input-hint" aria-hidden="true">
             FinAssistBH nije povezan s Evropskom unijom ni s organima vlasti. Iznos, rok i uslovi prikazuju se samo uz službeni izvor i ljudsku potvrdu. EU sadržaj: CC BY 4.0.
+            <a href="admin.html">Admin pregled</a>
         </div>
+        <form id="profileForm" style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+            <input id="profileActivity" placeholder="Djelatnost" aria-label="Djelatnost">
+            <input id="profileMunicipality" placeholder="Općina" aria-label="Općina">
+            <input id="profileSize" placeholder="Veličina firme" aria-label="Veličina firme">
+            <button type="submit">Sačuvaj profil</button>
+        </form>
     </div>
 
 
@@ -1370,6 +1377,35 @@
   window.addEventListener("focus", ensureLogoutButton);
   window.addEventListener("storage", ensureLogoutButton);
   setInterval(ensureLogoutButton, 2000);
+})();
+
+(function setupClientProfile() {
+  const form = document.getElementById('profileForm');
+  if (!form) return;
+  const token = localStorage.getItem('finassist_token');
+  if (!token) {
+    form.hidden = true;
+    return;
+  }
+  const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+  fetch(API_BASE + '/profile', { headers }).then((response) => response.ok ? response.json() : null).then((profile) => {
+    if (!profile) return;
+    document.getElementById('profileActivity').value = profile.activity || '';
+    document.getElementById('profileMunicipality').value = profile.municipality || '';
+    document.getElementById('profileSize').value = profile.company_size || '';
+  }).catch(() => {});
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    await fetch(API_BASE + '/profile', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        activity: document.getElementById('profileActivity').value,
+        municipality: document.getElementById('profileMunicipality').value,
+        company_size: document.getElementById('profileSize').value,
+      }),
+    });
+  });
 })();
 </script>
 

@@ -17,6 +17,7 @@ logger = logging.getLogger("eu_grants_api")
 
 EMBEDDING_DIMENSIONS = 3072
 MIGRATION_VERSION = "001_grant_catalog"
+MIGRATION_PROFILES = "002_profiles_notifications"
 
 
 def _is_postgres() -> bool:
@@ -49,7 +50,7 @@ def _ensure_pgvector(conn, cursor_factory) -> None:
     db_exec(conn, cursor_factory, "CREATE EXTENSION IF NOT EXISTS vector")
 
 
-def _migration_applied(conn, cursor_factory) -> bool:
+def _migration_applied(conn, cursor_factory, version: str = MIGRATION_VERSION) -> bool:
     db_exec(
         conn,
         cursor_factory,
@@ -64,12 +65,12 @@ def _migration_applied(conn, cursor_factory) -> bool:
         conn,
         cursor_factory,
         f"SELECT version FROM schema_migrations WHERE version = {ph()}",
-        (MIGRATION_VERSION,),
+        (version,),
     ).fetchone()
     return row is not None
 
 
-def _mark_applied(conn, cursor_factory) -> None:
+def _mark_applied(conn, cursor_factory, version: str = MIGRATION_VERSION) -> None:
     applied_at = datetime.now(timezone.utc).isoformat()
     db_exec(
         conn,
@@ -78,7 +79,7 @@ def _mark_applied(conn, cursor_factory) -> None:
         INSERT INTO schema_migrations (version, applied_at)
         VALUES ({ph()}, {ph()})
         """,
-        (MIGRATION_VERSION, applied_at),
+        (version, applied_at),
     )
 
 
@@ -227,6 +228,47 @@ def migrate_catalog() -> None:
         else:
             logger.info("Catalog migration %s already applied.", MIGRATION_VERSION)
 
+        profiles_applied = _migration_applied(conn, cursor_factory, MIGRATION_PROFILES)
+        _create_profile_tables(conn, cursor_factory)
+        if not profiles_applied:
+            _mark_applied(conn, cursor_factory, MIGRATION_PROFILES)
+            logger.info("Catalog migration %s applied.", MIGRATION_PROFILES)
+        else:
+            logger.info("Catalog migration %s already applied.", MIGRATION_PROFILES)
+
+
+def _create_profile_tables(conn, cursor_factory) -> None:
+    ts = _timestamp_type()
+    serial = _serial_pk()
+    statements = [
+        f"""
+        CREATE TABLE IF NOT EXISTS client_profiles (
+            email TEXT PRIMARY KEY,
+            activity TEXT,
+            municipality TEXT,
+            company_size TEXT,
+            notify_new_calls BOOLEAN DEFAULT TRUE,
+            notify_deadlines BOOLEAN DEFAULT TRUE,
+            updated_at {ts} DEFAULT {_now_sql()}
+        )
+        """,
+        f"""
+        CREATE TABLE IF NOT EXISTS notification_log (
+            id {serial},
+            email TEXT NOT NULL,
+            call_id TEXT,
+            kind TEXT NOT NULL,
+            status TEXT NOT NULL,
+            detail TEXT,
+            created_at {ts} DEFAULT {_now_sql()}
+        )
+        """,
+        "CREATE INDEX IF NOT EXISTS idx_notification_email ON notification_log (email)",
+        "CREATE INDEX IF NOT EXISTS idx_notification_call ON notification_log (call_id, kind)",
+    ]
+    for statement in statements:
+        db_exec(conn, cursor_factory, statement)
+
 
 def catalog_table_names() -> tuple[str, ...]:
     return (
@@ -239,4 +281,6 @@ def catalog_table_names() -> tuple[str, ...]:
         "review_decisions",
         "call_embeddings",
         "document_chunks",
+        "client_profiles",
+        "notification_log",
     )

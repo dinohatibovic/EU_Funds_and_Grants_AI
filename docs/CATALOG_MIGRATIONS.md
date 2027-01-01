@@ -16,6 +16,8 @@ za javne pozive. `data/grants.json` ostaje sjeme za prvi uvoz.
 - `call_embeddings` — vektori (`vector(3072)` na PostgreSQL-u)
 - `document_chunks` — odlomci dokumenata za RAG s citatom stranice
 - `schema_migrations` — primijenjene migracije
+- `client_profiles` — djelatnost, općina, veličina firme
+- `notification_log` — poslane ili logovane obavijesti
 
 ## Lokalni razvoj i testovi
 

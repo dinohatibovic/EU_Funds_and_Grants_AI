@@ -16,6 +16,8 @@ versions follow [Semantic Versioning](https://semver.org/).
 - Calls close automatically after a dated deadline; APIs expose `last_checked_at`.
 - Monitor detects changed calls via content hashes and RSS/sitemap when available.
 - New and changed calls are downloaded, cited, deduplicated and stored as pending review.
+- Admin review page can edit, approve or reject pending calls; only approved calls become visible.
+- Client profiles can receive new-call notices and 7-day / 2-day deadline reminders.
 
 ### Security
 
