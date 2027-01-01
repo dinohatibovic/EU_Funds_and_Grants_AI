@@ -81,6 +81,10 @@ GUEST_DEMO_WINDOW_SECONDS = int(
     os.getenv("GUEST_DEMO_WINDOW_SECONDS", "3600")
 )
 
+# --- Free registered users: daily AI answers (Europe/Sarajevo) ---
+# Read dynamically via get_free_daily_ai_limit() so tests can override env.
+FREE_DAILY_AI_LIMIT = int(os.getenv("FREE_DAILY_AI_LIMIT", "3"))
+
 # --- CORS — samo dozvoljeni domeni ---
 ALLOWED_ORIGINS = [
     "http://localhost:3000",

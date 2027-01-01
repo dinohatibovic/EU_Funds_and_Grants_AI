@@ -15,7 +15,18 @@ from backend.app.api.search import (
     _build_grant_results,
     ai_answer_endpoint,
 )
+from backend.app.core import config
+from backend.app.core.database import init_user_db
+from backend.app.db.migrate import migrate_catalog
 from backend.app.services import ai as ai_services
+
+
+@pytest.fixture(autouse=True)
+def isolate_ai_usage_db(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "DATABASE_URL", None)
+    monkeypatch.setattr(config, "DB_PATH", str(tmp_path / "issue82.db"))
+    init_user_db()
+    migrate_catalog()
 
 
 class DummyCollection:

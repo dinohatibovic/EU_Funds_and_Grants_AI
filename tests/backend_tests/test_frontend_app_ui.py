@@ -147,6 +147,13 @@ def test_profile_fields_keep_ids_and_are_styled():
     assert "profile-form" in source
     assert "localStorage.getItem('finassist_token')" in source
     assert "company_size: document.getElementById('profileSize').value" in source
+    assert 'id="freeUsageBadge"' in source
+    assert "Preostalo danas:" in source
+    assert "/me/usage" in source
+    assert "pitch.html#cijene" in source
+    assert "Pogledaj pakete" in source
+    assert "Demo · 3 AI odgovora" in source
+    assert "refreshFreeUsage()" in source
 
 
 def test_auth_and_index_headers_drop_eu_badge():

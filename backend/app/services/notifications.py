@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timedelta, timezone
+from datetime import date, datetime, timezone
 from typing import Any
+from zoneinfo import ZoneInfo
 
-from ai_core.rag_pipeline.grant_visibility import parse_deadline
+from ai_core.rag_pipeline.grant_visibility import (
+    is_user_visible_grant,
+    parse_deadline,
+)
 from backend.app.core.database import db_ctx, db_exec, q
 from backend.app.services.catalog import list_catalog_grants
 from backend.app.services.emailer import send_email
-from ai_core.rag_pipeline.grant_visibility import is_user_visible_grant
+
+SARAJEVO_TZ = ZoneInfo("Europe/Sarajevo")
 
 
 def _row(row: Any) -> dict[str, Any]:
@@ -139,7 +144,7 @@ def notify_new_approved_call(call: dict[str, Any]) -> int:
 
 
 def send_deadline_reminders(*, today: date | None = None) -> int:
-    as_of = today or datetime.now(timezone.utc).date()
+    as_of = today or datetime.now(SARAJEVO_TZ).date()
     sent = 0
     visible = [call for call in list_catalog_grants() if is_user_visible_grant(call, today=as_of)]
     for call in visible:

@@ -14,6 +14,10 @@
 - [ ] `GEMINI_API_KEY` is configured.
 - [ ] `JWT_SECRET` is stable and configured outside the repository.
 - [ ] `DATABASE_URL` points to the production PostgreSQL database.
+- [ ] Optional `FREE_DAILY_AI_LIMIT` (default 3) for free registered users.
+- [ ] GitHub Actions secrets for deadline reminders: `DATABASE_URL`,
+      `EMAIL_PROVIDER=smtp`, `SMTP_HOST`, `SMTP_FROM` (or `SMTP_USERNAME`),
+      and `SMTP_PASSWORD` / `SMTP_PORT` as required by the mail provider.
 - [ ] `WEB_CONCURRENCY=1` is retained while using process-local state.
 - [ ] Python runtime settings match the deployed application.
 - [ ] The Render start command launches `backend.app.main:app`.

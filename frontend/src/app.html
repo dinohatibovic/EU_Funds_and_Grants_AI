@@ -551,6 +551,11 @@
                 hidden
                 style="font-size:11px;font-weight:600;color:#1a4b8c;background:#e8f0fe;padding:2px 8px;border-radius:999px;"
             >Demo · 3 AI odgovora</span>
+            <span
+                id="freeUsageBadge"
+                hidden
+                style="font-size:11px;font-weight:600;color:#1a4b8c;background:#e8f0fe;padding:2px 8px;border-radius:999px;"
+            >Preostalo danas: 3</span>
         </div>
     </header>
 
@@ -712,9 +717,48 @@
         const statusDot   = document.getElementById('statusDot');
         const statusText  = document.getElementById('statusText');
         const guestDemoBadge = document.getElementById('guestDemoBadge');
+        const freeUsageBadge = document.getElementById('freeUsageBadge');
 
         if (isDemoMode && guestDemoBadge) {
             guestDemoBadge.hidden = false;
+        }
+
+        function extractErrorDetail(errData, fallback) {
+            if (!errData) return fallback;
+            if (typeof errData.detail === 'string' && errData.detail.trim()) {
+                return errData.detail;
+            }
+            if (
+                errData.detail &&
+                typeof errData.detail === 'object' &&
+                typeof errData.detail.message === 'string'
+            ) {
+                return errData.detail.message;
+            }
+            return fallback;
+        }
+
+        function updateFreeUsageBadge(usage) {
+            if (!freeUsageBadge || isDemoMode) return;
+            if (!usage || !usage.limited || !Number.isInteger(usage.remaining)) {
+                freeUsageBadge.hidden = true;
+                return;
+            }
+            freeUsageBadge.hidden = false;
+            freeUsageBadge.textContent = `Preostalo danas: ${Math.max(0, usage.remaining)}`;
+        }
+
+        async function refreshFreeUsage() {
+            if (isDemoMode || !_token) return;
+            try {
+                const res = await fetch(`${API_BASE}/me/usage`, {
+                    headers: { 'Authorization': `Bearer ${_token}` }
+                });
+                if (!res.ok) return;
+                updateFreeUsageBadge(await res.json());
+            } catch (_error) {
+                // Badge ostaje na zadnjoj poznatoj vrijednosti.
+            }
         }
 
         // ============================================
@@ -819,9 +863,10 @@
 
                     if (res.status === 429 && isDemoMode) {
                         removeMessage(loadingId);
-                        const detail = typeof errData.detail === 'string'
-                            ? errData.detail
-                            : 'Demo limit je dostignut.';
+                        const detail = extractErrorDetail(
+                            errData,
+                            'Demo limit je dostignut.'
+                        );
 
                         addBotMessage(
                             '<div class="ai-answer-text">' +
@@ -835,8 +880,39 @@
                         return;
                     }
 
+                    if (res.status === 429 && !isDemoMode) {
+                        removeMessage(loadingId);
+                        const detail = extractErrorDetail(
+                            errData,
+                            'Iskoristili ste besplatne AI odgovore za danas.'
+                        );
+                        const isDailyLimit = (
+                            Number.isInteger(errData.remaining) ||
+                            String(detail).toLowerCase().includes('besplatn')
+                        );
+
+                        if (isDailyLimit) {
+                            updateFreeUsageBadge({
+                                limited: true,
+                                remaining: Number.isInteger(errData.remaining)
+                                    ? errData.remaining
+                                    : 0
+                            });
+                            addBotMessage(
+                                '<div class="ai-answer-text">' +
+                                escapeHtml(detail) +
+                                '</div>' +
+                                '<div class="grant-actions">' +
+                                '<a class="grant-action primary" ' +
+                                'href="pitch.html#cijene">Pogledaj pakete</a>' +
+                                '</div>'
+                            );
+                            return;
+                        }
+                    }
+
                     throw new Error(
-                        errData.detail || `Greška ${res.status}`
+                        extractErrorDetail(errData, `Greška ${res.status}`)
                     );
                 }
 
@@ -848,6 +924,7 @@
 
                 removeMessage(loadingId);
                 displayResults(query, data);
+                refreshFreeUsage();
 
                 if (
                     isDemoMode &&
@@ -1481,6 +1558,7 @@
         // ============================================
         checkHealth();
         refreshOpenCallsNotice();
+        refreshFreeUsage();
     </script>
 
 <script id="finassist-logout-script">
