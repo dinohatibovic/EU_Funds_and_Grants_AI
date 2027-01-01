@@ -31,11 +31,17 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            constraints.txt
+            ai_core/requirements.txt
+            backend/requirements.txt
+            tests/requirements.txt
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip setuptools wheel
-          python -m pip install -r requirements.txt
-          python -m pip install -r tests/requirements.txt
+          python -m pip install -r requirements.txt -c constraints.txt
+          python -m pip install -r tests/requirements.txt -c constraints.txt
 
       - name: Verify dependency consistency
         run: python -m pip check

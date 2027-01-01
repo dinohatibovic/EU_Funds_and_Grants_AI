@@ -7,6 +7,14 @@ versions follow [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Web-stack dependencies now have upper bounds (`fastapi`, `uvicorn`,
+  `pydantic`, `starlette`). Installs use a fully pinned `constraints.txt`
+  so Render and CI resolve the same versions. Regenerate with
+  `make constraints`. The Render `buildCommand` change applies on the next
+  deploy.
+
 ### Fixed
 
 - Production Health no longer requires an exact grant count of 31. The

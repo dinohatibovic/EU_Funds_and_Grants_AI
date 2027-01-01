@@ -26,7 +26,7 @@ make logs        # follow backend logs
 
 **Option B — without Docker:**
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -c constraints.txt
 make dev         # uvicorn backend.app.main:app --reload
 # frontend: open frontend/src/index.html in a browser
 ```
@@ -43,7 +43,7 @@ Swagger UI: http://localhost:8000/docs
 ## 4. Tests (3 min)
 
 ```bash
-pip install pytest httpx
+pip install -r tests/requirements.txt -c constraints.txt
 make test        # backend (external services mocked — no API quota used)
 make ai-test     # AI pipeline + grants.json integrity
 make lint

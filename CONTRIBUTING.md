@@ -74,6 +74,33 @@ Important boundaries:
   deployment configuration;
 - grant records must remain structured and source-grounded.
 
+## Python dependencies
+
+Runtime packages are declared in `ai_core/requirements.txt` and
+`backend/requirements.txt`. Web-stack packages have upper bounds so a new
+minor or patch release cannot enter a build unattended. Exact versions,
+including transitive packages, live in `constraints.txt`.
+
+Install with:
+
+```bash
+pip install -r requirements.txt -c constraints.txt
+pip install -r tests/requirements.txt -c constraints.txt
+```
+
+Dependabot updates the pip requirement files and `constraints.txt`. After a
+dependency change, regenerate the pinned set from a clean Python 3.12
+environment:
+
+```bash
+make constraints
+```
+
+`make constraints` installs the declared requirements and test packages
+without applying the previous constraints, then writes `pip freeze` output
+to `constraints.txt`. Keep `google-genai` on the pin already declared in
+`ai_core/requirements.txt`.
+
 ## Required validation
 
 Before opening a pull request, run:

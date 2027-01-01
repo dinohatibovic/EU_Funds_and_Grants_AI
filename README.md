@@ -66,7 +66,7 @@ cp .env.example .env
 make up          # backend :8000, frontend :3000
 # or, without Docker:
 python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt && make dev
+pip install -r requirements.txt -c constraints.txt && make dev
 ```
 
 Configuration lives in `.env`. The variables are listed in [`.env.example`](.env.example). Do not commit real credentials.
