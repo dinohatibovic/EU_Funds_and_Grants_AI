@@ -1,0 +1,34 @@
+# Git and local tooling
+.git/
+.github/
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Local environment and credentials
+.env
+.env.*
+*.token
+.token
+tokens.json
+
+# Local databases and generated vector stores
+users.db
+*.sqlite
+*.sqlite3
+vector_db/
+chroma_db_data/
+
+# Frontend dependencies and generated artifacts
+node_modules/
+htmlcov/
+.coverage
+coverage.xml
+*.log
+logs/
