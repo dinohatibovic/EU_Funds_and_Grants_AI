@@ -35,7 +35,7 @@ benchmark-run:
 	bash tests/benchmarks/run_search_benchmark.sh
 
 lint:
-	ruff check --select E9,F63,F7,F82 .
+	ruff check .
 
 ingest:
 	python3 ai_core/rag_pipeline/ingestion/ingest_local_grants.py
